@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T07:30:40.176796+00:00",
+  "timestamp": "2026-12-01T15:01:47.383619+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -56020,7 +56020,7 @@
       ],
       "body": "\nThis is just too ripe for abuse ",
       "createdAt": "2026-10-15T20:40:30Z",
-      "updatedAt": "2026-11-24T01:38:31Z",
+      "updatedAt": "2026-12-01T11:56:02Z",
       "closedAt": null,
       "comments": [
         {
@@ -56057,6 +56057,20 @@
           "body": "It seems like HTTP equivalent is changing the path in the MOQ setup - that might be fine. ",
           "createdAt": "2026-11-24T01:38:31Z",
           "updatedAt": "2026-11-24T01:38:31Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@fluffy I was reflecting on this more.  Since the full track name is only unique within a scope, a server that redirects another to a different connect URI with the **same** track name isn't necessarily the same track.\n\nI suppose we could say \"don't do that\" -- e.g. the client should only accept redirects within the same MQOT Scope, though we don't really explain how a client knows what URIs are in the same scope in the draft.",
+          "createdAt": "2026-11-30T04:08:18Z",
+          "updatedAt": "2026-11-30T04:08:18Z"
+        },
+        {
+          "author": "fluffy",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I think if we trace back to what our use cases for this feature is we have:\n\n1. redirect style load balancing to move traffic to different server \n2. redirect style DDoS filtering to move traffic to a different server that can take vastly more load \n3. rapid draining of long lived connections on server we want to shut down\n\nI think we should rethink this feature and scope it to the simplest we can. Perhaps we should change redirect so it redirects to a hostname not a URI. ",
+          "createdAt": "2026-12-01T11:56:02Z",
+          "updatedAt": "2026-12-01T11:56:02Z"
         }
       ]
     },
@@ -56756,9 +56770,17 @@
       ],
       "body": "On one hand, we say:\n\n> Each Track Name MUST contain at least one byte. If an endpoint receives a Track Name with a length of 0, it MUST close the session with a PROTOCOL_VIOLATION.\n\nThis makes it sound like an unconditional rule on anything serialized as a track name.  But on the other hand, we do allow that field to be empty for redirects, and explicitly specify that\n\n> Track Name is not meaningful for namespace-scoped requests (SUBSCRIBE_NAMESPACE, PUBLISH_NAMESPACE, SUBSCRIBE_TRACKS) and MUST be empty\n\nDo we want to call this out?",
       "createdAt": "2026-11-02T22:12:54Z",
-      "updatedAt": "2026-11-02T22:12:54Z",
+      "updatedAt": "2026-12-01T11:57:00Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "fluffy",
+          "authorAssociation": "COLLABORATOR",
+          "body": "The more I think about this, the more I think redirect should return a hostname not a URI",
+          "createdAt": "2026-12-01T11:56:59Z",
+          "updatedAt": "2026-12-01T11:56:59Z"
+        }
+      ]
     },
     {
       "number": 2054,
@@ -228320,13 +228342,13 @@
       ],
       "body": "Fixes #1933\n\nStacked on #2067 (`main` -> #2068 -> #2067 -> #1955).\n\nAdds the `OMIT_PAYLOAD` message parameter (`0x37`, `uint8`, default `0`) and matching `OMIT_PAYLOAD` (`0x10`) wire flag bit so subscribers can request Object metadata and accurate payload lengths without receiving Object Payloads (analogous to HTTP `HEAD` returning `Content-Length`).\n\nUsing `OMIT_PAYLOAD` (default `0`, `1` = omit) for both the parameter and the flag bit avoids boolean polarity inversion between control parameters and wire flags and aligns with `PAUSED` (`0x11`).\n\n### Summary of changes\n* **`OMIT_PAYLOAD` parameter (`0x37`)**: Allowed in `SUBSCRIBE`, `PUBLISH`, `SUBSCRIBE_TRACKS`, `FETCH`, `REQUEST_UPDATE` (for a subscription), and inside `FILL_PARAMETERS`. Values `0` (include payloads, default) or `1` (omit payloads); invalid values close the session with `INVALID_PARAMETER`.\n* **Consistent `OMIT_PAYLOAD` (`0x10`) flag bit across all subscription formats**:\n  * Claimed as bit 4 (`0x10`) in `SUBGROUP_HEADER` `Object Flags` (#2067), `OBJECT_DATAGRAM` `Type Flags`, and `OBJECT_STREAM` `Type Flags` (which inherits `OBJECT_DATAGRAM` flags via `0b01XXXXXX` after #2067 relocates `FIRST_OBJECT` to `0x08`). All shared flag bits align (`0x01 PROPERTIES`, `0x02 END_OF_GROUP`, `0x10 OMIT_PAYLOAD`, `0x20 STATUS`).\n  * When `OMIT_PAYLOAD` is set, the Object remains a Normal Object (`STATUS = 0`), so `Properties` and `END_OF_GROUP` work natively, `Object Payload Length` carries the exact byte length of the omitted payload, and `Object Payload` is omitted. No new `Object Status` code is needed.\n  * `STATUS (0x20) | OMIT_PAYLOAD (0x10)` is invalid (`INVALID_STREAM_HEADER` in `OBJECT_DATAGRAM` / `OBJECT_STREAM`; `MALFORMED_OBJECT` in `SUBGROUP_HEADER` `Object Flags`). Trailing bytes after `Object Payload Length` in an `OBJECT_DATAGRAM` or `OBJECT_STREAM` with `OMIT_PAYLOAD` set close the session with `MALFORMED_OBJECT`.\n* **`FETCH` and fill fetch streams**: When requested with `OMIT_PAYLOAD = 1`, `Object Payload Length` carries the omitted payload's length and `Object Payload` is omitted. Updating `OMIT_PAYLOAD` via `REQUEST_UPDATE` applies to subsequent subscription Objects (race-free via per-Object `OMIT_PAYLOAD`) and does not affect open fill fetch streams.\n* **Relays, caching, and malformed tracks**:\n  * Relays MUST use `OMIT_PAYLOAD = 0` upstream if any downstream subscriber has `OMIT_PAYLOAD = 0`, and MAY use `1` otherwise.\n  * Omitted-payload Objects MUST NOT be cached as complete, overwrite a cached payload, or satisfy `OMIT_PAYLOAD = 0` requests.\n  * Duplicate Objects with mismatched `Payload Length` make the Track Malformed.\n",
       "createdAt": "2026-09-25T18:05:36Z",
-      "updatedAt": "2026-11-16T19:25:58Z",
+      "updatedAt": "2026-11-30T16:35:49Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-subgroup-object-flags",
-      "baseRefOid": "b0ee13fc34ddd064299596d757fcfb56a9097754",
+      "baseRefOid": "d8e4b171306e29f3cafa5c200d83a4eb20898b7e",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "add-include-payload-parameter-12281881590640091795",
-      "headRefOid": "ca387413e7cd99e4144fac466afef00b11a66f07",
+      "headRefOid": "77a1252486376ef41fb05481fced7ca6a1612b93",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -233695,13 +233717,13 @@
       ],
       "body": "Stacked on #2076 (`main` -> #2069 -> #2076 -> #2033); this diff shows only the `FIRST_SUBSCRIBE_GROUP` changes.\n\nWhen a subscriber joins at the current Group or a past Group, allow the Publisher to deliver some or all past Groups with Subscribe-style delivery:\n\n* Subscribe-style delivery starts at `FIRST_SUBSCRIBE_GROUP` (`0x0C`) and prior Groups in the fill range are delivered on the Fill-Fetch stream.\n* Updates #2076's single-watermark partition (`<= Largest Object` on fill, `> Largest Object` on subscription) so Groups `>= FIRST_SUBSCRIBE_GROUP` are subscription-delivered instead of fill-delivered.\n* Clarifies cache-completeness criteria, Range Filter respect, Datagram guidance (`SHOULD NOT`), fill stream end location (`{FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}`), coalesced `REQUEST_UPDATE_OK` handling, and `INVALID_PARAMETER` bounds.\n\nFixes #1358",
       "createdAt": "2026-10-21T05:13:56Z",
-      "updatedAt": "2026-11-21T01:16:57Z",
+      "updatedAt": "2026-11-30T16:18:56Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-remove-fill-location-filter",
-      "baseRefOid": "7c59bec268a34ff4752e09f97094b628ad9723f8",
+      "baseRefOid": "be80d3d827750826e26da3555992dc9175084833",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-subscribe-style-fill",
-      "headRefOid": "56f6ab2293e0a19288afcf2764614da7bcfca2bb",
+      "headRefOid": "1356ad516a306b119924eb5a2ef83a6bb9ef0ca4",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236046,15 +236068,15 @@
         "Needs Discussion",
         "Wire Format"
       ],
-      "body": "Stacked on #2068 (base branch `ianswett-object-stream`); this diff shows only the per-Object `Object Flags`, `Gone` status, and `FIRST_OBJECT` bit relocation changes.\n\nReplace the per-Subgroup `PROPERTIES` bit in `SUBGROUP_HEADER` (complementing #2068's removal of `END_OF_GROUP`) with a single-byte `Object Flags (vi64)` field on each `SUBGROUP_HEADER` Object, aligned with `OBJECT_DATAGRAM` and `OBJECT_STREAM`:\n\n- **`PROPERTIES` (`0x01`):** Per-Object Properties presence, avoiding a 1-byte `Properties Length = 0` on property-less Objects in mixed or relayed Subgroups.\n- **`END_OF_GROUP` (`0x02`):** Per-Object End of Group signal for multi-Object Subgroups without stream-open prediction hazards when filters change mid-stream.\n- **`DELTA_MODE` (`0x0C`):** 2-bit inline Object ID delta (`0`, `1`, `2` inline; `0b11` encodes `delta - 3` in `Object ID Delta`), keeping sequential and 2\u20133 interleaved Subgroups the exact same wire size as before.\n- **`STATUS` (`0x20`):** Omits `Object Payload Length` when `Object Status` is present, shrinking standalone status Objects from 3\u20134 bytes to 2 bytes while allowing zero-length `Normal` Objects (`STATUS = 0`, `Object Payload Length = 0`) to carry `END_OF_GROUP`.\n- **`Gone` (`0x2`) Object Status:** Signals `Gone` Objects (or ranges within a `SUBGROUP_HEADER` stream, respecting `FIRST_OBJECT`, and across the remainder of a Group when combined with `END_OF_GROUP`).\n- **`FIRST_OBJECT` (`0x08`) & stream-type alignment:** Moves `FIRST_OBJECT` from bit 6 (`0x40`) into freed bit 3 (`0x08`) so `SUBGROUP_HEADER` occupies `0b00X1XXXX` (bit 6 always 0, bit 0 still free) and `OBJECT_STREAM` occupies all of `0b01XXXXXX` (`0x40 | OBJECT_DATAGRAM Type Flags`) (see #2023).\n\nFixes #2032\nFixes #2034\nAn alternative to #2058\nA cleaner and less error prone fix for #1073",
+      "body": "Stacked on #2068 (base branch `ianswett-object-stream`); this diff shows only the per-Object `Object Flags` and `FIRST_OBJECT` bit relocation changes. (`Gone` Object Status has been split out into #2077 per review feedback.)\n\nReplace the per-Subgroup `PROPERTIES` bit in `SUBGROUP_HEADER` (complementing #2068's removal of `END_OF_GROUP`) with a single-byte `Object Flags (vi64)` field on each `SUBGROUP_HEADER` Object, aligned with `OBJECT_DATAGRAM` and `OBJECT_STREAM`:\n\n- **`PROPERTIES` (`0x01`):** Per-Object Properties presence, avoiding a 1-byte `Properties Length = 0` on property-less Objects in mixed or relayed Subgroups.\n- **`END_OF_GROUP` (`0x02`):** Per-Object End of Group signal for multi-Object Subgroups without stream-open prediction hazards when filters change mid-stream.\n- **`DELTA_MODE` (`0x0C`):** 2-bit inline Object ID delta (`0`, `1`, `2` inline; `0b11` encodes `delta - 3` in `Object ID Delta`), keeping sequential and 2\u20133 interleaved Subgroups the exact same wire size as before.\n- **`STATUS` (`0x20`):** Omits `Object Payload Length` when `Object Status` is present, shrinking standalone status Objects from 3\u20134 bytes to 2 bytes while allowing zero-length `Normal` Objects (`STATUS = 0`, `Object Payload Length = 0`) to carry `END_OF_GROUP`.\n- **`FIRST_OBJECT` (`0x08`) & stream-type alignment:** Moves `FIRST_OBJECT` from bit 6 (`0x40`) into freed bit 3 (`0x08`) so `SUBGROUP_HEADER` occupies `0b00X1XXXX` (bit 6 always 0, bit 0 still free) and `OBJECT_STREAM` occupies all of `0b01XXXXXX` (`0x40 | OBJECT_DATAGRAM Type Flags`) (see #2023).\n\nFixes #2032\nAn alternative to #2058\nA cleaner and less error prone fix for #1073",
       "createdAt": "2026-11-12T22:49:14Z",
-      "updatedAt": "2026-11-25T04:39:23Z",
+      "updatedAt": "2026-11-30T16:36:39Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-object-stream",
       "baseRefOid": "917f72871ea6e8a877cc6afc66bf153aafc38bd2",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-subgroup-object-flags",
-      "headRefOid": "b0ee13fc34ddd064299596d757fcfb56a9097754",
+      "headRefOid": "d8e4b171306e29f3cafa5c200d83a4eb20898b7e",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236063,9 +236085,9 @@
         {
           "author": "ianswett",
           "authorAssociation": "COLLABORATOR",
-          "body": "This framing does consume an extra byte for single Object Subgroups when the Object ID is >3.\r\n\r\nIf that's a concern, I'd suggest we create an OBJECT_STREAM (or OBJECT_SUBGROUP) stream-type that is basically identical to OBJECT_DATAGRAM, but on a Stream.\r\n\r\n### Add `OBJECT_STREAM` (`0b01X0XXXX` = `OBJECT_DATAGRAM | 0x40`)\r\nIn `#stream-types` ([draft-ietf-moq-transport.md](file:///usr/local/google/home/ianswett/Projects/moq-transport/draft-ietf-moq-transport.md#L1877-L1888)), `0x05` is `FETCH_HEADER` and `0b0XX1XXXX` is `SUBGROUP_HEADER`. Every value in **`0b01X0XXXX`** (`0x40..0x4F` and `0x60..0x6F` \u2014 bit 6 = `1`, bit 4 = `0`) is completely unused.\r\n\r\nSetting bit `0x40` to `1` lets `OBJECT_STREAM` share the **exact same 5 flag bits and wire layout** as `OBJECT_DATAGRAM` ([draft-ietf-moq-transport.md](file:///usr/local/google/home/ianswett/Projects/moq-transport/draft-ietf-moq-transport.md#L4612-L4661)):\r\n\r\n```text\r\nOBJECT_STREAM {\r\n  Type Flags (vi64),          // 0b01X0XXXX: 0x01 PROPERTIES, 0x02 END_OF_GROUP,\r\n                              // 0x04 ZERO_OBJECT_ID, 0x08 DEFAULT_PRIORITY, 0x20 STATUS\r\n  Track Alias (vi64),\r\n  Group ID (vi64),\r\n  [Object ID (vi64),]\r\n  [Publisher Priority (8),]\r\n  [Properties (..),]\r\n  [Object Status (vi64),]\r\n  [Object Payload (..),]     // runs to stream FIN when STATUS == 0\r\n}\r\n```\r\n\r\nWith `Delivery Mode = Subgroup`, `Subgroup ID = Object ID` (matching `SUBGROUP_ID_MODE = 0b01` and single-Object Groups at `Object ID = 0`), and `FIRST_OBJECT = 1`:\r\n\r\n* **Wire overhead** (`Track Alias` 1 B, `Group ID` 1 B, `DEFAULT_PRIORITY=1`, no Properties):\r\n  * `Object ID = 0` (`ZERO_OBJECT_ID=1`): **3 B** (**2 B smaller** than `main`; **identical to `OBJECT_DATAGRAM`**).\r\n  * `Object ID = 1..127`: **4 B** (**1 B smaller** than `main` for `< 128 B` payloads, **2 B smaller** for `>= 128 B`; **identical to `OBJECT_DATAGRAM`**).\r\n* **Filter / reset safety:** Because `OBJECT_STREAM` only carries 1 Object and requires `FIN` to complete payload delivery, filters can't change mid-stream between Objects, and a reset before `FIN` discards the incomplete Object so `END_OF_GROUP` is never falsely inferred.\r\n* **Tradeoff:** Streams that need `Subgroup ID != Object ID` (e.g., `Subgroup ID = 0` with `Object ID > 0`), `FIRST_OBJECT = 0` (mid-Subgroup join/recovery), or Subgroup Properties (PR #2023) use `SUBGROUP_HEADER`.\r\n\r\n---",
+          "body": "This framing does consume an extra byte for single Object Subgroups when the Object ID is >3.\r\n\r\nIf that's a concern, I'd suggest we create an OBJECT_STREAM (or OBJECT_SUBGROUP) stream-type (#2068) that is basically identical to OBJECT_DATAGRAM, but on a Stream.\r\n\r\n### Add `OBJECT_STREAM` (`0b01X0XXXX` = `OBJECT_DATAGRAM | 0x40`)\r\nIn `#stream-types` ([draft-ietf-moq-transport.md](file:///usr/local/google/home/ianswett/Projects/moq-transport/draft-ietf-moq-transport.md#L1877-L1888)), `0x05` is `FETCH_HEADER` and `0b0XX1XXXX` is `SUBGROUP_HEADER`. Every value in **`0b01X0XXXX`** (`0x40..0x4F` and `0x60..0x6F` \u2014 bit 6 = `1`, bit 4 = `0`) is completely unused.\r\n\r\nSetting bit `0x40` to `1` lets `OBJECT_STREAM` share the **exact same 5 flag bits and wire layout** as `OBJECT_DATAGRAM` ([draft-ietf-moq-transport.md](file:///usr/local/google/home/ianswett/Projects/moq-transport/draft-ietf-moq-transport.md#L4612-L4661)):\r\n\r\n```text\r\nOBJECT_STREAM {\r\n  Type Flags (vi64),          // 0b01X0XXXX: 0x01 PROPERTIES, 0x02 END_OF_GROUP,\r\n                              // 0x04 ZERO_OBJECT_ID, 0x08 DEFAULT_PRIORITY, 0x20 STATUS\r\n  Track Alias (vi64),\r\n  Group ID (vi64),\r\n  [Object ID (vi64),]\r\n  [Publisher Priority (8),]\r\n  [Properties (..),]\r\n  [Object Status (vi64),]\r\n  [Object Payload (..),]     // runs to stream FIN when STATUS == 0\r\n}\r\n```\r\n\r\nWith `Delivery Mode = Subgroup`, `Subgroup ID = Object ID` (matching `SUBGROUP_ID_MODE = 0b01` and single-Object Groups at `Object ID = 0`), and `FIRST_OBJECT = 1`:\r\n\r\n* **Wire overhead** (`Track Alias` 1 B, `Group ID` 1 B, `DEFAULT_PRIORITY=1`, no Properties):\r\n  * `Object ID = 0` (`ZERO_OBJECT_ID=1`): **3 B** (**2 B smaller** than `main`; **identical to `OBJECT_DATAGRAM`**).\r\n  * `Object ID = 1..127`: **4 B** (**1 B smaller** than `main` for `< 128 B` payloads, **2 B smaller** for `>= 128 B`; **identical to `OBJECT_DATAGRAM`**).\r\n* **Filter / reset safety:** Because `OBJECT_STREAM` only carries 1 Object and requires `FIN` to complete payload delivery, filters can't change mid-stream between Objects, and a reset before `FIN` discards the incomplete Object so `END_OF_GROUP` is never falsely inferred.\r\n* **Tradeoff:** Streams that need `Subgroup ID != Object ID` (e.g., `Subgroup ID = 0` with `Object ID > 0`), `FIRST_OBJECT = 0` (mid-Subgroup join/recovery), or Subgroup Properties (PR #2023) use `SUBGROUP_HEADER`.\r\n\r\n---",
           "createdAt": "2026-11-13T16:06:17Z",
-          "updatedAt": "2026-11-13T16:06:17Z"
+          "updatedAt": "2026-11-30T16:36:31Z"
         }
       ],
       "reviews": [
@@ -236162,7 +236184,7 @@
       ],
       "body": "Remove `END_OF_GROUP` (`0x08`) from `SUBGROUP_HEADER` and introduce `OBJECT_STREAM` (`0b01X0XXXX`) for single-Object Subgroups, using the same `0x01`, `0x02`, `0x04`, `0x08`, and `0x20` Type Flags and field layout as `OBJECT_DATAGRAM`:\n\n- **Solves #2032 without `SUBGROUP_HEADER` edge cases:** `OBJECT_STREAM` carries a single Object (`Delivery Mode = Subgroup`, `Subgroup ID = Object ID`, `FIRST_OBJECT = 1`) whose payload runs to `FIN` (or ends immediately after `Object Status` when `STATUS = 1`), and resets before `FIN` discard the incomplete Object without inferring `END_OF_GROUP`.\n- **Smaller single-Object Subgroups:** Omits `Object Payload Length` and uses `ZERO_OBJECT_ID` (`0x04`), matching `OBJECT_DATAGRAM` wire overhead (3 B for `Object ID = 0`, 4 B for `Object ID = 1..127` \u2014 1\u20132 B smaller than `main`, offsetting explicit 1-byte `Publisher Priority` when non-default; see #1270 / #1957).\n- **Frees `SUBGROUP_HEADER` bit `0x08`:** Useful for Subgroup Properties (#2023).\n\nFixes #2032\nAn alternative to #2058; complements #2067 (which moves `PROPERTIES` and `END_OF_GROUP` onto per-Object `Object Flags` for multi-Object Subgroups and adds `Gone` status).\n\nIt's not clear to me what we need Object Status for on this or Datagram, but I kept it for consistency.",
       "createdAt": "2026-11-14T15:21:04Z",
-      "updatedAt": "2026-11-24T23:57:34Z",
+      "updatedAt": "2026-11-30T16:00:22Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "2e953e9a6b0c664ec2ffc2d09ff6afad4959d666",
@@ -236173,7 +236195,15 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Alan and I discussed this and agreed that it could add some API complexity, since Objects have arbitrary length and datagrams are limited in max length.  He also reminded me that we considered this in the past.\r\n\r\nTLDR, unless someone really wants to save a few bytes, this likely isn't worth doing.  Also, we can always do it later if we need to, since this doesn't solve any core design issues that might affect other changes.",
+          "createdAt": "2026-11-30T16:00:22Z",
+          "updatedAt": "2026-11-30T16:00:22Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOG2Ho4M8AAAABYCcOww",
@@ -236244,13 +236274,13 @@
       ],
       "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling or pausing a subscription (`PAUSED=1`, consistent with `#pausing-subscriptions` and subgroup resets), or sending a `REQUEST_UPDATE` containing `LOCATION_FILTER` or `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening a new one. Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream inherits the subscription's parameters as updated by the message that triggers the fill (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages that contain `FILL_PARAMETERS`, opening at most one fill fetch stream for the last surviving `FILL_PARAMETERS` (unless superseded by a pause or `LOCATION_FILTER` update without `FILL_PARAMETERS`). Explicitly notes that a subscriber MUST tolerate receiving an in-flight fill fetch stream for a superseded Request ID and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066",
       "createdAt": "2026-11-15T02:44:52Z",
-      "updatedAt": "2026-11-21T01:20:33Z",
+      "updatedAt": "2026-11-30T16:18:47Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "2e953e9a6b0c664ec2ffc2d09ff6afad4959d666",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-single-fill-location",
-      "headRefOid": "beb2067fb6b7e03cb4c71b0aad018de272d5f2da",
+      "headRefOid": "35b4a9ba1a032c6ef1d24b0d3b0009d6cf6fa024",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236466,13 +236496,13 @@
       ],
       "body": "Stacked on #2069 (base branch `ianswett-single-fill-location`); this diff shows only the `SWITCH_FROM` changes.\r\n\r\nAlternative to / simplification of #1674 that scopes `SWITCH_FROM` (`0x24`) to a best-effort hand-off between aligned tracks:\r\n\r\n* **Single-varint wire format:** `SWITCH_FROM` (`0x24`) is a single `varint` containing the Request ID of the old subscription to switch from (dropping the `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`).\r\n* **Publisher/Relay selects the aligned transition Group:** Instead of deriving the switch point mechanically from a subscriber-specified `LOCATION_FILTER` on the new track, the publisher/relay selects the aligned transition Group `N` on the new track (and ends the old subscription at Group `M = N - 1`, or the preceding aligned Group) based on its local view of both tracks and bandwidth, reporting the updated `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\r\n* **Fill:** If the message also carries `FILL_PARAMETERS`, the publisher may pick a transition Group at or before the new track's Largest Object Group; the fill fetch stream opens when the switch executes, with a fill range starting at `{N, 0}`. Without `FILL_PARAMETERS`, `N` is a later Group.\r\n* **Unified failure handling via `PUBLISH_STATE_NOTIFY` (`PAUSED=1`):** Whenever a switch cannot be completed cleanly (whether immediately or after `SUBSCRIBE_OK` / `REQUEST_UPDATE_OK` while evaluating upstream/downstream bandwidth or alignment), the publisher leaves the old subscription unmodified, resets any streams opened for the new subscription, and pauses the new subscription via `PUBLISH_STATE_NOTIFY` with `PAUSED=1`.\r\n\r\nFixes #1354\r\nCloses #1674 ",
       "createdAt": "2026-11-15T05:42:48Z",
-      "updatedAt": "2026-11-24T23:57:37Z",
+      "updatedAt": "2026-11-30T16:18:59Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-single-fill-location",
-      "baseRefOid": "beb2067fb6b7e03cb4c71b0aad018de272d5f2da",
+      "baseRefOid": "35b4a9ba1a032c6ef1d24b0d3b0009d6cf6fa024",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-minimal-switch-from",
-      "headRefOid": "7009324b6fe5551e262d00a768b150d49d7ad6a4",
+      "headRefOid": "83eb65540ab47ac32e8998af30e18b8f1ba8ebd8",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236877,13 +236907,47 @@
       ],
       "body": "Split out from #2069 per review feedback; stacked on #2069 (`main` -> #2069 -> this PR).\n\nRemoves `LOCATION_FILTER` (`0x21`) from `FILL_PARAMETERS` so a subscription has a single Location Filter covering both fill and live delivery:\n\n* **Single `Location` watermark (no per-object tracking):** When a message triggers a fill fetch stream, the fill fetch stream delivers matching Objects with Locations `<= Largest Object` and subscription delivery delivers matching Objects with Locations `> Largest Object` \u2014 a single `Location` comparison (matching `Next Object` on `main`), addressing the implementation complexity feedback on #2069 from @afrind and @zafergurel.\n* **Preserves non-Location range filters in `FILL_PARAMETERS`:** `SUBGROUP_FILTER`, `OBJECTID_FILTER`, `PRIORITY_FILTER`, and `OBJECT_PROPERTY_FILTER` remain inside `FILL_PARAMETERS`, preserving the enhancement-layer use case from #1642 (e.g., `SUBSCRIBE` with `Relative Start(StartGroup=1)` and `FILL_PARAMETERS` carrying `SUBGROUP_FILTER = 0` fetches only base-layer objects up to `Largest Object` while receiving all layers live afterward).\n* **Simpler track join:** Joining at the current Group only requires a single `Relative Start (0x01)` Location Filter (`StartGroup=1`) plus `FILL_PARAMETERS`, instead of coordinating two separate Location Filters (`Next Object` + `StartGroup=1`).\n* Simplifies the `PAUSED` and `INVALID_RANGE` edge cases discussed in #2035, #2063, and #2064 by eliminating the separate fill `LOCATION_FILTER`.\n",
       "createdAt": "2026-11-21T01:16:50Z",
-      "updatedAt": "2026-11-24T23:57:40Z",
+      "updatedAt": "2026-11-30T18:49:13Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-single-fill-location",
-      "baseRefOid": "beb2067fb6b7e03cb4c71b0aad018de272d5f2da",
+      "baseRefOid": "35b4a9ba1a032c6ef1d24b0d3b0009d6cf6fa024",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-remove-fill-location-filter",
-      "headRefOid": "7c59bec268a34ff4752e09f97094b628ad9723f8",
+      "headRefOid": "be80d3d827750826e26da3555992dc9175084833",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "martinduke",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "I don't care about the non-increasing group ID use case, but this breaks it.\r\n\r\nIf group IDs are ~random, the correct way to join something today is a SUBSCRIBE with no filter and a Fill Fetch for the current group. If there's only one location filter, it's impossible to express this except with a standalone current-group FETCH, which will \"work\" modulo the largest object possibly being out of sync.\r\n",
+          "createdAt": "2026-11-30T18:49:13Z",
+          "updatedAt": "2026-11-30T18:49:13Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 2077,
+      "id": "PR_kwDOG2Ho4M8AAAABS_daDw",
+      "title": "Add Gone (0x2) Object Status for subscriptions",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2077",
+      "state": "OPEN",
+      "author": "ianswett",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Split out from #2067 per @afrind's review feedback; stacked on #2067 (`main` -> #2068 -> #2067 -> this PR).\n\nAdds the `Gone` (`0x2`) Object Status value so publishers can signal Gone Objects in subscriptions (complementing `End of Gone Range` in `FETCH` responses):\n\n- **Object Status `Gone` (`0x2`)**:\n  - In an `OBJECT_DATAGRAM` or `OBJECT_STREAM`, indicates that the specified Object is Gone.\n  - In a `SUBGROUP_HEADER` stream, indicates that the specified Object is Gone along with any skipped Objects in the Subgroup after the previous Object on the stream (or from Object ID 0 through the specified Object ID if `FIRST_OBJECT` is set).\n- **`END_OF_GROUP` (`0x02`) with `Gone` (`0x2`)**: When combined with Object Status `Gone` (`0x2`) in `OBJECT_DATAGRAM`, `OBJECT_STREAM`, or `SUBGROUP_HEADER` `Object Flags`, indicates that all Objects in the Group with an Object ID greater than the specified Object ID are also Gone.\n- Updates Object States, Closing Subgroup Streams, Malformed Tracks, and the IANA Object Status registry for `Gone` in subscriptions.\n\nFixes #2034",
+      "createdAt": "2026-11-30T16:36:09Z",
+      "updatedAt": "2026-11-30T16:36:11Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "ianswett-subgroup-object-flags",
+      "baseRefOid": "d8e4b171306e29f3cafa5c200d83a4eb20898b7e",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "ianswett-gone-object-status",
+      "headRefOid": "5922d4938e997da271a96b93c702e3696593b7f4",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
