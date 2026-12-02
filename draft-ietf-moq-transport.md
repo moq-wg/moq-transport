@@ -1228,22 +1228,23 @@ SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
 understand, it MUST NOT process or forward that track:
 
 * For PUBLISH messages: the subscriber MUST respond with PUBLISH_ERROR with
-  error code UNSUPPORTED_EXTENSION.
+  error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For SUBSCRIBE_OK messages: the subscriber MUST cancel the subscription
   (see {{request-cancellation}}).  If the subscriber is a relay with pending
   downstream subscribers, it MUST send SUBSCRIBE_ERROR with error code
-  UNSUPPORTED_EXTENSION to the downstream subscribers.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream subscribers.
 
 * For FETCH_OK messages: the subscriber MUST cancel the fetch
   (see {{request-cancellation}}).  If the subscriber is a relay and has not yet
   sent a FETCH_OK or FETCH_ERROR downstream, it MUST send FETCH_ERROR with
-  error code UNSUPPORTED_EXTENSION to the downstream fetch requester.  If the
-  relay has already forwarded data on a fetch stream, it MUST reset the stream.
+  error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream fetch
+  requester.  If the relay has already forwarded data on a fetch stream, it MUST
+  reset the stream.
 
 * For TRACK_STATUS_OK messages: if the subscriber is a relay with pending
   downstream TRACK_STATUS requests, it MUST send TRACK_STATUS_ERROR with error
-  code UNSUPPORTED_EXTENSION to the downstream requesters.
+  code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream requesters.
 
 A specification that defines a Mandatory Track Property MUST also define a
 Setup Option ({{extension-negotiation}}) that an endpoint sends to declare
@@ -1254,12 +1255,13 @@ a Setup Option indicating support for that property, the publisher MUST take
 the following action:
 
 * For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-  UNSUPPORTED_EXTENSION.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
-* For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.
+* For FETCH: respond with FETCH_ERROR with error code
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-  UNSUPPORTED_EXTENSION.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For PUBLISH: do not publish the track to that subscriber.
 
@@ -3236,11 +3238,12 @@ REDIRECT Error Detail {
 
 The UNSUPPORTED_PROPERTY Error Detail (Type 0x02) contains the Property Type
 (vi64) of a Mandatory Track Property ({{mandatory-track-properties}}) that the
-sender does not understand.  It accompanies Error Code `UNSUPPORTED_EXTENSION`.
-A sender that rejects a request with `UNSUPPORTED_EXTENSION` SHOULD include
-one UNSUPPORTED_PROPERTY Error Detail for each Mandatory Track Property it does
-not understand.  Multiple instances of this type are allowed.  A Relay that
-propagates `UNSUPPORTED_EXTENSION` downstream SHOULD include the
+sender does not understand.  It accompanies Error Code
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY`.  A sender that rejects a request with
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY` SHOULD include one UNSUPPORTED_PROPERTY
+Error Detail for each Mandatory Track Property it does not understand.  Multiple
+instances of this type are allowed.  A Relay that propagates
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY` downstream SHOULD include the
 UNSUPPORTED_PROPERTY Error Details it received.
 
 ## REQUEST_UPDATE {#message-request-update}
@@ -5329,7 +5332,7 @@ later; for example, a relay lacks stream credit to forward it upstream (see
 {{request-stream-credit}}).  The sender SHOULD use the Retry Interval to
 indicate when the request can be retried.
 
-UNSUPPORTED_EXTENSION:
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY:
 : The track contains a Mandatory Track Property
 (see {{mandatory-track-properties}}) that the endpoint does not understand.
 The UNSUPPORTED_PROPERTY Error Detail ({{error-detail-unsupported-property}})
@@ -6141,7 +6144,7 @@ between independent implementations.
 | MALFORMED_TRACK            | 0x12 | {{request-error-codes}} |
 | UNINTERESTED               | 0x20 | {{request-error-codes}} |
 | NAMESPACE_TOO_LARGE        | 0x31 | {{request-error-codes}} |
-| UNSUPPORTED_EXTENSION      | 0x33 | {{request-error-codes}} |
+| UNSUPPORTED_MANDATORY_TRACK_PROPERTY | 0x33 | {{request-error-codes}} |
 | REDIRECT                   | 0x34 | {{request-error-codes}} |
 | CONFLICTING_FILTERS        | 0x35 | {{request-error-codes}} |
 | INVALID_FILTER             | 0x36 | {{request-error-codes}} |
