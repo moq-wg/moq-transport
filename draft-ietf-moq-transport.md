@@ -1223,11 +1223,6 @@ Grease values ({{grease}}) in this range are not Mandatory Track Properties.
 An Object received with a Mandatory Track Property as an Object Property is
 malformed (see {{malformed-tracks}}).
 
-A Mandatory Track Property MUST NOT change the format of data streams, so
-that a receiver can parse Objects before receiving the Track Properties (see
-{{fetch}}).  A Mandatory Track Property can change how Object payloads and
-Object Properties are interpreted.
-
 When an endpoint receives a Mandatory Track Property in PUBLISH,
 SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
 understand, it MUST NOT process or forward that track:
