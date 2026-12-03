@@ -243,9 +243,8 @@ Table of Contents
      11.2.  Datagrams
        11.2.1.  Object Datagram
      11.3.  Subgroup Streams
-       11.3.1.  Object Stream
-       11.3.2.  Subgroup Header
-       11.3.3.  Closing Subgroup Streams
+       11.3.1.  Subgroup Header
+       11.3.2.  Closing Subgroup Streams
      11.4.  Fetch Streams
        11.4.1.  Fetch Header
        11.4.2.  End of Range
@@ -526,7 +525,7 @@ Table of Contents
 
    When this document says an endpoint "resets" a stream, it means the
    endpoint sends a RESET_STREAM or RESET_STREAM_AT frame on that stream
-   (see Section 11.3.3 for considerations on choosing between them).
+   (see Section 11.3.2 for considerations on choosing between them).
 
 1.5.  Response Message Naming
 
@@ -734,11 +733,10 @@ Table of Contents
    used.
 
    When the Original Publisher publishes the first object in a new
-   subgroup, it MUST set the FIRST_OBJECT bit (Section 11.3.2) or use
-   OBJECT_STREAM (Section 11.3.1) to indicate that the object is the
-   first object ever published in that subgroup.  A relay forwarding the
-   first object ever published in a subgroup MUST set the FIRST_OBJECT
-   bit on that object or use OBJECT_STREAM.
+   subgroup, it MUST set the FIRST_OBJECT bit (Section 11.3.1) to
+   indicate that the object is the first object ever published in that
+   subgroup.  A relay forwarding the first object ever published in a
+   subgroup MUST set the FIRST_OBJECT bit on that object.
 
 2.3.  Groups
 
@@ -992,7 +990,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    the Subscriber rejects the subscription with PUBLISH_ERROR or pauses
    the subscription (see below).  It can also result in the Subscriber
    dropping Objects if its buffering limits are exceeded (see
-   Section 11.2 and Section 11.3.2).
+   Section 11.2 and Section 11.3.1).
 
    An object published or received in a subgroup or datagram is
    *subscription-delivered*.
@@ -1116,7 +1114,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    time relative to object delivery.  The publisher MAY send Objects in
    response to a FETCH before the FETCH_OK message is sent, but the
    FETCH_OK MUST NOT be sent until the publisher knows whether Largest
-   Object is within the requested range.
+   Object is within the requested range.  A subscriber can parse Objects
+   on the FETCH data stream before receiving FETCH_OK, but cannot
+   interpret Object Properties that can depend upon Track Properties
+   until it has received the Track Properties.
 
    If no Objects have been published for the track or Start Location is
    greater than the Largest Object (Section 3.1.4) the publisher MUST
@@ -1562,8 +1563,13 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       TRACK_STATUS_ERROR with error code UNSUPPORTED_EXTENSION to the
       downstream requesters.
 
-   A publisher that knows a subscriber does not support a Mandatory
-   Track Property SHOULD take the following action:
+   A specification that defines a Mandatory Track Property MUST also
+   define a Setup Option (Section 6.3.2) that an endpoint sends to
+   declare support for that property.
+
+   If a track has a Mandatory Track Property and the publisher has not
+   received a Setup Option indicating support for that property, the
+   publisher MUST take the following action:
 
    *  For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
       UNSUPPORTED_EXTENSION.
@@ -1575,6 +1581,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       UNSUPPORTED_EXTENSION.
 
    *  For PUBLISH: do not publish the track to that subscriber.
+
+   If a publisher violates this requirement, the subscriber might
+   deliver or forward Objects received before FETCH_OK (Section 3.2)
+   before learning that the track has a Mandatory Track Property it does
+   not understand.
 
 4.  Publisher and Namespace Discovery
 
@@ -1801,8 +1812,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    schedulable object.  A default for the subscription is specified in
    the DEFAULT_PUBLISHER_PRIORITY Track Property (Section 10.4).
    Publisher priority can also be set per subgroup or datagram in the
-   subgroup header, object stream, or datagram (see Section 11), which
-   overrides the default.
+   subgroup header or datagram (see Section 11), which overrides the
+   default.
 
    Group Order is a property of an individual subscription.  It can be
    either 'Ascending' (groups with lower group ID are sent first), or
@@ -1930,7 +1941,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       before attempting to pass it to the underlying transport for
       transmission; if the time elapsed exceeds OBJECT_DELIVERY_TIMEOUT,
       it MUST reset the underlying transport stream with the reset
-      stream code DELIVERY_TIMEOUT (see Section 11.3.3) and SHOULD NOT
+      stream code DELIVERY_TIMEOUT (see Section 11.3.2) and SHOULD NOT
       attempt to open a new stream to deliver additional Objects in that
       Subgroup.  The implementation SHOULD check object delivery
       timeouts before retransmitting object data if the underlying
@@ -1983,7 +1994,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    Publishers can, at their discretion, discontinue forwarding Objects
    before either timeout occurs, subject to stream closure and ordering
-   constraints described in Section 11.3.3.  However, if neither timeout
+   constraints described in Section 11.3.2.  However, if neither timeout
    is set to a non-zero value, all Objects in the track matching the
    subscription filter are delivered as indicated by their Group Order
    and Priority.  If a subscriber fails to consume Objects at a
@@ -2259,9 +2270,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
              +============+==================================+
              |       0x05 | FETCH_HEADER (Section 11.4.1)    |
              +------------+----------------------------------+
-             | 0b00X1XXXX | SUBGROUP_HEADER (Section 11.3.2) |
-             +------------+----------------------------------+
-             | 0b01XXXXXX | OBJECT_STREAM (Section 11.3.1)   |
+             | 0b00X1XXXX | SUBGROUP_HEADER (Section 11.3.1) |
              +------------+----------------------------------+
              |     0x2F00 | SETUP (Section 9.1)              |
              +------------+----------------------------------+
@@ -2274,8 +2283,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    session with INVALID_STREAM_HEADER.
 
    Control streams (SETUP) are described in Section 6.3.  Data streams
-   (FETCH_HEADER, SUBGROUP_HEADER, OBJECT_STREAM) are described in
-   Section 11.  Padding streams are described in Section 11.5.
+   (FETCH_HEADER, SUBGROUP_HEADER) are described in Section 11.  Padding
+   streams are described in Section 11.5.
 
 6.4.2.  Bidirectional Request Streams
 
@@ -2452,10 +2461,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    For ranges of objects that do not exist, relays MAY change the
    representation of a missing range to a semantically equivalent one.
-   For instance, a relay may change an OBJECT_STREAM with END_OF_GROUP
-   set to a SUBGROUP_HEADER stream ending with an End of Group status
-   Object, or a Prior Group ID Gap property could be removed in FETCH,
-   where it's redundant.
+   For instance, a relay may replace the END_OF_GROUP bit on an Object
+   with an End of Group status on the following Object ID, or a Prior
+   Group ID Gap property could be removed in FETCH, where it's
+   redundant.
 
    A relay MAY cache that a range of Objects is Gone (see
    Section 2.1.2).  If it later receives one of those Objects, it can
@@ -4034,9 +4043,9 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       MUST set Stream Count to 2^64 - 1.  Subscribers SHOULD use a
       timeout or other mechanism to remove subscription state in case
       the publisher set an incorrect value, reset a stream before the
-      stream header, or set the maximum value.  If a subscriber receives
-      more streams for a subscription than specified in Stream Count, it
-      MAY close the session with a PROTOCOL_VIOLATION.
+      SUBGROUP_HEADER, or set the maximum value.  If a subscriber
+      receives more streams for a subscription than specified in Stream
+      Count, it MAY close the session with a PROTOCOL_VIOLATION.
 
    *  Error Reason: Provides the reason for subscription error.  See
       Section 8.5.
@@ -5082,7 +5091,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    Stream.
 
    Unidirectional stream types are defined in Section 6.4.1.  Data
-   streams use SUBGROUP_HEADER, OBJECT_STREAM, or FETCH_HEADER types.
+   streams use SUBGROUP_HEADER or FETCH_HEADER types.
 
    All MOQT datagrams start with a variable-length integer indicating
    the type of the datagram.  See Section 11.2.1.
@@ -5110,14 +5119,14 @@ EXT 1 and EXT N can be modified or removed by Relays
       Status field is omitted, and can also be explicitly encoded for
       zero-length objects.
 
-   *  0x2 := Indicates Gone (see Section 2.1.2).  In a Datagram or
-      OBJECT_STREAM, indicates that the specified Object is Gone.  In a
-      SUBGROUP_HEADER stream, indicates that the specified Object is
-      Gone, along with any skipped Objects in the Subgroup after the
-      previous Object on the stream (or from Object ID 0 through the
-      specified Object ID if FIRST_OBJECT is set).  When the
-      END_OF_GROUP bit is also set, all Objects in the Group with an
-      Object ID greater than the specified Object ID are also Gone.
+   *  0x2 := Indicates Gone (see Section 2.1.2).  In a Datagram,
+      indicates that the specified Object is Gone.  In a SUBGROUP_HEADER
+      stream, indicates that the specified Object is Gone, along with
+      any skipped Objects in the Subgroup after the previous Object on
+      the stream (or from Object ID 0 through the specified Object ID if
+      FIRST_OBJECT is set).  When the END_OF_GROUP bit is also set, all
+      Objects in the Group with an Object ID greater than the specified
+      Object ID are also Gone.
 
    *  0x3 := Indicates End of Group.  Indicates that no objects with the
       specified Group ID and the Object ID that is greater than or equal
@@ -5131,7 +5140,7 @@ EXT 1 and EXT N can be modified or removed by Relays
 
    There is no Object Status value indicating the end of a Subgroup.
    The end of a Subgroup is signaled by closing its stream with a FIN
-   (see Section 11.3.3).
+   (see Section 11.3.2).
 
    If an endpoint receives any other value, it SHOULD close the session
    with INVALID_OBJECT_STATUS (Section 12.2).  An Object MUST have an
@@ -5266,51 +5275,16 @@ EXT 1 and EXT N can be modified or removed by Relays
 
 11.3.  Subgroup Streams
 
-   When Objects are sent on streams, the stream either is an
-   OBJECT_STREAM carrying a single Object, or begins with a
-   SUBGROUP_HEADER or FETCH_HEADER followed by one or more Objects.  If
-   a stream ends gracefully (i.e., the stream terminates with a FIN) in
-   the middle of a serialized Object, the receiver SHOULD close the
-   session with TRUNCATED_OBJECT.
+   When Objects are sent on streams, the stream begins with a Subgroup
+   or Fetch Header and is followed by one or more sets of serialized
+   Object fields.  If a stream ends gracefully (i.e., the stream
+   terminates with a FIN) in the middle of a serialized Object, the
+   receiver SHOULD close the session with TRUNCATED_OBJECT.
 
    A publisher SHOULD NOT open more than one stream at a time with the
-   same Track Alias, Group ID, and Subgroup ID.
+   same Subgroup Header field values.
 
-11.3.1.  Object Stream
-
-   An OBJECT_STREAM carries a single Subgroup Object on a unidirectional
-   stream.  It uses the same fields, Type Flags bits, and error handling
-   as OBJECT_DATAGRAM (Section 11.2.1), except bit 6 (0x40) of Type
-   Flags is always 1:
-
-   OBJECT_STREAM {
-     Type Flags (vi64),
-     Track Alias (vi64),
-     Group ID (vi64),
-     [Object ID (vi64),]
-     [Publisher Priority (8),]
-     [Properties (..),]
-     [Object Status (vi64),]
-     [Object Payload (..),]
-   }
-
-                       Figure 26: MOQT OBJECT_STREAM
-
-   The Object has Delivery Mode = Subgroup and Subgroup ID equal to its
-   Object ID, and MUST be the first and only Object in its Subgroup.
-   Receiving a different Object in the same Subgroup on another stream
-   makes the track Malformed (Section 12.1).
-
-   When STATUS is 0, there is no explicit length field for the Object
-   Payload; all bytes on the stream following the header until FIN form
-   the payload.  When STATUS is 1, the stream MUST end with FIN
-   immediately after Object Status; if additional bytes follow, the
-   endpoint MUST close the session with MALFORMED_OBJECT.  If an
-   OBJECT_STREAM is reset before FIN, the receiver MUST discard the
-   incomplete Object and MUST NOT treat the Object or END_OF_GROUP as
-   received.
-
-11.3.2.  Subgroup Header
+11.3.1.  Subgroup Header
 
    All Objects on a Subgroup stream belong to the track identified by
    Track Alias (see Section 3.1.3) and the Subgroup indicated by Group
@@ -5327,7 +5301,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      [Publisher Priority (8),]
    }
 
-                      Figure 27: MOQT SUBGROUP_HEADER
+                      Figure 26: MOQT SUBGROUP_HEADER
 
    All Objects received on a stream opened with SUBGROUP_HEADER have an
    Delivery Mode = Subgroup.
@@ -5386,7 +5360,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      [Object Payload (..),]
    }
 
-                   Figure 28: MOQT Subgroup Object Fields
+                   Figure 27: MOQT Subgroup Object Fields
 
    The four low-order bits and bits 5-6 of Object Flags encode per-
    Object metadata:
@@ -5433,7 +5407,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    whether Objects exist between non-consecutive Object IDs unless a
    Prior Object ID Gap property (Section 10.9) is present.
 
-11.3.3.  Closing Subgroup Streams
+11.3.2.  Closing Subgroup Streams
 
    Subscribers will often need to know if they have received all objects
    in a Subgroup, particularly if they serve as a relay or cache.  QUIC
@@ -5563,7 +5537,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      Request ID (vi64),
    }
 
-                        Figure 29: MOQT FETCH_HEADER
+                        Figure 28: MOQT FETCH_HEADER
 
    Each Object sent on a FETCH stream after the FETCH_HEADER has the
    following format:
@@ -5579,7 +5553,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      [Object Payload (..),]
    }
 
-                    Figure 30: MOQT Fetch Object Fields
+                    Figure 29: MOQT Fetch Object Fields
 
    The Serialization Flags field defines the serialization of the
    Object.  It is a variable-length integer.  When less than 128, the
@@ -5758,7 +5732,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      Padding Data (..) = 0x00..
    }
 
-                       Figure 31: MOQT Padding Stream
+                       Figure 30: MOQT Padding Stream
 
    The receiver MUST discard all data received on a padding stream to
    prevent exhausting flow control.
@@ -5777,7 +5751,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      Padding Data (..) = 0x00..
    }
 
-                      Figure 32: MOQT Padding Datagram
+                      Figure 31: MOQT Padding Datagram
 
    The receiver MUST discard all data received in a padding datagram.
 
