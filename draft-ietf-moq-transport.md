@@ -1021,23 +1021,25 @@ and does not evaluate Track Properties in PUBLISH messages.
 
 FilterSets group Range Filters into boolean combinations of Track Properties
 (via TRACK_PROPERTY_FILTER) or of Object Properties and Object header fields.
-SetIDs are scoped independently between TRACK_PROPERTY_FILTER and Object Range
-Filters; carrying the same SetID in a SUBSCRIBE_TRACKS message does not combine
-them.
 
-Each non-empty Range Filter carries an 8-bit SetID (0-255) identifying its
-FilterSet.  Multiple SetIDs express an OR of distinct conjunctions (for
-example, when a relay aggregates subscribers with different filters onto one
-upstream subscription).
+Each Range Filter parameter with a non-zero Length carries an 8-bit SetID
+(0-255) identifying its FilterSet.  Track Property FilterSets and Object Range
+FilterSets are numbered independently; carrying the same SetID in a
+SUBSCRIBE_TRACKS message does not combine them.  Multiple SetIDs express an OR
+of distinct conjunctions (for example, when a relay aggregates subscribers with
+different filters onto one upstream subscription).
 
-Within each scope (Track or Object):
+Track Property FilterSets and Object Range FilterSets are each evaluated as
+follows:
 
 * Ranges within a single Range Filter parameter are OR'd.
-* Range Filter parameters with the same SetID are AND'd to form a FilterSet.
-* Non-empty FilterSets (SetIDs with at least one active Range Filter) are OR'd.
+* Active Range Filter parameters with the same SetID are AND'd to form a
+  FilterSet.
+* Active FilterSets (SetIDs with at least one active Range Filter) are OR'd.
 
-Empty SetIDs do not match; if no Range Filters are active in a scope, all
-Tracks or Objects pass.
+A SetID with no active Range Filters has no active FilterSet and does not match.
+If there are no active Track Property Filters, all Tracks pass; if there are no
+active Object Range Filters, all Objects pass.
 
 #### Updating Range Filters {#updating-range-filters}
 
@@ -4268,10 +4270,11 @@ independent of the subscription's own Location filter.
 
 A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
 subscription, except GROUP_ORDER (see {{group-order}}); FILL_PARAMETERS
-therefore carries only the settings that differ.  Range Filter parameters inside
-FILL_PARAMETERS override the subscription's Range Filters per Parameter Type
-using the same replacement and zero-length removal rules as REQUEST_UPDATE (see
-{{updating-range-filters}}).  An endpoint that receives a
+therefore carries only the settings that differ.  For the fill fetch, Range
+Filter parameters inside FILL_PARAMETERS replace the inherited subscription
+Range Filters per Parameter Type (or omit them when Length is 0), following the
+same rules as REQUEST_UPDATE (see {{updating-range-filters}}), without
+modifying the subscription's own filters.  An endpoint that receives a
 parameter inside FILL_PARAMETERS that is not
 listed above MUST close the session with `INVALID_PARAMETER`.
 
