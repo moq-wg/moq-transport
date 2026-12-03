@@ -1938,7 +1938,7 @@ A client MUST NOT send 0-RTT data unless it remembers
 session that issued the ticket, and MUST comply with them until receiving the
 server's `SETUP` (ignoring them if 0-RTT is rejected).  Other options defined in
 this document (such as `AUTHORIZATION_PAYLOAD` and `MOQT_IMPLEMENTATION`),
-registered payload aliases, and unknown options are not remembered for 0-RTT.
+registered payload aliases, and unknown Options are not remembered for 0-RTT.
 Extensions permitting 0-RTT define which Setup Options are remembered and
 compatible; a client MAY use such an extension in 0-RTT when negotiated with the
 remembered options, and MUST NOT use other extensions in 0-RTT.
