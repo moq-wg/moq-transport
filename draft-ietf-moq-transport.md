@@ -408,10 +408,10 @@ A publisher MUST NOT signal that an Object does not exist unless it knows the
 Object has never existed and never will; otherwise it signals that the Object is
 Gone or Unknown.  For example, a publisher that restarts without state and
 resumes a Track at a new Group, or that retains only recent history, signals
-earlier Objects as Gone in FETCH responses.  Only the original publisher
-originates Gone (see {{relay-fetch-handling}}).  Because another source can
-still hold a Gone Object, receiving an Object that was recorded as Gone or
-Unknown is not an error.
+earlier Objects as Gone in subscriptions ({{object-status}}) or FETCH responses
+({{end-of-range}}).  Only the original publisher originates Gone (see
+{{relay-fetch-handling}}).  Because another source can still hold a Gone Object,
+receiving an Object that was recorded as Gone or Unknown is not an error.
 
 Whenever the publisher communicates that certain objects do not exist, this
 fact is expressed as a contiguous range of non-existent objects and
@@ -4543,12 +4543,20 @@ cache, and forward it.  Objects are sent by publishers.
 The Object Status is a field that is only present in objects that are delivered
 via a SUBSCRIPTION, and is absent in Objects delivered via a FETCH.  It allows
 the publisher to explicitly communicate that a specific range of objects does
-not exist.
+not exist or is Gone (see {{object-states}}).
 
 `Status` can have the following values:
 
 * 0x0 := Normal object. This status is implicit when the Object Status field is
          omitted, and can also be explicitly encoded for zero-length objects.
+
+* 0x2 := Indicates Gone (see {{object-states}}). In a Datagram, indicates that
+         the specified Object is Gone. In a SUBGROUP_HEADER stream, indicates
+         that the specified Object is Gone, along with any skipped Objects in
+         the Subgroup after the previous Object on the stream (or from Object
+         ID 0 through the specified Object ID if FIRST_OBJECT is set). When the
+         END_OF_GROUP bit is also set, all Objects in the Group with an Object
+         ID greater than the specified Object ID are also Gone.
 
 * 0x3 := Indicates End of Group. Indicates that no objects with the specified
          Group ID and the Object ID that is greater than or equal to the one
@@ -4653,9 +4661,10 @@ are present in the datagram:
   Properties Length of 0, it MUST close the session with
   `MALFORMED_OBJECT`.
 
-* The **END_OF_GROUP** bit (0x02) indicates End of Group. When set to 1, this
-  indicates that no Object with the same Group ID and an Object ID greater than
-  the Object ID in this datagram exists.
+* The **END_OF_GROUP** bit (0x02) indicates End of Group. When set to 1 on a
+  Normal Object, this indicates that no Object with the same Group ID and an
+  Object ID greater than the Object ID in this datagram exists; when set to 1
+  with Object Status Gone (0x2), those Objects are Gone.
 
 * The **ZERO_OBJECT_ID** bit (0x04) indicates when the Object ID field is
   present.  When set to 1, the Object ID field is omitted and the Object ID
@@ -4677,15 +4686,16 @@ The following Type Flags values are invalid. If an endpoint receives a datagram
 with any of these values, it MUST close the session with
 `INVALID_STREAM_HEADER`:
 
-* Values with both the STATUS bit (0x20) and END_OF_GROUP bit (0x02) set.
-
 * Values with bit 4 (0x10) set. This bit is reserved and MUST be zero.
 
 * Values with a bit set whose meaning is not specified.
 
-If an Object Datagram includes both the STATUS bit and PROPERTIES bit, and the
-Object Status is not Normal (0x0), the endpoint MUST close the session with
-`INVALID_OBJECT_STATUS`, because only Normal Objects can have Properties.
+If an Object Datagram has both the STATUS bit (0x20) and END_OF_GROUP bit (0x02)
+set when the Object Status is not Gone (0x2), the endpoint MUST close the
+session with `MALFORMED_OBJECT`. If an Object Datagram includes both the STATUS
+bit and PROPERTIES bit, and the Object Status is not Normal (0x0), the endpoint
+MUST close the session with `INVALID_OBJECT_STATUS`, because only Normal Objects
+can have Properties.
 
 ## Subgroup Streams
 
@@ -4778,8 +4788,9 @@ The four low-order bits and bits 5-6 of Object Flags encode per-Object metadata:
 * **PROPERTIES** (0x01): When 1, Properties ({{object-properties}}) are present;
   if Properties Length is 0, the endpoint MUST close the session with
   `MALFORMED_OBJECT`.
-* **END_OF_GROUP** (0x02): When 1, no Object with the same Group ID and a
-  larger Object ID exists; any subsequent Object on the stream makes the track
+* **END_OF_GROUP** (0x02): When 1 on a Normal Object, no Object with the same
+  Group ID and a larger Object ID exists (or with Object Status Gone, those
+  Objects are Gone); any subsequent Object on the stream makes the track
   Malformed ({{malformed-tracks}}).
 * **DELTA_MODE** (bits 2-3, mask 0x0C): Determines the Object ID delta:
   * 0b00, 0b01, 0b10: Object ID Delta is omitted and the delta is 0, 1, or 2.
@@ -4793,10 +4804,10 @@ The four low-order bits and bits 5-6 of Object Flags encode per-Object metadata:
   `MALFORMED_OBJECT`.
 
 If an Object has Object Flags with both STATUS (0x20) and END_OF_GROUP (0x02)
-set, or any unspecified bit set (including values >= 128), the endpoint MUST
-close the session with `MALFORMED_OBJECT`. If both STATUS and PROPERTIES are
-set and Object Status is not Normal (0x0), the endpoint MUST close the session
-with `INVALID_OBJECT_STATUS`.
+set when Object Status is not Gone (0x2), or any unspecified bit set (including
+values >= 128), the endpoint MUST close the session with `MALFORMED_OBJECT`. If
+both STATUS and PROPERTIES are set and Object Status is not Normal (0x0), the
+endpoint MUST close the session with `INVALID_OBJECT_STATUS`.
 
 The Object ID is the decoded delta for the first Object in the stream, and the
 previous Object ID + decoded delta + 1 for subsequent Objects; if it would
@@ -4876,9 +4887,10 @@ sent. A relay MAY treat receipt of an Object with the END_OF_GROUP bit or End
 of Group or End of Track status as a signal to close corresponding streams even
 if the FIN has not arrived, as further objects would make the track malformed.
 
-Similarly, an Object with the END_OF_GROUP bit or End of Group status indicates
-the maximum Object ID in the Group, so if all Objects in the Group have been
-received, a FIN can be sent on any stream where the entire subgroup has been sent.
+Similarly, an Object with the END_OF_GROUP bit on a Normal Object or End of
+Group status indicates the maximum Object ID in the Group, so if all Objects in
+the Group have been received, a FIN can be sent on any stream where the entire
+subgroup has been sent.
 
 Processing a reset means that there might be other
 objects in the Subgroup beyond the last one received. A relay might immediately
@@ -5119,9 +5131,9 @@ include:
    different final Objects.
 4. An Object is received in a Group whose Object ID is larger than the final
    Object in the Group.  The final Object in a Group is indicated by the
-   END_OF_GROUP bit, Object Status END_OF_GROUP, or End of Group in a FETCH
-   response.  If the end of a Group is implicitly determined via a gap in a
-   FETCH response, the final Object in the Group remains unknown.
+   END_OF_GROUP bit on a Normal Object, Object Status END_OF_GROUP, or End of
+   Group in a FETCH response.  If the end of a Group is implicitly determined
+   via a gap in a FETCH response, the final Object in the Group remains unknown.
 5. An Object is received whose Group and Object ID are larger than
    the final Object in the Track.  The final Object in a Track is the Object
    with Status END_OF_TRACK.
@@ -6041,6 +6053,7 @@ status is permitted to carry a non-empty payload.
 | Code | Name | Payload | Specification |
 |-----:|:-----|:--------|:--------------|
 | 0x0 | Normal | Yes | {{object-status}} |
+| 0x2 | Gone | No | {{object-status}} |
 | 0x3 | End of Group | No | {{object-status}} |
 | 0x4 | End of Track | No | {{object-status}} |
 
