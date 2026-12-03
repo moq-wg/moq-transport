@@ -1154,7 +1154,7 @@ subscription is not paused (see {{pausing-subscriptions}}).
   not open one either.
 - A REQUEST_UPDATE that does not carry FILL_PARAMETERS does not open a new fill
   fetch stream.
-- When the subscription is cancelled or paused, or when a REQUEST_UPDATE
+- When the subscription is cancelled, or when a REQUEST_UPDATE
   contains LOCATION_FILTER or FILL_PARAMETERS, the publisher MUST reset any open
   fill fetch stream for the subscription with `CANCELLED` before opening any new
   one.
@@ -4286,8 +4286,8 @@ message that carries it, so the sticky-parameter rules in
 messages are coalesced (see {{message-request-update}}), at most one fill fetch
 stream is opened, using the last FILL_PARAMETERS in the coalesced messages
 (with that message's Request ID in FETCH_HEADER), provided the subscription is
-not paused at that message and no subsequent coalesced message pauses the
-subscription or updates LOCATION_FILTER without FILL_PARAMETERS.  No fill fetch
+not paused at that message and no subsequent coalesced message updates
+LOCATION_FILTER without FILL_PARAMETERS.  No fill fetch
 stream is opened for coalesced REQUEST_UPDATE messages whose FILL_PARAMETERS is
 superseded.  Because a publisher might open a fill fetch stream before
 processing a superseding REQUEST_UPDATE, a subscriber MUST NOT treat a fill
