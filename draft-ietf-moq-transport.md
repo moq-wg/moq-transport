@@ -1842,42 +1842,50 @@ or reject 0-RTT entirely to mitigate resource exhaustion from replayed packets.
 
 ## Extensibility {#extension-negotiation}
 
-Some MOQT extension points do not require `SETUP` negotiation: unknown Setup
-Options ({{message-setup}}), Error Detail types ({{error-details}}), and
-non-mandatory Properties ({{properties}}) are ignored by endpoints (with
-Properties forwarded and cached unchanged by relays); unknown error codes are
-treated as `INTERNAL_ERROR` ({{grease}}); and unsupported Mandatory Track
-Properties ({{mandatory-track-properties}}), Session-Level Tracks
-({{session-level-tracks}}), or Reserved Namespaces ({{reserved-namespaces}}) do
-not terminate the session.
+Some MOQT extension points do not require `SETUP` negotiation because unknown
+values are handled without terminating the session (see {{grease}}): unknown
+Setup Options ({{message-setup}}), Error Detail types ({{error-details}}), and
+non-mandatory Properties ({{properties}}) are ignored (with Properties forwarded
+and cached unchanged by relays); unknown error codes are treated as equivalent
+to `INTERNAL_ERROR` for that context; and unsupported Session-Level Tracks
+({{session-level-tracks}}), Reserved Namespaces ({{reserved-namespaces}}), or
+Authorization Payload Types do not terminate the session. Extensions using these
+extension points MAY still define a Setup Option to signal their use.
 
 Extensions that define new Control Message types ({{message}}), Message
 Parameters (including filters, see {{message-params}}), Parameter values,
-Unidirectional Stream or Datagram types ({{stream-types}}, {{data-streams}}),
-Object Status values ({{object-status}}), or changes to existing protocol
-semantics require hop-by-hop negotiation in `SETUP`. Extensions cannot change
-the `SETUP` message format; such changes require a new version of MOQT.
+Unidirectional Stream or Datagram types, Object flags ({{stream-types}},
+{{data-streams}}), Object Status values ({{object-status}}), Mandatory Track
+Properties ({{mandatory-track-properties}}), or changes to existing protocol
+semantics require hop-by-hop signaling or negotiation via Setup Options in
+`SETUP`. Extensions cannot change the `SETUP` message format; such changes
+require a new version of MOQT.
 
 Endpoints declare supported extensions and any initial values as Setup Options
 ({{message-setup}}, {{iana-setup-options}}) in `SETUP`. There is no generic
 format for extension negotiation: each extension defines its Setup Option(s),
 value format, and negotiation rules (e.g., presence of a zero-length option or a
 list of supported versions). Once both `SETUP` messages are exchanged, each
-endpoint determines the negotiated extensions for the Session; an endpoint MUST
-NOT use a negotiated extension before receiving the peer's `SETUP` unless the
-extension explicitly defines safe pre-`SETUP` handling. Because `SETUP` applies
-to a single Session, negotiated extensions need to define Relay behavior when
-adjacent sessions differ in support.
+endpoint determines the negotiated extensions for the Session. An endpoint
+SHOULD NOT use a negotiated extension before receiving the peer's `SETUP` unless
+the extension permits pre-`SETUP` use or the endpoint has cached or out-of-band
+knowledge of the peer's capabilities; if the peer does not support the
+extension, using it before `SETUP` can cause the request or Session to fail.
+Because `SETUP` applies to a single Session, negotiated extensions need to
+define Relay behavior when adjacent sessions differ in support.
 
-MOQT versions are negotiated during session establishment
-({{session-establishment}}). A new version can be defined incrementally by
-normative reference to an earlier version (for example, requiring previously
-optional extensions and specifying whether their Setup Options remain sent or
-become implicit). Extension specifications MUST state the MOQT version(s) they
-target and remain usable with compatible subsequent versions unless either
-specification states otherwise. New MOQT versions SHOULD state how prior
-extensions apply (e.g., via general compatibility rules rather than enumerating
-individual extensions).
+An MOQT version is identified by the protocol identifier negotiated during
+session establishment (a QUIC ALPN token or a WebTransport
+`WT-Available-Protocols` value; see {{session-establishment}}), not merely a new
+specification document. A new version does not need to restate the entire
+protocol: for example, a specification can define a new version as an earlier
+version plus one or more required extensions, stating whether endpoints still
+send those extensions' Setup Options or whether support is implied by the
+version identifier. An extension specification identifies the MOQT version(s)
+it applies to. A new MOQT version can state general compatibility rules for
+prior extensions (for example, whether extensions for an earlier version remain
+applicable unless superseded) rather than enumerating every extension
+individually.
 
 ## Stream Usage
 
