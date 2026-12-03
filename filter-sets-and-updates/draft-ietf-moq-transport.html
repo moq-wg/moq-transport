@@ -3095,28 +3095,30 @@ and does not evaluate Track Properties in PUBLISH messages.<a href="#section-3.3
 <a href="#section-3.3.2.1" class="section-number selfRef">3.3.2.1. </a><a href="#name-filtersets" class="section-name selfRef">FilterSets</a>
             </h5>
 <p id="section-3.3.2.1-1">FilterSets group Range Filters into boolean combinations of Track Properties
-(via TRACK_PROPERTY_FILTER) or of Object Properties and Object header fields.
-SetIDs are scoped independently between TRACK_PROPERTY_FILTER and Object Range
-Filters; carrying the same SetID in a SUBSCRIBE_TRACKS message does not combine
-them.<a href="#section-3.3.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.3.2.1-2">Each non-empty Range Filter carries an 8-bit SetID (0-255) identifying its
-FilterSet.  Multiple SetIDs express an OR of distinct conjunctions (for
-example, when a relay aggregates subscribers with different filters onto one
-upstream subscription).<a href="#section-3.3.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-3.3.2.1-3">Within each scope (Track or Object):<a href="#section-3.3.2.1-3" class="pilcrow">¶</a></p>
+(via TRACK_PROPERTY_FILTER) or of Object Properties and Object header fields.<a href="#section-3.3.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.1-2">Each Range Filter parameter with a non-zero Length carries an 8-bit SetID
+(0-255) identifying its FilterSet.  Track Property FilterSets and Object Range
+FilterSets are numbered independently; carrying the same SetID in a
+SUBSCRIBE_TRACKS message does not combine them.  Multiple SetIDs express an OR
+of distinct conjunctions (for example, when a relay aggregates subscribers with
+different filters onto one upstream subscription).<a href="#section-3.3.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.1-3">Track Property FilterSets and Object Range FilterSets are each evaluated as
+follows:<a href="#section-3.3.2.1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.3.2.1-4.1">
                 <p id="section-3.3.2.1-4.1.1">Ranges within a single Range Filter parameter are OR'd.<a href="#section-3.3.2.1-4.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-3.3.2.1-4.2">
-                <p id="section-3.3.2.1-4.2.1">Range Filter parameters with the same SetID are AND'd to form a FilterSet.<a href="#section-3.3.2.1-4.2.1" class="pilcrow">¶</a></p>
+                <p id="section-3.3.2.1-4.2.1">Active Range Filter parameters with the same SetID are AND'd to form a
+FilterSet.<a href="#section-3.3.2.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-3.3.2.1-4.3">
-                <p id="section-3.3.2.1-4.3.1">Non-empty FilterSets (SetIDs with at least one active Range Filter) are OR'd.<a href="#section-3.3.2.1-4.3.1" class="pilcrow">¶</a></p>
+                <p id="section-3.3.2.1-4.3.1">Active FilterSets (SetIDs with at least one active Range Filter) are OR'd.<a href="#section-3.3.2.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-3.3.2.1-5">Empty SetIDs do not match; if no Range Filters are active in a scope, all
-Tracks or Objects pass.<a href="#section-3.3.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.1-5">A SetID with no active Range Filters has no active FilterSet and does not match.
+If there are no active Track Property Filters, all Tracks pass; if there are no
+active Object Range Filters, all Objects pass.<a href="#section-3.3.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="updating-range-filters">
@@ -7262,10 +7264,11 @@ evaluated using the rules for a Fetch (see <a href="#location-filter" class="aut
 independent of the subscription's own Location filter.<a href="#section-9.19.15-4" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-5">A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
 subscription, except GROUP_ORDER (see <a href="#group-order" class="auto internal xref">Section 9.19.8</a>); FILL_PARAMETERS
-therefore carries only the settings that differ.  Range Filter parameters inside
-FILL_PARAMETERS override the subscription's Range Filters per Parameter Type
-using the same replacement and zero-length removal rules as REQUEST_UPDATE (see
-<a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>).  An endpoint that receives a
+therefore carries only the settings that differ.  For the fill fetch, Range
+Filter parameters inside FILL_PARAMETERS replace the inherited subscription
+Range Filters per Parameter Type (or omit them when Length is 0), following the
+same rules as REQUEST_UPDATE (see <a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>), without
+modifying the subscription's own filters.  An endpoint that receives a
 parameter inside FILL_PARAMETERS that is not
 listed above <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.15-5" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-6">The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
