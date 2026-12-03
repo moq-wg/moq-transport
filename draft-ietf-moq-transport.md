@@ -1245,8 +1245,13 @@ understand, it MUST NOT process or forward that track:
   downstream TRACK_STATUS requests, it MUST send TRACK_STATUS_ERROR with error
   code UNSUPPORTED_EXTENSION to the downstream requesters.
 
-A publisher that knows a subscriber does not support a Mandatory Track Property
-SHOULD take the following action:
+A specification that defines a Mandatory Track Property MUST also define a
+Setup Option ({{extension-negotiation}}) that an endpoint sends to declare
+support for that property.
+
+If a track has a Mandatory Track Property and the publisher has not received
+a Setup Option indicating support for that property, the publisher MUST take
+the following action:
 
 * For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
   UNSUPPORTED_EXTENSION.
@@ -1257,6 +1262,10 @@ SHOULD take the following action:
   UNSUPPORTED_EXTENSION.
 
 * For PUBLISH: do not publish the track to that subscriber.
+
+If a publisher violates this requirement, the subscriber might deliver or
+forward Objects received before FETCH_OK ({{fetch}}) before learning that the
+track has a Mandatory Track Property it does not understand.
 
 # Publisher and Namespace Discovery {#track-discovery}
 
