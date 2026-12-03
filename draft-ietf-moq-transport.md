@@ -1972,11 +1972,12 @@ The Application MUST NOT publish tracks or namespaces whose first
 field is `.session`. Relays MUST NOT forward requests for session-level
 tracks and namespaces to other sessions.
 
-An endpoint that receives a request for an unrecognized session-level track
-or namespace MUST reject it with REQUEST_ERROR rather than passing it to the
-Application, using error code UNINTERESTED for PUBLISH and PUBLISH_NAMESPACE
-and DOES_NOT_EXIST otherwise.  An endpoint that receives a NAMESPACE or
-NAMESPACE_DONE for an unrecognized session-level namespace MUST ignore it.
+An endpoint that receives a request other than PUBLISH or PUBLISH_NAMESPACE
+for an unrecognized session-level track or namespace MUST reject it with
+REQUEST_ERROR using error code DOES_NOT_EXIST rather than passing it to the
+Application.  A PUBLISH, PUBLISH_NAMESPACE, NAMESPACE or NAMESPACE_DONE for an
+unrecognized session-level track or namespace is passed to the Application,
+which can handle it as it sees fit.
 
 The track names and namespaces available under the `.session` namespace are
 defined by extensions to this specification and registered with IANA (see
