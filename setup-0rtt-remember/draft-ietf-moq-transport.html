@@ -4060,19 +4060,62 @@ or reject 0-RTT entirely to mitigate resource exhaustion from replayed packets.<
             <h5 id="name-setup-options-in-0-rtt">
 <a href="#section-6.3.1.1" class="section-number selfRef">6.3.1.1. </a><a href="#name-setup-options-in-0-rtt" class="section-name selfRef">Setup Options in 0-RTT</a>
             </h5>
-<p id="section-6.3.1.1-1">A client <span class="bcp14">MUST NOT</span> send 0-RTT data unless it stored the Setup Options from the
-server's SETUP in the session that issued the session ticket.  The client <span class="bcp14">MUST</span>
-comply with these values until it receives the server's SETUP, which then
-replaces them.  The client <span class="bcp14">MAY</span> use any extension that the remembered Setup
-Options and its own SETUP negotiate (see <a href="#extension-negotiation" class="auto internal xref">Section 6.3.2</a>).<a href="#section-6.3.1.1-1" class="pilcrow">¶</a></p>
-<p id="section-6.3.1.1-2">A server <span class="bcp14">MUST NOT</span> accept 0-RTT unless a client complying with the remembered
-Setup Options would not violate its current ones.  For example, its
-MAX_FILTER_RANGES has not decreased and it still supports every remembered
-extension.  The server can remember the Setup Options it sent or store them,
-integrity-protected, in the session ticket.  After accepting 0-RTT, the server's
-SETUP <span class="bcp14">MUST NOT</span> reduce a remembered limit or withdraw support for a remembered
-extension.  A client that receives such a SETUP <span class="bcp14">MUST</span> close the session with
-<code>INCOMPATIBLE_SETUP</code>.<a href="#section-6.3.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.3.1.1-1">A client <span class="bcp14">MUST NOT</span> send 0-RTT data unless it remembered the following Setup
+Options (or their default values, when omitted) from the server's <code>SETUP</code> in
+the session that issued the session ticket:<a href="#section-6.3.1.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.3.1.1-2.1">
+                <p id="section-6.3.1.1-2.1.1"><code>MAX_AUTH_PAYLOAD_CACHE_SIZE</code> (<a href="#max-auth-payload-cache-size" class="auto internal xref">Section 9.1.3</a>): Only the
+size limit is remembered; registered payload aliases are valid for only a
+single session and are not retained across sessions.<a href="#section-6.3.1.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-6.3.1.1-2.2">
+                <p id="section-6.3.1.1-2.2.1"><code>MAX_FILTER_RANGES</code> (<a href="#max-filter-ranges" class="auto internal xref">Section 9.1.6</a>)<a href="#section-6.3.1.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-6.3.1.1-2.3">
+                <p id="section-6.3.1.1-2.3.1"><code>MAX_REQUEST_UPDATES</code> (<a href="#max-request-updates" class="auto internal xref">Section 9.1.7</a>)<a href="#section-6.3.1.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-6.3.1.1-2.4">
+                <p id="section-6.3.1.1-2.4.1"><code>MAX_CONTROL_MESSAGE_SIZE</code> (<a href="#max-control-message-size" class="auto internal xref">Section 9.1.8</a>)<a href="#section-6.3.1.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-6.3.1.1-3">Clients <span class="bcp14">MUST NOT</span> remember <code>AUTHORIZATION_PAYLOAD</code> (<a href="#setup-auth-payload" class="auto internal xref">Section 9.1.4</a>),
+<code>MOQT_IMPLEMENTATION</code> (<a href="#moqt-implementation" class="auto internal xref">Section 9.1.5</a>), or unknown Setup Options
+(including GREASE values, <a href="#grease" class="auto internal xref">Section 13</a>).  <code>PATH</code> (<a href="#path" class="auto internal xref">Section 9.1.2</a>) and <code>AUTHORITY</code>
+(<a href="#authority" class="auto internal xref">Section 9.1.1</a>) are client-only options and are never sent by the server.  A
+client's own <code>AUTHORIZATION_PAYLOAD</code> options are likewise per-session; the
+client sends current authorization payloads in its new <code>SETUP</code> as needed.<a href="#section-6.3.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.3.1.1-4">An extension specification that permits use in 0-RTT defines which of its Setup
+Options are remembered and what values in a subsequent <code>SETUP</code> are compatible.
+Setup Options for extensions that do not specify 0-RTT behavior are not
+remembered, and those extensions <span class="bcp14">MUST NOT</span> be used in 0-RTT.<a href="#section-6.3.1.1-4" class="pilcrow">¶</a></p>
+<p id="section-6.3.1.1-5">In 0-RTT, the client <span class="bcp14">MUST</span> comply with the remembered Setup Options until it
+receives the server's <code>SETUP</code>, which then replaces them.  If 0-RTT is rejected,
+the client ignores the remembered values and uses defaults until it receives the
+server's <code>SETUP</code>.  The client <span class="bcp14">MAY</span> use any extension that permits 0-RTT and is
+negotiated by the remembered Setup Options and its own <code>SETUP</code> (see
+<a href="#extension-negotiation" class="auto internal xref">Section 6.3.2</a>).<a href="#section-6.3.1.1-5" class="pilcrow">¶</a></p>
+<p id="section-6.3.1.1-6">A server <span class="bcp14">MUST NOT</span> accept 0-RTT unless a client complying with the remembered
+Setup Options cannot violate the server's current ones.  The server can remember
+the Setup Options it sent or store them, integrity-protected, in the session
+ticket.  After accepting 0-RTT, the server's <code>SETUP</code> <span class="bcp14">MUST</span> satisfy all of the
+following:<a href="#section-6.3.1.1-6" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.3.1.1-7.1">
+                <p id="section-6.3.1.1-7.1.1"><code>MAX_AUTH_PAYLOAD_CACHE_SIZE</code>, <code>MAX_FILTER_RANGES</code>, and
+<code>MAX_CONTROL_MESSAGE_SIZE</code> <span class="bcp14">MUST NOT</span> be smaller than the remembered values.<a href="#section-6.3.1.1-7.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-6.3.1.1-7.2">
+                <p id="section-6.3.1.1-7.2.1"><code>MAX_REQUEST_UPDATES</code> <span class="bcp14">MUST</span> be <code>0</code> (unlimited) if the remembered value was <code>0</code>,
+and otherwise <span class="bcp14">MUST</span> be <code>0</code> or greater than or equal to the remembered value.<a href="#section-6.3.1.1-7.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-6.3.1.1-7.3">
+                <p id="section-6.3.1.1-7.3.1">Every remembered extension Setup Option <span class="bcp14">MUST</span> remain compatible with its
+remembered value (e.g., not withdrawing support for a remembered extension).<a href="#section-6.3.1.1-7.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-6.3.1.1-8">A client that receives a server <code>SETUP</code> after 0-RTT is accepted that violates
+any of these requirements <span class="bcp14">MUST</span> close the session with <code>INCOMPATIBLE_SETUP</code>.<a href="#section-6.3.1.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5607,7 +5650,7 @@ length, in bytes, of a control message the endpoint is willing to receive (see
 <a href="#message" class="auto internal xref">Section 9</a>).  The value is encoded as a variable-length integer and <span class="bcp14">MUST</span> be at
 least 65535.  If not present, the default value is 65535.  Until an endpoint
 receives the peer's SETUP, it uses the default value, including for SETUP
-itself.<a href="#section-9.1.8-1" class="pilcrow">¶</a></p>
+itself, except as described in <a href="#zero-rtt-setup" class="auto internal xref">Section 6.3.1.1</a>.<a href="#section-9.1.8-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -8579,8 +8622,8 @@ communicated via the MAX_REQUEST_UPDATES Setup Option
           <dd class="break"></dd>
 <dt id="section-12.2-6.33">INCOMPATIBLE_SETUP (0x1C):</dt>
           <dd style="margin-left: 1.5em" id="section-12.2-6.34">
-            <p id="section-12.2-6.34.1">After accepting 0-RTT, the server's SETUP reduced a remembered limit or
-withdrew support for a remembered extension (<a href="#zero-rtt-setup" class="auto internal xref">Section 6.3.1.1</a>).<a href="#section-12.2-6.34.1" class="pilcrow">¶</a></p>
+            <p id="section-12.2-6.34.1">After accepting 0-RTT, the server's SETUP was incompatible with a remembered
+Setup Option (<a href="#zero-rtt-setup" class="auto internal xref">Section 6.3.1.1</a>).<a href="#section-12.2-6.34.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-12.2-6.35">INVALID_STREAM_HEADER (0x200):</dt>

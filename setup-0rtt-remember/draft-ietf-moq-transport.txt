@@ -2232,22 +2232,62 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
 6.3.1.1.  Setup Options in 0-RTT
 
-   A client MUST NOT send 0-RTT data unless it stored the Setup Options
-   from the server's SETUP in the session that issued the session
-   ticket.  The client MUST comply with these values until it receives
-   the server's SETUP, which then replaces them.  The client MAY use any
-   extension that the remembered Setup Options and its own SETUP
-   negotiate (see Section 6.3.2).
+   A client MUST NOT send 0-RTT data unless it remembered the following
+   Setup Options (or their default values, when omitted) from the
+   server's SETUP in the session that issued the session ticket:
+
+   *  MAX_AUTH_PAYLOAD_CACHE_SIZE (Section 9.1.3): Only the size limit
+      is remembered; registered payload aliases are valid for only a
+      single session and are not retained across sessions.
+
+   *  MAX_FILTER_RANGES (Section 9.1.6)
+
+   *  MAX_REQUEST_UPDATES (Section 9.1.7)
+
+   *  MAX_CONTROL_MESSAGE_SIZE (Section 9.1.8)
+
+   Clients MUST NOT remember AUTHORIZATION_PAYLOAD (Section 9.1.4),
+   MOQT_IMPLEMENTATION (Section 9.1.5), or unknown Setup Options
+   (including GREASE values, Section 13).  PATH (Section 9.1.2) and
+   AUTHORITY (Section 9.1.1) are client-only options and are never sent
+   by the server.  A client's own AUTHORIZATION_PAYLOAD options are
+   likewise per-session; the client sends current authorization payloads
+   in its new SETUP as needed.
+
+   An extension specification that permits use in 0-RTT defines which of
+   its Setup Options are remembered and what values in a subsequent
+   SETUP are compatible.  Setup Options for extensions that do not
+   specify 0-RTT behavior are not remembered, and those extensions MUST
+   NOT be used in 0-RTT.
+
+   In 0-RTT, the client MUST comply with the remembered Setup Options
+   until it receives the server's SETUP, which then replaces them.  If
+   0-RTT is rejected, the client ignores the remembered values and uses
+   defaults until it receives the server's SETUP.  The client MAY use
+   any extension that permits 0-RTT and is negotiated by the remembered
+   Setup Options and its own SETUP (see Section 6.3.2).
 
    A server MUST NOT accept 0-RTT unless a client complying with the
-   remembered Setup Options would not violate its current ones.  For
-   example, its MAX_FILTER_RANGES has not decreased and it still
-   supports every remembered extension.  The server can remember the
-   Setup Options it sent or store them, integrity-protected, in the
-   session ticket.  After accepting 0-RTT, the server's SETUP MUST NOT
-   reduce a remembered limit or withdraw support for a remembered
-   extension.  A client that receives such a SETUP MUST close the
-   session with INCOMPATIBLE_SETUP.
+   remembered Setup Options cannot violate the server's current ones.
+   The server can remember the Setup Options it sent or store them,
+   integrity-protected, in the session ticket.  After accepting 0-RTT,
+   the server's SETUP MUST satisfy all of the following:
+
+   *  MAX_AUTH_PAYLOAD_CACHE_SIZE, MAX_FILTER_RANGES, and
+      MAX_CONTROL_MESSAGE_SIZE MUST NOT be smaller than the remembered
+      values.
+
+   *  MAX_REQUEST_UPDATES MUST be 0 (unlimited) if the remembered value
+      was 0, and otherwise MUST be 0 or greater than or equal to the
+      remembered value.
+
+   *  Every remembered extension Setup Option MUST remain compatible
+      with its remembered value (e.g., not withdrawing support for a
+      remembered extension).
+
+   A client that receives a server SETUP after 0-RTT is accepted that
+   violates any of these requirements MUST close the session with
+   INCOMPATIBLE_SETUP.
 
 6.3.2.  Extension Negotiation
 
@@ -3513,7 +3553,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    willing to receive (see Section 9).  The value is encoded as a
    variable-length integer and MUST be at least 65535.  If not present,
    the default value is 65535.  Until an endpoint receives the peer's
-   SETUP, it uses the default value, including for SETUP itself.
+   SETUP, it uses the default value, including for SETUP itself, except
+   as described in Section 6.3.1.1.
 
 9.2.  GOAWAY
 
@@ -5897,8 +5938,7 @@ EXT 1 and EXT N can be modified or removed by Relays
       the MAX_REQUEST_UPDATES Setup Option (Section 9.1.7).
 
    INCOMPATIBLE_SETUP (0x1C):  After accepting 0-RTT, the server's SETUP
-      reduced a remembered limit or withdrew support for a remembered
-      extension (Section 6.3.1.1).
+      was incompatible with a remembered Setup Option (Section 6.3.1.1).
 
    INVALID_STREAM_HEADER (0x200):  A data stream or datagram has an
       unknown type or invalid Type Flags.
