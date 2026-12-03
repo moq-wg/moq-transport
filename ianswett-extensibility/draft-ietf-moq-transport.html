@@ -1049,11 +1049,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">moq-transport</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 23 May 2027</td>
+<td class="center">Expires 6 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-19" class="published">19 November 2026</time>
+<time datetime="2026-12-03" class="published">3 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-23">23 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 23 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -4052,38 +4052,47 @@ or reject 0-RTT entirely to mitigate resource exhaustion from replayed packets.<
         <h3 id="name-extensibility">
 <a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-extensibility" class="section-name selfRef">Extensibility</a>
         </h3>
-<p id="section-6.4-1">Some MOQT extension points do not require <code>SETUP</code> negotiation: unknown Setup
-Options (<a href="#message-setup" class="auto internal xref">Section 9.1</a>), Error Detail types (<a href="#error-details" class="auto internal xref">Section 9.4.2</a>), and
-non-mandatory Properties (<a href="#properties" class="auto internal xref">Section 8.4</a>) are ignored by endpoints (with
-Properties forwarded and cached unchanged by relays); unknown error codes are
-treated as <code>INTERNAL_ERROR</code> (<a href="#grease" class="auto internal xref">Section 13</a>); and unsupported Mandatory Track
-Properties (<a href="#mandatory-track-properties" class="auto internal xref">Section 3.7</a>), Session-Level Tracks
-(<a href="#session-level-tracks" class="auto internal xref">Section 6.6</a>), or Reserved Namespaces (<a href="#reserved-namespaces" class="auto internal xref">Section 2.4.3</a>) do
-not terminate the session.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.4-1">Some MOQT extension points do not require <code>SETUP</code> negotiation because unknown
+values are handled without terminating the session (see <a href="#grease" class="auto internal xref">Section 13</a>): unknown
+Setup Options (<a href="#message-setup" class="auto internal xref">Section 9.1</a>), Error Detail types (<a href="#error-details" class="auto internal xref">Section 9.4.2</a>), and
+non-mandatory Properties (<a href="#properties" class="auto internal xref">Section 8.4</a>) are ignored (with Properties forwarded
+and cached unchanged by relays); unknown error codes are treated as equivalent
+to <code>INTERNAL_ERROR</code> for that context; and unsupported Session-Level Tracks
+(<a href="#session-level-tracks" class="auto internal xref">Section 6.6</a>), Reserved Namespaces (<a href="#reserved-namespaces" class="auto internal xref">Section 2.4.3</a>), or
+Authorization Payload Types do not terminate the session. Extensions using these
+extension points <span class="bcp14">MAY</span> still define a Setup Option to signal their use.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
 <p id="section-6.4-2">Extensions that define new Control Message types (<a href="#message" class="auto internal xref">Section 9</a>), Message
 Parameters (including filters, see <a href="#message-params" class="auto internal xref">Section 9.19</a>), Parameter values,
-Unidirectional Stream or Datagram types (<a href="#stream-types" class="auto internal xref">Section 6.5.1</a>, <a href="#data-streams" class="auto internal xref">Section 11</a>),
-Object Status values (<a href="#object-status" class="auto internal xref">Section 11.1.1</a>), or changes to existing protocol
-semantics require hop-by-hop negotiation in <code>SETUP</code>. Extensions cannot change
-the <code>SETUP</code> message format; such changes require a new version of MOQT.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+Unidirectional Stream or Datagram types, Object flags (<a href="#stream-types" class="auto internal xref">Section 6.5.1</a>,
+<a href="#data-streams" class="auto internal xref">Section 11</a>), Object Status values (<a href="#object-status" class="auto internal xref">Section 11.1.1</a>), Mandatory Track
+Properties (<a href="#mandatory-track-properties" class="auto internal xref">Section 3.7</a>), or changes to existing protocol
+semantics require hop-by-hop signaling or negotiation via Setup Options in
+<code>SETUP</code>. Extensions cannot change the <code>SETUP</code> message format; such changes
+require a new version of MOQT.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
 <p id="section-6.4-3">Endpoints declare supported extensions and any initial values as Setup Options
 (<a href="#message-setup" class="auto internal xref">Section 9.1</a>, <a href="#iana-setup-options" class="auto internal xref">Section 16.4</a>) in <code>SETUP</code>. There is no generic
 format for extension negotiation: each extension defines its Setup Option(s),
 value format, and negotiation rules (e.g., presence of a zero-length option or a
 list of supported versions). Once both <code>SETUP</code> messages are exchanged, each
-endpoint determines the negotiated extensions for the Session; an endpoint <span class="bcp14">MUST NOT</span> use a negotiated extension before receiving the peer's <code>SETUP</code> unless the
-extension explicitly defines safe pre-<code>SETUP</code> handling. Because <code>SETUP</code> applies
-to a single Session, negotiated extensions need to define Relay behavior when
-adjacent sessions differ in support.<a href="#section-6.4-3" class="pilcrow">¶</a></p>
-<p id="section-6.4-4">MOQT versions are negotiated during session establishment
-(<a href="#session-establishment" class="auto internal xref">Section 6.2</a>). A new version can be defined incrementally by
-normative reference to an earlier version (for example, requiring previously
-optional extensions and specifying whether their Setup Options remain sent or
-become implicit). Extension specifications <span class="bcp14">MUST</span> state the MOQT version(s) they
-target and remain usable with compatible subsequent versions unless either
-specification states otherwise. New MOQT versions <span class="bcp14">SHOULD</span> state how prior
-extensions apply (e.g., via general compatibility rules rather than enumerating
-individual extensions).<a href="#section-6.4-4" class="pilcrow">¶</a></p>
+endpoint determines the negotiated extensions for the Session. An endpoint
+<span class="bcp14">SHOULD NOT</span> use a negotiated extension before receiving the peer's <code>SETUP</code> unless
+the extension permits pre-<code>SETUP</code> use or the endpoint has cached or out-of-band
+knowledge of the peer's capabilities; if the peer does not support the
+extension, using it before <code>SETUP</code> can cause the request or Session to fail.
+Because <code>SETUP</code> applies to a single Session, negotiated extensions need to
+define Relay behavior when adjacent sessions differ in support.<a href="#section-6.4-3" class="pilcrow">¶</a></p>
+<p id="section-6.4-4">An MOQT version is identified by the protocol identifier negotiated during
+session establishment (a QUIC ALPN token or a WebTransport
+<code>WT-Available-Protocols</code> value; see <a href="#session-establishment" class="auto internal xref">Section 6.2</a>), not merely a new
+specification document. A new version does not need to restate the entire
+protocol: for example, a specification can define a new version as an earlier
+version plus one or more required extensions, stating whether endpoints still
+send those extensions' Setup Options or whether support is implied by the
+version identifier. An extension specification identifies the MOQT version(s)
+it applies to. A new MOQT version can state general compatibility rules for
+prior extensions (for example, whether extensions for an earlier version remain
+applicable unless superseded) rather than enumerating every extension
+individually.<a href="#section-6.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="stream-usage">
