@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 18 May 2027                                       I. Swett, Ed.
+Expires: 6 June 2027                                       I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        14 November 2026
+                                                         3 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 May 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -1114,7 +1114,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    time relative to object delivery.  The publisher MAY send Objects in
    response to a FETCH before the FETCH_OK message is sent, but the
    FETCH_OK MUST NOT be sent until the publisher knows whether Largest
-   Object is within the requested range.
+   Object is within the requested range.  A subscriber can parse Objects
+   on the FETCH data stream before receiving FETCH_OK, but cannot
+   interpret Object Properties that can depend upon Track Properties
+   until it has received the Track Properties.
 
    If no Objects have been published for the track or Start Location is
    greater than the Largest Object (Section 3.1.4) the publisher MUST
@@ -7179,9 +7182,9 @@ Informative References
               Thomson, M., Huitema, C., Oku, K., Joras, M., and L. M.
               Ihlar, "Standard Communication with Network Elements
               (SCONE) Protocol", Work in Progress, Internet-Draft,
-              draft-ietf-scone-protocol-10, 28 October 2026,
+              draft-ietf-scone-protocol-11, 16 November 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-scone-
-              protocol-10>.
+              protocol-11>.
 
    [I-D.ietf-webtrans-http2]
               Frindell, A., Kinnear, E., Pauly, T., Thomson, M.,
