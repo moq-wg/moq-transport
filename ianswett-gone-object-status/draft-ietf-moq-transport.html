@@ -1049,11 +1049,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">moq-transport</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 3 June 2027</td>
+<td class="center">Expires 6 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-30" class="published">30 November 2026</time>
+<time datetime="2026-12-03" class="published">3 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-03">3 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 3 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2507,12 +2507,12 @@ likely belongs in a different Subgroup.<a href="#section-2.2-6" class="pilcrow">
 <p id="section-2.2-7">When assigning Objects to different Subgroups, the Original Publisher makes a
 reasonable tradeoff between having an optimal mapping of Object relationships in
 a Group and minimizing the number of streams used.<a href="#section-2.2-7" class="pilcrow">¶</a></p>
-<p id="section-2.2-8">When the Original Publisher opens a new subgroup, it <span class="bcp14">MUST</span> set the FIRST_OBJECT
-bit (<a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>) or use <code>OBJECT_STREAM</code> (<a href="#object-stream" class="auto internal xref">Section 11.3.1</a>) to
-indicate that the first object in the subgroup stream is the first object ever
-published in that subgroup. A relay forwarding a subgroup that begins with the
-first object ever published in that subgroup <span class="bcp14">MUST</span> set the FIRST_OBJECT bit or
-use <code>OBJECT_STREAM</code>.<a href="#section-2.2-8" class="pilcrow">¶</a></p>
+<p id="section-2.2-8">When the Original Publisher publishes the first object in a new subgroup, it
+<span class="bcp14">MUST</span> set the FIRST_OBJECT bit (<a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>) or use <code>OBJECT_STREAM</code>
+(<a href="#object-stream" class="auto internal xref">Section 11.3.1</a>) to indicate that the object is the first object ever
+published in that subgroup. A relay forwarding the first object ever published
+in a subgroup <span class="bcp14">MUST</span> set the FIRST_OBJECT bit on that object or use
+<code>OBJECT_STREAM</code>.<a href="#section-2.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="model-group">
@@ -7855,7 +7855,7 @@ SUBGROUP_HEADER {
 <p id="section-11.3.2-5">The Type Flags field in the SUBGROUP_HEADER is a variable-length integer that
 encodes a set of flags. All values defined in this specification fit in a
 single-byte encoding (values less than 128).<a href="#section-11.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-11.3.2-6">Bit 4 is always set to 1 and bit 6 is always 0. Bits 1-3 and bit 5 are defined
+<p id="section-11.3.2-6">Bit 4 is always set to 1 and bit 6 is always 0. Bits 1-2 and bit 5 are defined
 as follows:<a href="#section-11.3.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-11.3.2-7.1">
@@ -7879,16 +7879,11 @@ of the first Object transmitted in this Subgroup.<a href="#section-11.3.2-7.1.2.
               </ul>
 </li>
             <li class="normal" id="section-11.3.2-7.2">
-              <p id="section-11.3.2-7.2.1">The <strong>FIRST_OBJECT</strong> bit (0x08) indicates that the first object in this
-subgroup stream is the first object published in the subgroup by the original
-publisher.<a href="#section-11.3.2-7.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-11.3.2-7.3">
-              <p id="section-11.3.2-7.3.1">The <strong>DEFAULT_PRIORITY</strong> bit (0x20) indicates when the Priority field is
+              <p id="section-11.3.2-7.2.1">The <strong>DEFAULT_PRIORITY</strong> bit (0x20) indicates when the Priority field is
 present. When set to 1, the Priority field is omitted and this Subgroup
 inherits the Publisher Priority specified in the control message that
 established the subscription. When set to 0, the Priority field is present in
-the Subgroup header.<a href="#section-11.3.2-7.3.1" class="pilcrow">¶</a></p>
+the Subgroup header.<a href="#section-11.3.2-7.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-11.3.2-8">The following Type Flags values are invalid. If an endpoint receives a stream
@@ -7929,7 +7924,7 @@ following fields:<a href="#section-11.3.2-10" class="pilcrow">¶</a></p>
 <a href="#name-moqt-subgroup-object-fields" class="selfRef">MOQT Subgroup Object Fields</a>
             </figcaption></figure>
 </div>
-<p id="section-11.3.2-12">The four low-order bits and bit 5 of Object Flags encode per-Object metadata:<a href="#section-11.3.2-12" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-12">The four low-order bits and bits 5-6 of Object Flags encode per-Object metadata:<a href="#section-11.3.2-12" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-11.3.2-13.1">
               <p id="section-11.3.2-13.1.1"><strong>PROPERTIES</strong> (0x01): When 1, Properties (<a href="#object-properties" class="auto internal xref">Section 11.1.2</a>) are present;
@@ -7957,6 +7952,12 @@ Malformed (<a href="#malformed-tracks" class="auto internal xref">Section 12.1</
               <p id="section-11.3.2-13.4.1"><strong>STATUS</strong> (0x20): When 1, Object Status is present and Object Payload Length
 and Object Payload are omitted. When 0, Object Payload Length and Object
 Payload are present and Object Status is omitted.<a href="#section-11.3.2-13.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-11.3.2-13.5">
+              <p id="section-11.3.2-13.5.1"><strong>FIRST_OBJECT</strong> (0x40): When 1, this Object is the first Object published in
+the Subgroup by the Original Publisher. If set on any Object other than the
+first Object in the stream, the endpoint <span class="bcp14">MUST</span> close the session with
+<code>MALFORMED_OBJECT</code>.<a href="#section-11.3.2-13.5.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-11.3.2-14">If an Object has Object Flags with both STATUS (0x20) and END_OF_GROUP (0x02)

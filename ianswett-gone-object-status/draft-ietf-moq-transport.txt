@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 3 June 2027                                       I. Swett, Ed.
+Expires: 6 June 2027                                       I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        30 November 2026
+                                                         3 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 June 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -733,13 +733,12 @@ Table of Contents
    Object relationships in a Group and minimizing the number of streams
    used.
 
-   When the Original Publisher opens a new subgroup, it MUST set the
-   FIRST_OBJECT bit (Section 11.3.2) or use OBJECT_STREAM
-   (Section 11.3.1) to indicate that the first object in the subgroup
-   stream is the first object ever published in that subgroup.  A relay
-   forwarding a subgroup that begins with the first object ever
-   published in that subgroup MUST set the FIRST_OBJECT bit or use
-   OBJECT_STREAM.
+   When the Original Publisher publishes the first object in a new
+   subgroup, it MUST set the FIRST_OBJECT bit (Section 11.3.2) or use
+   OBJECT_STREAM (Section 11.3.1) to indicate that the object is the
+   first object ever published in that subgroup.  A relay forwarding the
+   first object ever published in a subgroup MUST set the FIRST_OBJECT
+   bit on that object or use OBJECT_STREAM.
 
 2.3.  Groups
 
@@ -5337,7 +5336,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    integer that encodes a set of flags.  All values defined in this
    specification fit in a single-byte encoding (values less than 128).
 
-   Bit 4 is always set to 1 and bit 6 is always 0.  Bits 1-3 and bit 5
+   Bit 4 is always set to 1 and bit 6 is always 0.  Bits 1-2 and bit 5
    are defined as follows:
 
    *  The *SUBGROUP_ID_MODE* field (bits 1-2, mask 0x06) is a two-bit
@@ -5353,10 +5352,6 @@ EXT 1 and EXT N can be modified or removed by Relays
       -  0b10: The Subgroup ID field is present in the header.
 
       -  0b11: Reserved for future use.
-
-   *  The *FIRST_OBJECT* bit (0x08) indicates that the first object in
-      this subgroup stream is the first object published in the subgroup
-      by the original publisher.
 
    *  The *DEFAULT_PRIORITY* bit (0x20) indicates when the Priority
       field is present.  When set to 1, the Priority field is omitted
@@ -5393,8 +5388,8 @@ EXT 1 and EXT N can be modified or removed by Relays
 
                    Figure 28: MOQT Subgroup Object Fields
 
-   The four low-order bits and bit 5 of Object Flags encode per-Object
-   metadata:
+   The four low-order bits and bits 5-6 of Object Flags encode per-
+   Object metadata:
 
    *  *PROPERTIES* (0x01): When 1, Properties (Section 11.1.2) are
       present; if Properties Length is 0, the endpoint MUST close the
@@ -5418,6 +5413,11 @@ EXT 1 and EXT N can be modified or removed by Relays
       Payload Length and Object Payload are omitted.  When 0, Object
       Payload Length and Object Payload are present and Object Status is
       omitted.
+
+   *  *FIRST_OBJECT* (0x40): When 1, this Object is the first Object
+      published in the Subgroup by the Original Publisher.  If set on
+      any Object other than the first Object in the stream, the endpoint
+      MUST close the session with MALFORMED_OBJECT.
 
    If an Object has Object Flags with both STATUS (0x20) and
    END_OF_GROUP (0x02) set when Object Status is not Gone (0x2), or any
