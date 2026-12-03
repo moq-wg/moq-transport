@@ -3331,25 +3331,26 @@ understand, it <span class="bcp14">MUST NOT</span> process or forward that track
 <ul class="normal">
 <li class="normal" id="section-3.7-4.1">
             <p id="section-3.7-4.1.1">For PUBLISH messages: the subscriber <span class="bcp14">MUST</span> respond with PUBLISH_ERROR with
-error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-4.1.1" class="pilcrow">¶</a></p>
+error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY.<a href="#section-3.7-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-4.2">
             <p id="section-3.7-4.2.1">For SUBSCRIBE_OK messages: the subscriber <span class="bcp14">MUST</span> cancel the subscription
 (see <a href="#request-cancellation" class="auto internal xref">Section 6.4.2.3</a>).  If the subscriber is a relay with pending
 downstream subscribers, it <span class="bcp14">MUST</span> send SUBSCRIBE_ERROR with error code
-UNSUPPORTED_EXTENSION to the downstream subscribers.<a href="#section-3.7-4.2.1" class="pilcrow">¶</a></p>
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream subscribers.<a href="#section-3.7-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-4.3">
             <p id="section-3.7-4.3.1">For FETCH_OK messages: the subscriber <span class="bcp14">MUST</span> cancel the fetch
 (see <a href="#request-cancellation" class="auto internal xref">Section 6.4.2.3</a>).  If the subscriber is a relay and has not yet
 sent a FETCH_OK or FETCH_ERROR downstream, it <span class="bcp14">MUST</span> send FETCH_ERROR with
-error code UNSUPPORTED_EXTENSION to the downstream fetch requester.  If the
-relay has already forwarded data on a fetch stream, it <span class="bcp14">MUST</span> reset the stream.<a href="#section-3.7-4.3.1" class="pilcrow">¶</a></p>
+error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream fetch
+requester.  If the relay has already forwarded data on a fetch stream, it <span class="bcp14">MUST</span>
+reset the stream.<a href="#section-3.7-4.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-4.4">
             <p id="section-3.7-4.4.1">For TRACK_STATUS_OK messages: if the subscriber is a relay with pending
 downstream TRACK_STATUS requests, it <span class="bcp14">MUST</span> send TRACK_STATUS_ERROR with error
-code UNSUPPORTED_EXTENSION to the downstream requesters.<a href="#section-3.7-4.4.1" class="pilcrow">¶</a></p>
+code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream requesters.<a href="#section-3.7-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.7-5">A specification that defines a Mandatory Track Property <span class="bcp14">MUST</span> also define a
@@ -3361,14 +3362,15 @@ the following action:<a href="#section-3.7-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.7-7.1">
             <p id="section-3.7-7.1.1">For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.1.1" class="pilcrow">¶</a></p>
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY.<a href="#section-3.7-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-7.2">
-            <p id="section-3.7-7.2.1">For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.2.1" class="pilcrow">¶</a></p>
+            <p id="section-3.7-7.2.1">For FETCH: respond with FETCH_ERROR with error code
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY.<a href="#section-3.7-7.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-7.3">
             <p id="section-3.7-7.3.1">For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.3.1" class="pilcrow">¶</a></p>
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY.<a href="#section-3.7-7.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.7-7.4">
             <p id="section-3.7-7.4.1">For PUBLISH: do not publish the track to that subscriber.<a href="#section-3.7-7.4.1" class="pilcrow">¶</a></p>
@@ -5855,11 +5857,12 @@ namespace-scoped request <span class="bcp14">MUST</span> close the session with 
             </h5>
 <p id="section-9.4.2.2-1">The UNSUPPORTED_PROPERTY Error Detail (Type 0x02) contains the Property Type
 (vi64) of a Mandatory Track Property (<a href="#mandatory-track-properties" class="auto internal xref">Section 3.7</a>) that the
-sender does not understand.  It accompanies Error Code <code>UNSUPPORTED_EXTENSION</code>.
-A sender that rejects a request with <code>UNSUPPORTED_EXTENSION</code> <span class="bcp14">SHOULD</span> include
-one UNSUPPORTED_PROPERTY Error Detail for each Mandatory Track Property it does
-not understand.  Multiple instances of this type are allowed.  A Relay that
-propagates <code>UNSUPPORTED_EXTENSION</code> downstream <span class="bcp14">SHOULD</span> include the
+sender does not understand.  It accompanies Error Code
+<code>UNSUPPORTED_MANDATORY_TRACK_PROPERTY</code>.  A sender that rejects a request with
+<code>UNSUPPORTED_MANDATORY_TRACK_PROPERTY</code> <span class="bcp14">SHOULD</span> include one UNSUPPORTED_PROPERTY
+Error Detail for each Mandatory Track Property it does not understand.  Multiple
+instances of this type are allowed.  A Relay that propagates
+<code>UNSUPPORTED_MANDATORY_TRACK_PROPERTY</code> downstream <span class="bcp14">SHOULD</span> include the
 UNSUPPORTED_PROPERTY Error Details it received.<a href="#section-9.4.2.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -8693,7 +8696,7 @@ later; for example, a relay lacks stream credit to forward it upstream (see
 indicate when the request can be retried.<a href="#section-12.3-2.18.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-12.3-2.19">UNSUPPORTED_EXTENSION:</dt>
+<dt id="section-12.3-2.19">UNSUPPORTED_MANDATORY_TRACK_PROPERTY:</dt>
           <dd style="margin-left: 1.5em" id="section-12.3-2.20">
             <p id="section-12.3-2.20.1">The track contains a Mandatory Track Property
 (see <a href="#mandatory-track-properties" class="auto internal xref">Section 3.7</a>) that the endpoint does not understand.
@@ -10509,7 +10512,7 @@ between independent implementations.<a href="#section-16.11-3" class="pilcrow">�
 </td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">UNSUPPORTED_EXTENSION</td>
+                <td class="text-left" rowspan="1" colspan="1">UNSUPPORTED_MANDATORY_TRACK_PROPERTY</td>
                 <td class="text-center" rowspan="1" colspan="1">0x33</td>
                 <td class="text-left" rowspan="1" colspan="1">
                   <a href="#request-error-codes" class="auto internal xref">Section 12.3</a>

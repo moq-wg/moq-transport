@@ -1543,25 +1543,26 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    understand, it MUST NOT process or forward that track:
 
    *  For PUBLISH messages: the subscriber MUST respond with
-      PUBLISH_ERROR with error code UNSUPPORTED_EXTENSION.
+      PUBLISH_ERROR with error code
+      UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
    *  For SUBSCRIBE_OK messages: the subscriber MUST cancel the
       subscription (see Section 6.4.2.3).  If the subscriber is a relay
       with pending downstream subscribers, it MUST send SUBSCRIBE_ERROR
-      with error code UNSUPPORTED_EXTENSION to the downstream
-      subscribers.
+      with error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the
+      downstream subscribers.
 
    *  For FETCH_OK messages: the subscriber MUST cancel the fetch (see
       Section 6.4.2.3).  If the subscriber is a relay and has not yet
       sent a FETCH_OK or FETCH_ERROR downstream, it MUST send
-      FETCH_ERROR with error code UNSUPPORTED_EXTENSION to the
-      downstream fetch requester.  If the relay has already forwarded
-      data on a fetch stream, it MUST reset the stream.
+      FETCH_ERROR with error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY
+      to the downstream fetch requester.  If the relay has already
+      forwarded data on a fetch stream, it MUST reset the stream.
 
    *  For TRACK_STATUS_OK messages: if the subscriber is a relay with
       pending downstream TRACK_STATUS requests, it MUST send
-      TRACK_STATUS_ERROR with error code UNSUPPORTED_EXTENSION to the
-      downstream requesters.
+      TRACK_STATUS_ERROR with error code
+      UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream requesters.
 
    A specification that defines a Mandatory Track Property MUST also
    define a Setup Option (Section 6.3.2) that an endpoint sends to
@@ -1572,13 +1573,13 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    publisher MUST take the following action:
 
    *  For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-      UNSUPPORTED_EXTENSION.
+      UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
    *  For FETCH: respond with FETCH_ERROR with error code
-      UNSUPPORTED_EXTENSION.
+      UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
    *  For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-      UNSUPPORTED_EXTENSION.
+      UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
    *  For PUBLISH: do not publish the track to that subscriber.
 
@@ -3710,12 +3711,13 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    The UNSUPPORTED_PROPERTY Error Detail (Type 0x02) contains the
    Property Type (vi64) of a Mandatory Track Property (Section 3.7) that
    the sender does not understand.  It accompanies Error Code
-   UNSUPPORTED_EXTENSION.  A sender that rejects a request with
-   UNSUPPORTED_EXTENSION SHOULD include one UNSUPPORTED_PROPERTY Error
-   Detail for each Mandatory Track Property it does not understand.
-   Multiple instances of this type are allowed.  A Relay that propagates
-   UNSUPPORTED_EXTENSION downstream SHOULD include the
-   UNSUPPORTED_PROPERTY Error Details it received.
+   UNSUPPORTED_MANDATORY_TRACK_PROPERTY.  A sender that rejects a
+   request with UNSUPPORTED_MANDATORY_TRACK_PROPERTY SHOULD include one
+   UNSUPPORTED_PROPERTY Error Detail for each Mandatory Track Property
+   it does not understand.  Multiple instances of this type are allowed.
+   A Relay that propagates UNSUPPORTED_MANDATORY_TRACK_PROPERTY
+   downstream SHOULD include the UNSUPPORTED_PROPERTY Error Details it
+   received.
 
 9.5.  REQUEST_UPDATE
 
@@ -5961,10 +5963,10 @@ EXT 1 and EXT N can be modified or removed by Relays
       SHOULD use the Retry Interval to indicate when the request can be
       retried.
 
-   UNSUPPORTED_EXTENSION:  The track contains a Mandatory Track Property
-      (see Section 3.7) that the endpoint does not understand.  The
-      UNSUPPORTED_PROPERTY Error Detail (Section 9.4.2.2) identifies
-      which property.
+   UNSUPPORTED_MANDATORY_TRACK_PROPERTY:  The track contains a Mandatory
+      Track Property (see Section 3.7) that the endpoint does not
+      understand.  The UNSUPPORTED_PROPERTY Error Detail
+      (Section 9.4.2.2) identifies which property.
 
    REDIRECT:  The request cannot be fulfilled by this endpoint, but
       could succeed at the location specified in the REDIRECT Error
@@ -6928,49 +6930,50 @@ EXT 1 and EXT N can be modified or removed by Relays
 
 16.12.2.  REQUEST_ERROR Codes
 
-       +========================+=================+===============+
-       | Name                   |       Code      | Specification |
-       +========================+=================+===============+
-       | INTERNAL_ERROR         |       0x0       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | UNAUTHORIZED           |       0x1       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | TIMEOUT                |       0x2       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | NOT_SUPPORTED          |       0x3       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | MALFORMED_AUTH_PAYLOAD |       0x4       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | EXPIRED_AUTH_PAYLOAD   |       0x5       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | GOING_AWAY             |       0x6       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | EXCESSIVE_LOAD         |       0x9       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | UNAVAILABLE            |       0xA       | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | DOES_NOT_EXIST         |       0x10      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | INVALID_RANGE          |       0x11      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | MALFORMED_TRACK        |       0x12      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | UNINTERESTED           |       0x20      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | NAMESPACE_TOO_LARGE    |       0x31      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | UNSUPPORTED_EXTENSION  |       0x33      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | REDIRECT               |       0x34      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | CONFLICTING_FILTERS    |       0x35      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | INVALID_FILTER         |       0x36      | Section 12.3  |
-       +------------------------+-----------------+---------------+
-       | Reserved for greasing  | 0x7f * N + 0x9D | Section 13    |
-       +------------------------+-----------------+---------------+
+    +======================================+==========+===============+
+    | Name                                 |   Code   | Specification |
+    +======================================+==========+===============+
+    | INTERNAL_ERROR                       |   0x0    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | UNAUTHORIZED                         |   0x1    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | TIMEOUT                              |   0x2    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | NOT_SUPPORTED                        |   0x3    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | MALFORMED_AUTH_PAYLOAD               |   0x4    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | EXPIRED_AUTH_PAYLOAD                 |   0x5    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | GOING_AWAY                           |   0x6    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | EXCESSIVE_LOAD                       |   0x9    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | UNAVAILABLE                          |   0xA    | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | DOES_NOT_EXIST                       |   0x10   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | INVALID_RANGE                        |   0x11   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | MALFORMED_TRACK                      |   0x12   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | UNINTERESTED                         |   0x20   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | NAMESPACE_TOO_LARGE                  |   0x31   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | UNSUPPORTED_MANDATORY_TRACK_PROPERTY |   0x33   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | REDIRECT                             |   0x34   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | CONFLICTING_FILTERS                  |   0x35   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | INVALID_FILTER                       |   0x36   | Section 12.3  |
+    +--------------------------------------+----------+---------------+
+    | Reserved for greasing                | 0x7f * N | Section 13    |
+    |                                      |  + 0x9D  |               |
+    +--------------------------------------+----------+---------------+
 
-                                 Table 21
+                                  Table 21
 
 16.12.3.  PUBLISH_DONE Codes
 
