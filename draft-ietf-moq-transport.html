@@ -3352,24 +3352,31 @@ downstream TRACK_STATUS requests, it <span class="bcp14">MUST</span> send TRACK_
 code UNSUPPORTED_EXTENSION to the downstream requesters.<a href="#section-3.7-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.7-5">A publisher that knows a subscriber does not support a Mandatory Track Property
-<span class="bcp14">SHOULD</span> take the following action:<a href="#section-3.7-5" class="pilcrow">¶</a></p>
+<p id="section-3.7-5">A specification that defines a Mandatory Track Property <span class="bcp14">MUST</span> also define a
+Setup Option (<a href="#extension-negotiation" class="auto internal xref">Section 6.3.2</a>) that an endpoint sends to declare
+support for that property.<a href="#section-3.7-5" class="pilcrow">¶</a></p>
+<p id="section-3.7-6">If a track has a Mandatory Track Property and the publisher has not received
+a Setup Option indicating support for that property, the publisher <span class="bcp14">MUST</span> take
+the following action:<a href="#section-3.7-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.7-6.1">
-            <p id="section-3.7-6.1.1">For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.7-7.1">
+            <p id="section-3.7-7.1.1">For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
+UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.2">
-            <p id="section-3.7-6.2.1">For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.2">
+            <p id="section-3.7-7.2.1">For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.3">
-            <p id="section-3.7-6.3.1">For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.3">
+            <p id="section-3.7-7.3.1">For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
+UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.4">
-            <p id="section-3.7-6.4.1">For PUBLISH: do not publish the track to that subscriber.<a href="#section-3.7-6.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.4">
+            <p id="section-3.7-7.4.1">For PUBLISH: do not publish the track to that subscriber.<a href="#section-3.7-7.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
+<p id="section-3.7-8">If a publisher violates this requirement, the subscriber might deliver or
+forward Objects received before FETCH_OK (<a href="#fetch" class="auto internal xref">Section 3.2</a>) before learning that the
+track has a Mandatory Track Property it does not understand.<a href="#section-3.7-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

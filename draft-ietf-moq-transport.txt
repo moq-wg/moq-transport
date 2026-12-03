@@ -1563,8 +1563,13 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       TRACK_STATUS_ERROR with error code UNSUPPORTED_EXTENSION to the
       downstream requesters.
 
-   A publisher that knows a subscriber does not support a Mandatory
-   Track Property SHOULD take the following action:
+   A specification that defines a Mandatory Track Property MUST also
+   define a Setup Option (Section 6.3.2) that an endpoint sends to
+   declare support for that property.
+
+   If a track has a Mandatory Track Property and the publisher has not
+   received a Setup Option indicating support for that property, the
+   publisher MUST take the following action:
 
    *  For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
       UNSUPPORTED_EXTENSION.
@@ -1576,6 +1581,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       UNSUPPORTED_EXTENSION.
 
    *  For PUBLISH: do not publish the track to that subscriber.
+
+   If a publisher violates this requirement, the subscriber might
+   deliver or forward Objects received before FETCH_OK (Section 3.2)
+   before learning that the track has a Mandatory Track Property it does
+   not understand.
 
 4.  Publisher and Namespace Discovery
 
