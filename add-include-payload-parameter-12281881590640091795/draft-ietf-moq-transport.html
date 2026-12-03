@@ -23,13 +23,13 @@ agnostic and can be used for a wide range of use cases.
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.9.0
+    ConfigArgParse 1.10.1
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.1.1
     natsort 8.4.0
-    platformdirs 4.14.3
+    platformdirs 4.14.7
     pycountry 24.6.1
     PyYAML 6.0.3
     requests 2.33.1
@@ -1049,11 +1049,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">moq-transport</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 20 May 2027</td>
+<td class="center">Expires 6 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-16" class="published">16 November 2026</time>
+<time datetime="2026-12-03" class="published">3 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-20">20 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 20 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1747,13 +1747,10 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
                 <p id="section-toc.1-1.11.2.3.1"><a href="#section-11.3" class="auto internal xref">11.3</a>.  <a href="#name-subgroup-streams" class="internal xref">Subgroup Streams</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.3.2.1">
-                    <p id="section-toc.1-1.11.2.3.2.1.1"><a href="#section-11.3.1" class="auto internal xref">11.3.1</a>.  <a href="#name-object-stream" class="internal xref">Object Stream</a></p>
+                    <p id="section-toc.1-1.11.2.3.2.1.1"><a href="#section-11.3.1" class="auto internal xref">11.3.1</a>.  <a href="#name-subgroup-header" class="internal xref">Subgroup Header</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.3.2.2">
-                    <p id="section-toc.1-1.11.2.3.2.2.1"><a href="#section-11.3.2" class="auto internal xref">11.3.2</a>.  <a href="#name-subgroup-header" class="internal xref">Subgroup Header</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.3.2.3">
-                    <p id="section-toc.1-1.11.2.3.2.3.1"><a href="#section-11.3.3" class="auto internal xref">11.3.3</a>.  <a href="#name-closing-subgroup-streams" class="internal xref">Closing Subgroup Streams</a></p>
+                    <p id="section-toc.1-1.11.2.3.2.2.1"><a href="#section-11.3.2" class="auto internal xref">11.3.2</a>.  <a href="#name-closing-subgroup-streams" class="internal xref">Closing Subgroup Streams</a></p>
 </li>
                 </ul>
 </li>
@@ -2303,7 +2300,7 @@ RESET_STREAM_AT can be used by MOQT, but the protocol is also designed to work
 correctly when the extension is not used or not supported.<a href="#section-1.4-1" class="pilcrow">¶</a></p>
 <p id="section-1.4-2">When this document says an endpoint "resets" a stream, it means the endpoint
 sends a RESET_STREAM or RESET_STREAM_AT frame on that stream (see
-<a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.3</a> for considerations on choosing between them).<a href="#section-1.4-2" class="pilcrow">¶</a></p>
+<a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.2</a> for considerations on choosing between them).<a href="#section-1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="response-message-naming">
@@ -2461,10 +2458,10 @@ received or their non-existence is signalled, for example in a FETCH stream (see
 Object has never existed and never will; otherwise it signals that the Object is
 Gone or Unknown.  For example, a publisher that restarts without state and
 resumes a Track at a new Group, or that retains only recent history, signals
-earlier Objects as Gone in subscriptions (<a href="#object-status" class="auto internal xref">Section 11.1.1</a>) or FETCH responses
-(<a href="#end-of-range" class="auto internal xref">Section 11.4.2</a>).  Only the original publisher originates Gone (see
-<a href="#relay-fetch-handling" class="auto internal xref">Section 3.2.3</a>).  Because another source can still hold a Gone Object,
-receiving an Object that was recorded as Gone or Unknown is not an error.<a href="#section-2.1.2-6" class="pilcrow">¶</a></p>
+earlier Objects as Gone in FETCH responses.  Only the original publisher
+originates Gone (see <a href="#relay-fetch-handling" class="auto internal xref">Section 3.2.3</a>).  Because another source can
+still hold a Gone Object, receiving an Object that was recorded as Gone or
+Unknown is not an error.<a href="#section-2.1.2-6" class="pilcrow">¶</a></p>
 <p id="section-2.1.2-7">Whenever the publisher communicates that certain objects do not exist, this
 fact is expressed as a contiguous range of non-existent objects and
 by including Properties indicating the group/object gaps; MOQT
@@ -2510,12 +2507,11 @@ likely belongs in a different Subgroup.<a href="#section-2.2-6" class="pilcrow">
 <p id="section-2.2-7">When assigning Objects to different Subgroups, the Original Publisher makes a
 reasonable tradeoff between having an optimal mapping of Object relationships in
 a Group and minimizing the number of streams used.<a href="#section-2.2-7" class="pilcrow">¶</a></p>
-<p id="section-2.2-8">When the Original Publisher opens a new subgroup, it <span class="bcp14">MUST</span> set the FIRST_OBJECT
-bit (<a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>) or use <code>OBJECT_STREAM</code> (<a href="#object-stream" class="auto internal xref">Section 11.3.1</a>) to
-indicate that the first object in the subgroup stream is the first object ever
-published in that subgroup. A relay forwarding a subgroup that begins with the
-first object ever published in that subgroup <span class="bcp14">MUST</span> set the FIRST_OBJECT bit or
-use <code>OBJECT_STREAM</code>.<a href="#section-2.2-8" class="pilcrow">¶</a></p>
+<p id="section-2.2-8">When the Original Publisher publishes the first object in a new subgroup, it
+<span class="bcp14">MUST</span> set the FIRST_OBJECT bit (<a href="#subgroup-header" class="auto internal xref">Section 11.3.1</a>) to indicate that the object
+is the first object ever published in that subgroup. A relay forwarding the
+first object ever published in a subgroup <span class="bcp14">MUST</span> set the FIRST_OBJECT bit on that
+object.<a href="#section-2.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="model-group">
@@ -2777,7 +2773,7 @@ receiving a PUBLISH_OK response to reduce latency.  Doing so can consume
 unnecessary resources in cases where the Subscriber rejects the subscription
 with PUBLISH_ERROR or pauses the subscription (see below). It can also result in
 the Subscriber dropping Objects if its buffering limits are exceeded (see
-<a href="#datagrams" class="auto internal xref">Section 11.2</a> and <a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>).<a href="#section-3.1-10" class="pilcrow">¶</a></p>
+<a href="#datagrams" class="auto internal xref">Section 11.2</a> and <a href="#subgroup-header" class="auto internal xref">Section 11.3.1</a>).<a href="#section-3.1-10" class="pilcrow">¶</a></p>
 <p id="section-3.1-11">An object published or received in a subgroup or datagram is
 <strong>subscription-delivered</strong>.<a href="#section-3.1-11" class="pilcrow">¶</a></p>
 <div id="pausing-subscriptions">
@@ -2907,7 +2903,10 @@ available.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 FETCH.  The FETCH_OK or FETCH_ERROR can come at any time relative to object
 delivery.  The publisher <span class="bcp14">MAY</span> send Objects in response to a FETCH before the
 FETCH_OK message is sent, but the FETCH_OK <span class="bcp14">MUST NOT</span> be sent until the publisher
-knows whether <code>Largest Object</code> is within the requested range.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+knows whether <code>Largest Object</code> is within the requested range.  A subscriber can
+parse Objects on the FETCH data stream before receiving FETCH_OK, but cannot
+interpret Object Properties
+that can depend upon Track Properties until it has received the Track Properties.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <p id="section-3.2-4">If no Objects have been published for the track or Start Location is greater
 than the <code>Largest Object</code> (<a href="#largest-object" class="auto internal xref">Section 3.1.4</a>) the publisher <span class="bcp14">MUST</span> return
 FETCH_ERROR with error code <code>INVALID_RANGE</code>.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
@@ -3356,24 +3355,31 @@ downstream TRACK_STATUS requests, it <span class="bcp14">MUST</span> send TRACK_
 code UNSUPPORTED_EXTENSION to the downstream requesters.<a href="#section-3.7-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.7-5">A publisher that knows a subscriber does not support a Mandatory Track Property
-<span class="bcp14">SHOULD</span> take the following action:<a href="#section-3.7-5" class="pilcrow">¶</a></p>
+<p id="section-3.7-5">A specification that defines a Mandatory Track Property <span class="bcp14">MUST</span> also define a
+Setup Option (<a href="#extension-negotiation" class="auto internal xref">Section 6.3.2</a>) that an endpoint sends to declare
+support for that property.<a href="#section-3.7-5" class="pilcrow">¶</a></p>
+<p id="section-3.7-6">If a track has a Mandatory Track Property and the publisher has not received
+a Setup Option indicating support for that property, the publisher <span class="bcp14">MUST</span> take
+the following action:<a href="#section-3.7-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.7-6.1">
-            <p id="section-3.7-6.1.1">For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.7-7.1">
+            <p id="section-3.7-7.1.1">For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
+UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.2">
-            <p id="section-3.7-6.2.1">For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.2">
+            <p id="section-3.7-7.2.1">For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.3">
-            <p id="section-3.7-6.3.1">For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-UNSUPPORTED_EXTENSION.<a href="#section-3.7-6.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.3">
+            <p id="section-3.7-7.3.1">For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
+UNSUPPORTED_EXTENSION.<a href="#section-3.7-7.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.7-6.4">
-            <p id="section-3.7-6.4.1">For PUBLISH: do not publish the track to that subscriber.<a href="#section-3.7-6.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.7-7.4">
+            <p id="section-3.7-7.4.1">For PUBLISH: do not publish the track to that subscriber.<a href="#section-3.7-7.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
+<p id="section-3.7-8">If a publisher violates this requirement, the subscriber might deliver or
+forward Objects received before FETCH_OK (<a href="#fetch" class="auto internal xref">Section 3.2</a>) before learning that the
+track has a Mandatory Track Property it does not understand.<a href="#section-3.7-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3611,8 +3617,8 @@ scheduled.<a href="#section-5.1.1-6" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-7"><code>Publisher Priority</code> is a priority number associated with an individual
 schedulable object.  A default for the subscription is specified in the
 DEFAULT_PUBLISHER_PRIORITY Track Property (<a href="#publisher-priority" class="auto internal xref">Section 10.4</a>). Publisher
-priority can also be set per subgroup or datagram in the subgroup header,
-object stream, or datagram (see <a href="#data-streams" class="auto internal xref">Section 11</a>), which overrides the default.<a href="#section-5.1.1-7" class="pilcrow">¶</a></p>
+priority can also be set per subgroup or datagram in the subgroup header or
+datagram (see <a href="#data-streams" class="auto internal xref">Section 11</a>), which overrides the default.<a href="#section-5.1.1-7" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-8"><code>Group Order</code> is a property of an individual subscription.  It can be either
 'Ascending' (groups with lower group ID are sent first), or 'Descending'
 (groups with higher group ID are sent first).  The subscriber optionally
@@ -3738,7 +3744,7 @@ Object Delivery Mode:<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 before attempting to pass it to the underlying transport
 for transmission; if the time elapsed exceeds OBJECT_DELIVERY_TIMEOUT, it
 <span class="bcp14">MUST</span> reset the underlying transport stream with the reset stream code
-DELIVERY_TIMEOUT (see <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.3</a>) and <span class="bcp14">SHOULD NOT</span> attempt to
+DELIVERY_TIMEOUT (see <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.2</a>) and <span class="bcp14">SHOULD NOT</span> attempt to
 open a new stream to deliver additional Objects in that Subgroup.  The
 implementation <span class="bcp14">SHOULD</span> check object delivery timeouts before retransmitting
 object data if the underlying transport implementation allows.  The
@@ -3803,7 +3809,7 @@ are non-zero, the smaller of the two is used.<a href="#section-5.2-6" class="pil
 </div>
 <p id="section-5.2-8">Publishers can, at their discretion, discontinue forwarding Objects before
 either timeout occurs, subject to stream closure and ordering
-constraints described in <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.3</a>.  However, if neither
+constraints described in <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.2</a>.  However, if neither
 timeout is set to a non-zero value, all Objects in the track matching the
 subscription filter are delivered as indicated by their Group Order and
 Priority.  If a subscriber fails to consume Objects at a sufficient rate,
@@ -4108,11 +4114,7 @@ the type of the stream.<a href="#section-6.4.1-1" class="pilcrow">¶</a></p>
               </tr>
               <tr>
                 <td class="text-right" rowspan="1" colspan="1">0b00X1XXXX</td>
-                <td class="text-left" rowspan="1" colspan="1">SUBGROUP_HEADER  (<a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>)</td>
-              </tr>
-              <tr>
-                <td class="text-right" rowspan="1" colspan="1">0b01XXXXXX</td>
-                <td class="text-left" rowspan="1" colspan="1">OBJECT_STREAM (<a href="#object-stream" class="auto internal xref">Section 11.3.1</a>)</td>
+                <td class="text-left" rowspan="1" colspan="1">SUBGROUP_HEADER  (<a href="#subgroup-header" class="auto internal xref">Section 11.3.1</a>)</td>
               </tr>
               <tr>
                 <td class="text-right" rowspan="1" colspan="1">0x2F00</td>
@@ -4127,8 +4129,7 @@ the type of the stream.<a href="#section-6.4.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.4.1-3">An endpoint that receives an unknown stream type <span class="bcp14">MUST</span> close the session with
 <code>INVALID_STREAM_HEADER</code>.<a href="#section-6.4.1-3" class="pilcrow">¶</a></p>
 <p id="section-6.4.1-4">Control streams (SETUP) are described in <a href="#session-init" class="auto internal xref">Section 6.3</a>.
-Data streams (FETCH_HEADER, SUBGROUP_HEADER, OBJECT_STREAM) are described in
-<a href="#data-streams" class="auto internal xref">Section 11</a>.
+Data streams (FETCH_HEADER, SUBGROUP_HEADER) are described in <a href="#data-streams" class="auto internal xref">Section 11</a>.
 Padding streams are described in <a href="#padding" class="auto internal xref">Section 11.5</a>.<a href="#section-6.4.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4313,9 +4314,9 @@ Mode, Subgroup ID, Priority, Payload Length or Payload <span class="bcp14">MUST<
 Malformed.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <p id="section-7.1-4">For ranges of objects that do not exist, relays <span class="bcp14">MAY</span> change the representation
 of a missing range to a semantically equivalent one.  For instance, a relay may
-change an <code>OBJECT_STREAM</code> with <code>END_OF_GROUP</code> set to a <code>SUBGROUP_HEADER</code> stream
-ending with an End of Group status Object, or a Prior Group ID Gap property
-could be removed in FETCH, where it's redundant.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+replace the <code>END_OF_GROUP</code> bit on an Object with an End of Group status on the
+following Object ID, or a Prior Group ID Gap property could be removed in FETCH,
+where it's redundant.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <p id="section-7.1-5">A relay <span class="bcp14">MAY</span> cache that a range of Objects is Gone (see <a href="#object-states" class="auto internal xref">Section 2.1.2</a>).  If
 it later receives one of those Objects, it can cache and forward the Object.  A
 relay does not cache Unknown or timed out ranges.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
@@ -6248,7 +6249,7 @@ for this subscription, the publisher <span class="bcp14">MUST</span> set Stream 
 the publisher is unable to set Stream Count to the exact number of streams
 opened for the subscription, it <span class="bcp14">MUST</span> set Stream Count to 2^64 - 1. Subscribers
 <span class="bcp14">SHOULD</span> use a timeout or other mechanism to remove subscription state in case
-the publisher set an incorrect value, reset a stream before the stream header,
+the publisher set an incorrect value, reset a stream before the SUBGROUP_HEADER,
 or set the maximum value.  If a subscriber receives more streams for a
 subscription than specified in Stream Count, it <span class="bcp14">MAY</span> close the session with a
 <code>PROTOCOL_VIOLATION</code>.<a href="#section-9.9-9.2.1" class="pilcrow">¶</a></p>
@@ -7345,12 +7346,11 @@ leaves the value unchanged in REQUEST_UPDATE, inherits the subscription's value
 in FILL_PARAMETERS, and defaults to 0 otherwise.<a href="#section-9.19.23-1" class="pilcrow">¶</a></p>
 <p id="section-9.19.23-2">When 1, the Publisher omits <code>Object Payload</code> while encoding its byte length in
 <code>Object Payload Length</code> (<a href="#fetch-header" class="auto internal xref">Section 11.4.1</a>): Normal subscription Objects set the
-<code>OMIT_PAYLOAD</code> (0x10) bit in <code>SUBGROUP_HEADER</code> (<a href="#subgroup-header" class="auto internal xref">Section 11.3.2</a>),
-<code>OBJECT_DATAGRAM</code> (<a href="#object-datagram" class="auto internal xref">Section 11.2.1</a>), or <code>OBJECT_STREAM</code>
-(<a href="#object-stream" class="auto internal xref">Section 11.3.1</a>). A Publisher <span class="bcp14">MUST NOT</span> set the <code>OMIT_PAYLOAD</code> bit unless
-<code>OMIT_PAYLOAD</code> is 1. Updating <code>OMIT_PAYLOAD</code> via <code>REQUEST_UPDATE</code> applies to
-subsequent subscription Objects (in-flight Objects can use the previous
-setting) and does not affect open fill fetch streams.<a href="#section-9.19.23-2" class="pilcrow">¶</a></p>
+<code>OMIT_PAYLOAD</code> (0x10) bit in <code>SUBGROUP_HEADER</code> (<a href="#subgroup-header" class="auto internal xref">Section 11.3.1</a>) or
+<code>OBJECT_DATAGRAM</code> (<a href="#object-datagram" class="auto internal xref">Section 11.2.1</a>). A Publisher <span class="bcp14">MUST NOT</span> set the
+<code>OMIT_PAYLOAD</code> bit unless <code>OMIT_PAYLOAD</code> is 1. Updating <code>OMIT_PAYLOAD</code> via
+<code>REQUEST_UPDATE</code> applies to subsequent subscription Objects (in-flight Objects
+can use the previous setting) and does not affect open fill fetch streams.<a href="#section-9.19.23-2" class="pilcrow">¶</a></p>
 <p id="section-9.19.23-3">Relay Handling: A relay <span class="bcp14">MUST</span> use <code>OMIT_PAYLOAD</code> = 0 upstream if any downstream
 subscriber has it set to 0, and <span class="bcp14">MAY</span> use 1 otherwise. A relay <span class="bcp14">MAY</span> serve
 <code>OMIT_PAYLOAD</code> = 1 from cached complete Objects by omitting the payload.<a href="#section-9.19.23-3" class="pilcrow">¶</a></p>
@@ -7609,7 +7609,7 @@ removed otherwise.<a href="#section-10.9-5" class="pilcrow">¶</a></p>
 <p id="section-11-1">A publisher sends Objects matching a subscription on Data Streams or Datagrams
 and sends Objects matching a FETCH request on one Data Stream.<a href="#section-11-1" class="pilcrow">¶</a></p>
 <p id="section-11-2">Unidirectional stream types are defined in <a href="#stream-types" class="auto internal xref">Section 6.4.1</a>. Data streams
-use SUBGROUP_HEADER, OBJECT_STREAM, or FETCH_HEADER types.<a href="#section-11-2" class="pilcrow">¶</a></p>
+use SUBGROUP_HEADER or FETCH_HEADER types.<a href="#section-11-2" class="pilcrow">¶</a></p>
 <p id="section-11-3">All MOQT datagrams start with a variable-length integer indicating the type of
 the datagram.  See <a href="#object-datagram" class="auto internal xref">Section 11.2.1</a>.<a href="#section-11-3" class="pilcrow">¶</a></p>
 <p id="section-11-4">An endpoint that receives an unknown datagram type <span class="bcp14">MUST</span> close the session with
@@ -7630,7 +7630,7 @@ cache, and forward it.  Objects are sent by publishers.<a href="#section-11.1-1"
 <p id="section-11.1.1-1">The Object Status is a field that is only present in objects that are delivered
 via a SUBSCRIPTION, and is absent in Objects delivered via a FETCH.  It allows
 the publisher to explicitly communicate that a specific range of objects does
-not exist or is Gone (see <a href="#object-states" class="auto internal xref">Section 2.1.2</a>).<a href="#section-11.1.1-1" class="pilcrow">¶</a></p>
+not exist.<a href="#section-11.1.1-1" class="pilcrow">¶</a></p>
 <p id="section-11.1.1-2"><code>Status</code> can have the following values:<a href="#section-11.1.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-11.1.1-3.1">
@@ -7638,28 +7638,19 @@ not exist or is Gone (see <a href="#object-states" class="auto internal xref">Se
        omitted, and can also be explicitly encoded for zero-length objects.<a href="#section-11.1.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11.1.1-3.2">
-              <p id="section-11.1.1-3.2.1">0x2 := Indicates Gone (see <a href="#object-states" class="auto internal xref">Section 2.1.2</a>). In a Datagram or OBJECT_STREAM,
-       indicates that the specified Object is Gone. In a SUBGROUP_HEADER
-       stream, indicates that the specified Object is Gone, along with any
-       skipped Objects in the Subgroup after the previous Object on the stream
-       (or from Object ID 0 through the specified Object ID if FIRST_OBJECT is
-       set). When the END_OF_GROUP bit is also set, all Objects in the Group
-       with an Object ID greater than the specified Object ID are also Gone.<a href="#section-11.1.1-3.2.1" class="pilcrow">¶</a></p>
+              <p id="section-11.1.1-3.2.1">0x3 := Indicates End of Group. Indicates that no objects with the specified
+       Group ID and the Object ID that is greater than or equal to the one
+       specified exist in the group identified by the Group ID.<a href="#section-11.1.1-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11.1.1-3.3">
-              <p id="section-11.1.1-3.3.1">0x3 := Indicates End of Group. Indicates that no objects with the specified
-       Group ID and the Object ID that is greater than or equal to the one
-       specified exist in the group identified by the Group ID.<a href="#section-11.1.1-3.3.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-11.1.1-3.4">
-              <p id="section-11.1.1-3.4.1">0x4 := Indicates End of Track. Indicates that no objects with the Location
-       that is equal to or greater than the one specified exist.<a href="#section-11.1.1-3.4.1" class="pilcrow">¶</a></p>
+              <p id="section-11.1.1-3.3.1">0x4 := Indicates End of Track. Indicates that no objects with the Location
+       that is equal to or greater than the one specified exist.<a href="#section-11.1.1-3.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-11.1.1-4">All of those <span class="bcp14">SHOULD</span> be cached.<a href="#section-11.1.1-4" class="pilcrow">¶</a></p>
 <p id="section-11.1.1-5">There is no Object Status value indicating the end of a Subgroup. The end of a
 Subgroup is signaled by closing its stream with a FIN
-(see <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.3</a>).<a href="#section-11.1.1-5" class="pilcrow">¶</a></p>
+(see <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.2</a>).<a href="#section-11.1.1-5" class="pilcrow">¶</a></p>
 <p id="section-11.1.1-6">If an endpoint receives any other value, it <span class="bcp14">SHOULD</span> close the session with
 <code>INVALID_OBJECT_STATUS</code> (<a href="#session-termination-codes" class="auto internal xref">Section 12.2</a>).
 An Object <span class="bcp14">MUST</span> have an empty payload unless its Object Status value is
@@ -7759,10 +7750,9 @@ Properties Length of 0, it <span class="bcp14">MUST</span> close the session wit
 <code>MALFORMED_OBJECT</code>.<a href="#section-11.2.1-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11.2.1-4.2">
-              <p id="section-11.2.1-4.2.1">The <strong>END_OF_GROUP</strong> bit (0x02) indicates End of Group. When set to 1 on a
-Normal Object, this indicates that no Object with the same Group ID and an
-Object ID greater than the Object ID in this datagram exists; when set to 1
-with Object Status Gone (0x2), those Objects are Gone.<a href="#section-11.2.1-4.2.1" class="pilcrow">¶</a></p>
+              <p id="section-11.2.1-4.2.1">The <strong>END_OF_GROUP</strong> bit (0x02) indicates End of Group. When set to 1, this
+indicates that no Object with the same Group ID and an Object ID greater than
+the Object ID in this datagram exists.<a href="#section-11.2.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11.2.1-4.3">
               <p id="section-11.2.1-4.3.1">The <strong>ZERO_OBJECT_ID</strong> bit (0x04) indicates when the Object ID field is
@@ -7793,18 +7783,18 @@ with any of these values, it <span class="bcp14">MUST</span> close the session w
 <code>INVALID_STREAM_HEADER</code>:<a href="#section-11.2.1-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-11.2.1-6.1">
-              <p id="section-11.2.1-6.1.1">Values with both STATUS (0x20) and OMIT_PAYLOAD (0x10) set.<a href="#section-11.2.1-6.1.1" class="pilcrow">¶</a></p>
+              <p id="section-11.2.1-6.1.1">Values with both the STATUS bit (0x20) and END_OF_GROUP bit (0x02) set.<a href="#section-11.2.1-6.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11.2.1-6.2">
-              <p id="section-11.2.1-6.2.1">Values with a bit set whose meaning is not specified.<a href="#section-11.2.1-6.2.1" class="pilcrow">¶</a></p>
+              <p id="section-11.2.1-6.2.1">Values with both STATUS (0x20) and OMIT_PAYLOAD (0x10) set.<a href="#section-11.2.1-6.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-11.2.1-6.3">
+              <p id="section-11.2.1-6.3.1">Values with a bit set whose meaning is not specified.<a href="#section-11.2.1-6.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.2.1-7">If an Object Datagram has both the STATUS bit (0x20) and END_OF_GROUP bit (0x02)
-set when the Object Status is not Gone (0x2), the endpoint <span class="bcp14">MUST</span> close the
-session with <code>MALFORMED_OBJECT</code>. If an Object Datagram includes both the STATUS
-bit and PROPERTIES bit, and the Object Status is not Normal (0x0), the endpoint
-<span class="bcp14">MUST</span> close the session with <code>INVALID_OBJECT_STATUS</code>, because only Normal Objects
-can have Properties.<a href="#section-11.2.1-7" class="pilcrow">¶</a></p>
+<p id="section-11.2.1-7">If an Object Datagram includes both the STATUS bit and PROPERTIES bit, and the
+Object Status is not Normal (0x0), the endpoint <span class="bcp14">MUST</span> close the session with
+<code>INVALID_OBJECT_STATUS</code>, because only Normal Objects can have Properties.<a href="#section-11.2.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -7814,70 +7804,26 @@ can have Properties.<a href="#section-11.2.1-7" class="pilcrow">¶</a></p>
         <h3 id="name-subgroup-streams">
 <a href="#section-11.3" class="section-number selfRef">11.3. </a><a href="#name-subgroup-streams" class="section-name selfRef">Subgroup Streams</a>
         </h3>
-<p id="section-11.3-1">When Objects are sent on streams, the stream either is an <code>OBJECT_STREAM</code>
-carrying a single Object, or begins with a <code>SUBGROUP_HEADER</code> or <code>FETCH_HEADER</code>
-followed by one or more Objects.
+<p id="section-11.3-1">When Objects are sent on streams, the stream begins with a Subgroup or Fetch
+Header and is followed by one or more sets of serialized Object fields.
 If a stream ends gracefully (i.e., the stream terminates with a FIN) in the
 middle of a serialized Object, the receiver <span class="bcp14">SHOULD</span> close the session with
 <code>TRUNCATED_OBJECT</code>.<a href="#section-11.3-1" class="pilcrow">¶</a></p>
-<p id="section-11.3-2">A publisher <span class="bcp14">SHOULD NOT</span> open more than one stream at a time with the same Track
-Alias, Group ID, and Subgroup ID.<a href="#section-11.3-2" class="pilcrow">¶</a></p>
-<div id="object-stream">
-<section id="section-11.3.1">
-          <h4 id="name-object-stream">
-<a href="#section-11.3.1" class="section-number selfRef">11.3.1. </a><a href="#name-object-stream" class="section-name selfRef">Object Stream</a>
-          </h4>
-<p id="section-11.3.1-1">An <code>OBJECT_STREAM</code> carries a single Subgroup Object on a unidirectional stream.
-It uses the same fields, <code>Type Flags</code> bits, and error handling as
-<code>OBJECT_DATAGRAM</code> (<a href="#object-datagram" class="auto internal xref">Section 11.2.1</a>), except bit 6 (<code>0x40</code>) of <code>Type Flags</code>
-is always 1:<a href="#section-11.3.1-1" class="pilcrow">¶</a></p>
-<span id="name-moqt-object_stream"></span><div id="object-stream-format">
-<figure id="figure-26">
-            <div class="alignLeft art-text artwork" id="section-11.3.1-2.1">
-<pre>
-OBJECT_STREAM {
-  Type Flags (vi64),
-  Track Alias (vi64),
-  Group ID (vi64),
-  [Object ID (vi64),]
-  [Publisher Priority (8),]
-  [Properties (..),]
-  [Object Payload Length (vi64),]
-  [Object Status (vi64),]
-  [Object Payload (..),]
-}
-</pre>
-</div>
-<figcaption><a href="#figure-26" class="selfRef">Figure 26</a>:
-<a href="#name-moqt-object_stream" class="selfRef">MOQT OBJECT_STREAM</a>
-            </figcaption></figure>
-</div>
-<p id="section-11.3.1-3">The Object has <code>Delivery Mode</code> = <code>Subgroup</code> and <code>Subgroup ID</code> equal to its
-<code>Object ID</code>, and <span class="bcp14">MUST</span> be the first and only Object in its Subgroup. Receiving
-a different Object in the same Subgroup on another stream makes the track
-Malformed (<a href="#malformed-tracks" class="auto internal xref">Section 12.1</a>).<a href="#section-11.3.1-3" class="pilcrow">¶</a></p>
-<p id="section-11.3.1-4">When both <code>STATUS</code> and <code>OMIT_PAYLOAD</code> are 0, all bytes following the header
-until <code>FIN</code> form <code>Object Payload</code> (no length field). When <code>OMIT_PAYLOAD</code> or
-<code>STATUS</code> is 1, the stream <span class="bcp14">MUST</span> end with <code>FIN</code> immediately after <code>Object Payload
-Length</code> or <code>Object Status</code>; if trailing bytes follow, the endpoint <span class="bcp14">MUST</span> close
-the session with <code>MALFORMED_OBJECT</code>. If an <code>OBJECT_STREAM</code> is reset before
-<code>FIN</code>, the receiver <span class="bcp14">MUST</span> discard the incomplete Object and <span class="bcp14">MUST NOT</span> treat the
-Object or <code>END_OF_GROUP</code> as received.<a href="#section-11.3.1-4" class="pilcrow">¶</a></p>
-</section>
-</div>
+<p id="section-11.3-2">A publisher <span class="bcp14">SHOULD NOT</span> open more than one stream at a time with the same Subgroup
+Header field values.<a href="#section-11.3-2" class="pilcrow">¶</a></p>
 <div id="subgroup-header">
-<section id="section-11.3.2">
+<section id="section-11.3.1">
           <h4 id="name-subgroup-header">
-<a href="#section-11.3.2" class="section-number selfRef">11.3.2. </a><a href="#name-subgroup-header" class="section-name selfRef">Subgroup Header</a>
+<a href="#section-11.3.1" class="section-number selfRef">11.3.1. </a><a href="#name-subgroup-header" class="section-name selfRef">Subgroup Header</a>
           </h4>
-<p id="section-11.3.2-1">All Objects on a Subgroup stream belong to the track identified by
+<p id="section-11.3.1-1">All Objects on a Subgroup stream belong to the track identified by
 <code>Track Alias</code> (see <a href="#track-alias" class="auto internal xref">Section 3.1.3</a>) and the Subgroup indicated by <code>Group ID</code>
-and <code>Subgroup ID</code> in the SUBGROUP_HEADER.<a href="#section-11.3.2-1" class="pilcrow">¶</a></p>
-<p id="section-11.3.2-2">See <a href="#unknown-track-alias" class="auto internal xref">Section 3.1.3.1</a> for handling of subgroups with unknown Track
-Aliases.<a href="#section-11.3.2-2" class="pilcrow">¶</a></p>
+and <code>Subgroup ID</code> in the SUBGROUP_HEADER.<a href="#section-11.3.1-1" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-2">See <a href="#unknown-track-alias" class="auto internal xref">Section 3.1.3.1</a> for handling of subgroups with unknown Track
+Aliases.<a href="#section-11.3.1-2" class="pilcrow">¶</a></p>
 <span id="name-moqt-subgroup_header"></span><div id="object-header-format">
-<figure id="figure-27">
-            <div class="alignLeft art-text artwork" id="section-11.3.2-3.1">
+<figure id="figure-26">
+            <div class="alignLeft art-text artwork" id="section-11.3.1-3.1">
 <pre>
 SUBGROUP_HEADER {
   Type Flags (vi64),
@@ -7888,74 +7834,69 @@ SUBGROUP_HEADER {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-27" class="selfRef">Figure 27</a>:
+<figcaption><a href="#figure-26" class="selfRef">Figure 26</a>:
 <a href="#name-moqt-subgroup_header" class="selfRef">MOQT SUBGROUP_HEADER</a>
             </figcaption></figure>
 </div>
-<p id="section-11.3.2-4">All Objects received on a stream opened with <code>SUBGROUP_HEADER</code> have an
-<code>Delivery Mode</code> = <code>Subgroup</code>.<a href="#section-11.3.2-4" class="pilcrow">¶</a></p>
-<p id="section-11.3.2-5">The Type Flags field in the SUBGROUP_HEADER is a variable-length integer that
+<p id="section-11.3.1-4">All Objects received on a stream opened with <code>SUBGROUP_HEADER</code> have an
+<code>Delivery Mode</code> = <code>Subgroup</code>.<a href="#section-11.3.1-4" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-5">The Type Flags field in the SUBGROUP_HEADER is a variable-length integer that
 encodes a set of flags. All values defined in this specification fit in a
-single-byte encoding (values less than 128).<a href="#section-11.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-11.3.2-6">Bit 4 is always set to 1 and bit 6 is always 0. Bits 1-3 and bit 5 are defined
-as follows:<a href="#section-11.3.2-6" class="pilcrow">¶</a></p>
+single-byte encoding (values less than 128).<a href="#section-11.3.1-5" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-6">Bit 4 is always set to 1 and bit 6 is always 0. Bits 1-2 and bit 5 are defined
+as follows:<a href="#section-11.3.1-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-7.1">
-              <p id="section-11.3.2-7.1.1">The <strong>SUBGROUP_ID_MODE</strong> field (bits 1-2, mask 0x06) is a two-bit field that
+<li class="normal" id="section-11.3.1-7.1">
+              <p id="section-11.3.1-7.1.1">The <strong>SUBGROUP_ID_MODE</strong> field (bits 1-2, mask 0x06) is a two-bit field that
 determines the encoding of the Subgroup ID. To extract this value, perform a
-bitwise AND with mask 0x06 and right-shift by 1 bit:<a href="#section-11.3.2-7.1.1" class="pilcrow">¶</a></p>
+bitwise AND with mask 0x06 and right-shift by 1 bit:<a href="#section-11.3.1-7.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-7.1.2.1">
-                  <p id="section-11.3.2-7.1.2.1.1">0b00: The Subgroup ID field is absent and the Subgroup ID is 0.<a href="#section-11.3.2-7.1.2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.1-7.1.2.1">
+                  <p id="section-11.3.1-7.1.2.1.1">0b00: The Subgroup ID field is absent and the Subgroup ID is 0.<a href="#section-11.3.1-7.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
-                <li class="normal" id="section-11.3.2-7.1.2.2">
-                  <p id="section-11.3.2-7.1.2.2.1">0b01: The Subgroup ID field is absent and the Subgroup ID is the Object ID
-of the first Object transmitted in this Subgroup.<a href="#section-11.3.2-7.1.2.2.1" class="pilcrow">¶</a></p>
+                <li class="normal" id="section-11.3.1-7.1.2.2">
+                  <p id="section-11.3.1-7.1.2.2.1">0b01: The Subgroup ID field is absent and the Subgroup ID is the Object ID
+of the first Object transmitted in this Subgroup.<a href="#section-11.3.1-7.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
-                <li class="normal" id="section-11.3.2-7.1.2.3">
-                  <p id="section-11.3.2-7.1.2.3.1">0b10: The Subgroup ID field is present in the header.<a href="#section-11.3.2-7.1.2.3.1" class="pilcrow">¶</a></p>
+                <li class="normal" id="section-11.3.1-7.1.2.3">
+                  <p id="section-11.3.1-7.1.2.3.1">0b10: The Subgroup ID field is present in the header.<a href="#section-11.3.1-7.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
-                <li class="normal" id="section-11.3.2-7.1.2.4">
-                  <p id="section-11.3.2-7.1.2.4.1">0b11: Reserved for future use.<a href="#section-11.3.2-7.1.2.4.1" class="pilcrow">¶</a></p>
+                <li class="normal" id="section-11.3.1-7.1.2.4">
+                  <p id="section-11.3.1-7.1.2.4.1">0b11: Reserved for future use.<a href="#section-11.3.1-7.1.2.4.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
 </li>
-            <li class="normal" id="section-11.3.2-7.2">
-              <p id="section-11.3.2-7.2.1">The <strong>FIRST_OBJECT</strong> bit (0x08) indicates that the first object in this
-subgroup stream is the first object published in the subgroup by the original
-publisher.<a href="#section-11.3.2-7.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-11.3.2-7.3">
-              <p id="section-11.3.2-7.3.1">The <strong>DEFAULT_PRIORITY</strong> bit (0x20) indicates when the Priority field is
+            <li class="normal" id="section-11.3.1-7.2">
+              <p id="section-11.3.1-7.2.1">The <strong>DEFAULT_PRIORITY</strong> bit (0x20) indicates when the Priority field is
 present. When set to 1, the Priority field is omitted and this Subgroup
 inherits the Publisher Priority specified in the control message that
 established the subscription. When set to 0, the Priority field is present in
-the Subgroup header.<a href="#section-11.3.2-7.3.1" class="pilcrow">¶</a></p>
+the Subgroup header.<a href="#section-11.3.1-7.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.2-8">The following Type Flags values are invalid. If an endpoint receives a stream
+<p id="section-11.3.1-8">The following Type Flags values are invalid. If an endpoint receives a stream
 header with any of these values, it <span class="bcp14">MUST</span> close the session with
-<code>INVALID_STREAM_HEADER</code>:<a href="#section-11.3.2-8" class="pilcrow">¶</a></p>
+<code>INVALID_STREAM_HEADER</code>:<a href="#section-11.3.1-8" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-9.1">
-              <p id="section-11.3.2-9.1.1">Values with SUBGROUP_ID_MODE set to 0b11. This mode
-is reserved for future use.<a href="#section-11.3.2-9.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.1-9.1">
+              <p id="section-11.3.1-9.1.1">Values with SUBGROUP_ID_MODE set to 0b11. This mode
+is reserved for future use.<a href="#section-11.3.1-9.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-9.2">
-              <p id="section-11.3.2-9.2.1">Values where bit 4 is not set. Bit 4 <span class="bcp14">MUST</span> be 1 for SUBGROUP_HEADER.<a href="#section-11.3.2-9.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-9.2">
+              <p id="section-11.3.1-9.2.1">Values where bit 4 is not set. Bit 4 <span class="bcp14">MUST</span> be 1 for SUBGROUP_HEADER.<a href="#section-11.3.1-9.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-9.3">
-              <p id="section-11.3.2-9.3.1">Values with a bit set whose meaning is not specified, including values of 128
-or greater.<a href="#section-11.3.2-9.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-9.3">
+              <p id="section-11.3.1-9.3.1">Values with a bit set whose meaning is not specified, including values of 128
+or greater.<a href="#section-11.3.1-9.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.2-10">To send an Object with <code>Delivery Mode</code> = <code>Subgroup</code>, find the open
+<p id="section-11.3.1-10">To send an Object with <code>Delivery Mode</code> = <code>Subgroup</code>, find the open
 stream that is associated with the subscription, <code>Group ID</code> and <code>Subgroup ID</code>,
 or open a new one and send the <code>SUBGROUP_HEADER</code>. Then serialize the
-following fields:<a href="#section-11.3.2-10" class="pilcrow">¶</a></p>
+following fields:<a href="#section-11.3.1-10" class="pilcrow">¶</a></p>
 <span id="name-moqt-subgroup-object-fields"></span><div id="object-subgroup-format">
-<figure id="figure-28">
-            <div class="alignLeft art-text artwork" id="section-11.3.2-11.1">
+<figure id="figure-27">
+            <div class="alignLeft art-text artwork" id="section-11.3.1-11.1">
 <pre>
 {
   Object Flags (vi64),
@@ -7967,175 +7908,179 @@ following fields:<a href="#section-11.3.2-10" class="pilcrow">¶</a></p>
 }
 </pre>
 </div>
-<figcaption><a href="#figure-28" class="selfRef">Figure 28</a>:
+<figcaption><a href="#figure-27" class="selfRef">Figure 27</a>:
 <a href="#name-moqt-subgroup-object-fields" class="selfRef">MOQT Subgroup Object Fields</a>
             </figcaption></figure>
 </div>
-<p id="section-11.3.2-12">The six low-order bits of Object Flags encode per-Object metadata:<a href="#section-11.3.2-12" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-12">The seven low-order bits of Object Flags encode per-Object metadata:<a href="#section-11.3.1-12" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-13.1">
-              <p id="section-11.3.2-13.1.1"><strong>PROPERTIES</strong> (0x01): When 1, Properties (<a href="#object-properties" class="auto internal xref">Section 11.1.2</a>) are present;
+<li class="normal" id="section-11.3.1-13.1">
+              <p id="section-11.3.1-13.1.1"><strong>PROPERTIES</strong> (0x01): When 1, Properties (<a href="#object-properties" class="auto internal xref">Section 11.1.2</a>) are present;
 if Properties Length is 0, the endpoint <span class="bcp14">MUST</span> close the session with
-<code>MALFORMED_OBJECT</code>.<a href="#section-11.3.2-13.1.1" class="pilcrow">¶</a></p>
+<code>MALFORMED_OBJECT</code>.<a href="#section-11.3.1-13.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-13.2">
-              <p id="section-11.3.2-13.2.1"><strong>END_OF_GROUP</strong> (0x02): When 1 on a Normal Object, no Object with the same
-Group ID and a larger Object ID exists (or with Object Status Gone, those
-Objects are Gone); any subsequent Object on the stream makes the track
-Malformed (<a href="#malformed-tracks" class="auto internal xref">Section 12.1</a>).<a href="#section-11.3.2-13.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-13.2">
+              <p id="section-11.3.1-13.2.1"><strong>END_OF_GROUP</strong> (0x02): When 1, no Object with the same Group ID and a
+larger Object ID exists; any subsequent Object on the stream makes the track
+Malformed (<a href="#malformed-tracks" class="auto internal xref">Section 12.1</a>).<a href="#section-11.3.1-13.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-13.3">
-              <p id="section-11.3.2-13.3.1"><strong>DELTA_MODE</strong> (bits 2-3, mask 0x0C): Determines the Object ID delta:<a href="#section-11.3.2-13.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-13.3">
+              <p id="section-11.3.1-13.3.1"><strong>DELTA_MODE</strong> (bits 2-3, mask 0x0C): Determines the Object ID delta:<a href="#section-11.3.1-13.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-13.3.2.1">
-                  <p id="section-11.3.2-13.3.2.1.1">0b00, 0b01, 0b10: Object ID Delta is omitted and the delta is 0, 1, or 2.<a href="#section-11.3.2-13.3.2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.1-13.3.2.1">
+                  <p id="section-11.3.1-13.3.2.1.1">0b00, 0b01, 0b10: Object ID Delta is omitted and the delta is 0, 1, or 2.<a href="#section-11.3.1-13.3.2.1.1" class="pilcrow">¶</a></p>
 </li>
-                <li class="normal" id="section-11.3.2-13.3.2.2">
-                  <p id="section-11.3.2-13.3.2.2.1">0b11: Object ID Delta is present and the delta is Object ID Delta + 3.<a href="#section-11.3.2-13.3.2.2.1" class="pilcrow">¶</a></p>
+                <li class="normal" id="section-11.3.1-13.3.2.2">
+                  <p id="section-11.3.1-13.3.2.2.1">0b11: Object ID Delta is present and the delta is Object ID Delta + 3.<a href="#section-11.3.1-13.3.2.2.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
 </li>
-            <li class="normal" id="section-11.3.2-13.4">
-              <p id="section-11.3.2-13.4.1"><strong>OMIT_PAYLOAD</strong> (0x10): When 1, the Object is a Normal Object with its
+            <li class="normal" id="section-11.3.1-13.4">
+              <p id="section-11.3.1-13.4.1"><strong>OMIT_PAYLOAD</strong> (0x10): When 1, the Object is a Normal Object with its
 payload omitted (<a href="#omit-payload-param" class="auto internal xref">Section 9.19.23</a>); Object Payload Length carries the
 omitted payload's byte length and Object Payload and Object Status are
-omitted.<a href="#section-11.3.2-13.4.1" class="pilcrow">¶</a></p>
+omitted.<a href="#section-11.3.1-13.4.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-13.5">
-              <p id="section-11.3.2-13.5.1"><strong>STATUS</strong> (0x20): When 1, Object Status is present and Object Payload Length
+            <li class="normal" id="section-11.3.1-13.5">
+              <p id="section-11.3.1-13.5.1"><strong>STATUS</strong> (0x20): When 1, Object Status is present and Object Payload Length
 and Object Payload are omitted. When 0, Object Payload Length is present and
-Object Payload follows unless OMIT_PAYLOAD is 1.<a href="#section-11.3.2-13.5.1" class="pilcrow">¶</a></p>
+Object Payload follows unless OMIT_PAYLOAD is 1.<a href="#section-11.3.1-13.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-11.3.1-13.6">
+              <p id="section-11.3.1-13.6.1"><strong>FIRST_OBJECT</strong> (0x40): When 1, this Object is the first Object published in
+the Subgroup by the Original Publisher. If set on any Object other than the
+first Object in the stream, the endpoint <span class="bcp14">MUST</span> close the session with
+<code>MALFORMED_OBJECT</code>.<a href="#section-11.3.1-13.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.2-14">An endpoint <span class="bcp14">MUST</span> close the session with <code>MALFORMED_OBJECT</code> if Object Flags has:<a href="#section-11.3.2-14" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-14">An endpoint <span class="bcp14">MUST</span> close the session with <code>MALFORMED_OBJECT</code> if Object Flags has:<a href="#section-11.3.1-14" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.2-15.1">
-              <p id="section-11.3.2-15.1.1">any unspecified bit set (including values &gt;= 128),<a href="#section-11.3.2-15.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.1-15.1">
+              <p id="section-11.3.1-15.1.1">any unspecified bit set (including values &gt;= 128),<a href="#section-11.3.1-15.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-15.2">
-              <p id="section-11.3.2-15.2.1">both STATUS and OMIT_PAYLOAD set, or<a href="#section-11.3.2-15.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-15.2">
+              <p id="section-11.3.1-15.2.1">both STATUS and OMIT_PAYLOAD set, or<a href="#section-11.3.1-15.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.2-15.3">
-              <p id="section-11.3.2-15.3.1">STATUS and END_OF_GROUP set with a status other than Gone (0x2).<a href="#section-11.3.2-15.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.1-15.3">
+              <p id="section-11.3.1-15.3.1">both STATUS and END_OF_GROUP set.<a href="#section-11.3.1-15.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.2-16">If PROPERTIES is set with a non-Normal status, the endpoint <span class="bcp14">MUST</span> close the
-session with <code>INVALID_OBJECT_STATUS</code>.<a href="#section-11.3.2-16" class="pilcrow">¶</a></p>
-<p id="section-11.3.2-17">The Object ID is the decoded delta for the first Object in the stream, and the
+<p id="section-11.3.1-16">If PROPERTIES is set with a non-Normal status, the endpoint <span class="bcp14">MUST</span> close the
+session with <code>INVALID_OBJECT_STATUS</code>.<a href="#section-11.3.1-16" class="pilcrow">¶</a></p>
+<p id="section-11.3.1-17">The Object ID is the decoded delta for the first Object in the stream, and the
 previous Object ID + decoded delta + 1 for subsequent Objects; if it would
 exceed 2^64 - 1, the endpoint <span class="bcp14">MUST</span> close the session with
 <code>DELTA_ENCODING_OVERFLOW</code>. A consumer cannot infer whether Objects exist between
 non-consecutive Object IDs unless a Prior Object ID Gap property
-(<a href="#prior-object-id-gap" class="auto internal xref">Section 10.9</a>) is present.<a href="#section-11.3.2-17" class="pilcrow">¶</a></p>
+(<a href="#prior-object-id-gap" class="auto internal xref">Section 10.9</a>) is present.<a href="#section-11.3.1-17" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="closing-subgroup-streams">
-<section id="section-11.3.3">
+<section id="section-11.3.2">
           <h4 id="name-closing-subgroup-streams">
-<a href="#section-11.3.3" class="section-number selfRef">11.3.3. </a><a href="#name-closing-subgroup-streams" class="section-name selfRef">Closing Subgroup Streams</a>
+<a href="#section-11.3.2" class="section-number selfRef">11.3.2. </a><a href="#name-closing-subgroup-streams" class="section-name selfRef">Closing Subgroup Streams</a>
           </h4>
-<p id="section-11.3.3-1">Subscribers will often need to know if they have received all objects in a
+<p id="section-11.3.2-1">Subscribers will often need to know if they have received all objects in a
 Subgroup, particularly if they serve as a relay or cache. QUIC and Webtransport
 streams provide signals that can be used for this purpose. Closing Subgroups
 promptly frees system resources and often unlocks flow control credit to open
-more streams.<a href="#section-11.3.3-1" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-2">If a sender has delivered all objects in a Subgroup to the QUIC stream, except
+more streams.<a href="#section-11.3.2-1" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-2">If a sender has delivered all objects in a Subgroup to the QUIC stream, except
 any Objects with Locations smaller than the subscription's Start Location, it
-<span class="bcp14">MUST</span> close the stream with a FIN.<a href="#section-11.3.3-2" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-3">If a sender closes the stream before delivering all such objects to the QUIC
+<span class="bcp14">MUST</span> close the stream with a FIN.<a href="#section-11.3.2-2" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-3">If a sender closes the stream before delivering all such objects to the QUIC
 stream, it <span class="bcp14">MUST</span> reset the stream. This includes, but is
-not limited to:<a href="#section-11.3.3-3" class="pilcrow">¶</a></p>
+not limited to:<a href="#section-11.3.2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.3-4.1">
-              <p id="section-11.3.3-4.1.1">Either of the delivery timeouts defined in <a href="#delivery-timeouts" class="auto internal xref">Section 5.2</a><a href="#section-11.3.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.2-4.1">
+              <p id="section-11.3.2-4.1.1">Either of the delivery timeouts defined in <a href="#delivery-timeouts" class="auto internal xref">Section 5.2</a><a href="#section-11.3.2-4.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-4.2">
-              <p id="section-11.3.3-4.2.1">Early termination of subscription due to request cancellation<a href="#section-11.3.3-4.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.2-4.2">
+              <p id="section-11.3.2-4.2.1">Early termination of subscription due to request cancellation<a href="#section-11.3.2-4.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-4.3">
-              <p id="section-11.3.3-4.3.1">A publisher's decision to end the subscription early<a href="#section-11.3.3-4.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.2-4.3">
+              <p id="section-11.3.2-4.3.1">A publisher's decision to end the subscription early<a href="#section-11.3.2-4.3.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-4.4">
-              <p id="section-11.3.3-4.4.1">A REQUEST_UPDATE moving the subscription's End Group to a smaller Group or
-the Start Location to a larger Location<a href="#section-11.3.3-4.4.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.2-4.4">
+              <p id="section-11.3.2-4.4.1">A REQUEST_UPDATE moving the subscription's End Group to a smaller Group or
+the Start Location to a larger Location<a href="#section-11.3.2-4.4.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-4.5">
-              <p id="section-11.3.3-4.5.1">Omitting a Subgroup Object because the subscription is paused<a href="#section-11.3.3-4.5.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-11.3.2-4.5">
+              <p id="section-11.3.2-4.5.1">Omitting a Subgroup Object because the subscription is paused<a href="#section-11.3.2-4.5.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.3-5">When RESET_STREAM_AT is used, the
+<p id="section-11.3.2-5">When RESET_STREAM_AT is used, the
 reliable_size <span class="bcp14">SHOULD</span> include the stream header so the receiver can identify the
 corresponding subscription and accurately account for reset data streams when
 handling PUBLISH_DONE (see <a href="#message-publish-done" class="auto internal xref">Section 9.9</a>).  Publishers that reset
 data streams without using RESET_STREAM_AT with an appropriate reliable_size can
-cause subscribers to hold on to subscription state until a timeout expires.<a href="#section-11.3.3-5" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-6">A sender might send all objects in a Subgroup and the FIN on a QUIC stream,
+cause subscribers to hold on to subscription state until a timeout expires.<a href="#section-11.3.2-5" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-6">A sender might send all objects in a Subgroup and the FIN on a QUIC stream,
 and then reset the stream. In this case, the receiving application would receive
 the FIN if and only if all objects were received. If the application receives
-all data on the stream and the FIN, it can ignore any subsequent reset.<a href="#section-11.3.3-6" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-7">If a sender will not deliver any objects from a Subgroup, it <span class="bcp14">MAY</span> send
+all data on the stream and the FIN, it can ignore any subsequent reset.<a href="#section-11.3.2-6" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-7">If a sender will not deliver any objects from a Subgroup, it <span class="bcp14">MAY</span> send
 a SUBGROUP_HEADER on a new stream, with no objects, and then send RESET_STREAM_AT
 with a reliable_size equal to the length of the stream header. This explicitly
-tells the receiver there is an unsent Subgroup.<a href="#section-11.3.3-7" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-8">A relay <span class="bcp14">MUST NOT</span> forward an Object on an existing Subgroup stream unless it is
+tells the receiver there is an unsent Subgroup.<a href="#section-11.3.2-7" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-8">A relay <span class="bcp14">MUST NOT</span> forward an Object on an existing Subgroup stream unless it is
 the next Object in that Subgroup.  A relay determines that an Object is the next
-Object in the Subgroup if at least one of the following is true:<a href="#section-11.3.3-8" class="pilcrow">¶</a></p>
+Object in the Subgroup if at least one of the following is true:<a href="#section-11.3.2-8" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-11.3.3-9.1">
-              <p id="section-11.3.3-9.1.1">The Object ID is one greater than the previous Object sent on this Subgroup
-stream.<a href="#section-11.3.3-9.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-11.3.2-9.1">
+              <p id="section-11.3.2-9.1.1">The Object ID is one greater than the previous Object sent on this Subgroup
+stream.<a href="#section-11.3.2-9.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-9.2">
-              <p id="section-11.3.3-9.2.1">The Object was received on the same upstream Subgroup stream as the
+            <li class="normal" id="section-11.3.2-9.2">
+              <p id="section-11.3.2-9.2.1">The Object was received on the same upstream Subgroup stream as the
 previously sent Object on the downstream Subgroup stream, with no other
 Objects in between, unless the intervening Objects did not pass the
-subscriber's filters.<a href="#section-11.3.3-9.2.1" class="pilcrow">¶</a></p>
+subscriber's filters.<a href="#section-11.3.2-9.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-11.3.3-9.3">
-              <p id="section-11.3.3-9.3.1">It determined all Object IDs between the current and previous Object IDs
+            <li class="normal" id="section-11.3.2-9.3">
+              <p id="section-11.3.2-9.3.1">It determined all Object IDs between the current and previous Object IDs
 on the Subgroup stream belong to different Subgroups or do not exist,
-or do not pass the subscriber's filters.<a href="#section-11.3.3-9.3.1" class="pilcrow">¶</a></p>
+or do not pass the subscriber's filters.<a href="#section-11.3.2-9.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-11.3.3-10">If the relay does not know if an Object is the next Object, it <span class="bcp14">MUST</span> reset the
-Subgroup stream and open a new one to forward it.<a href="#section-11.3.3-10" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-11">Since SUBSCRIBEs always end on a group boundary, an ending subscription can
+<p id="section-11.3.2-10">If the relay does not know if an Object is the next Object, it <span class="bcp14">MUST</span> reset the
+Subgroup stream and open a new one to forward it.<a href="#section-11.3.2-10" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-11">Since SUBSCRIBEs always end on a group boundary, an ending subscription can
 always cleanly close all its subgroups. A sender that terminates a stream
 early for any other reason (e.g., to handoff to a different sender) <span class="bcp14">MUST</span>
 reset the stream. Senders <span class="bcp14">SHOULD</span> terminate a stream on
-Group boundaries to avoid doing so.<a href="#section-11.3.3-11" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-12">An MOQT implementation that processes a stream FIN is assured it has received
+Group boundaries to avoid doing so.<a href="#section-11.3.2-11" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-12">An MOQT implementation that processes a stream FIN is assured it has received
 all objects in a subgroup from the start of the subscription. If a relay, it
 can forward stream FINs to its own subscribers once those objects have been
 sent. A relay <span class="bcp14">MAY</span> treat receipt of an Object with the END_OF_GROUP bit or End
 of Group or End of Track status as a signal to close corresponding streams even
-if the FIN has not arrived, as further objects would make the track malformed.<a href="#section-11.3.3-12" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-13">Similarly, an Object with the END_OF_GROUP bit on a Normal Object or End of
-Group status indicates the maximum Object ID in the Group, so if all Objects in
-the Group have been received, a FIN can be sent on any stream where the entire
-subgroup has been sent.<a href="#section-11.3.3-13" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-14">Processing a reset means that there might be other
+if the FIN has not arrived, as further objects would make the track malformed.<a href="#section-11.3.2-12" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-13">Similarly, an Object with the END_OF_GROUP bit or End of Group status indicates
+the maximum Object ID in the Group, so if all Objects in the Group have been
+received, a FIN can be sent on any stream where the entire subgroup has been sent.<a href="#section-11.3.2-13" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-14">Processing a reset means that there might be other
 objects in the Subgroup beyond the last one received. A relay might immediately
 reset the corresponding downstream stream, or it might attempt to recover the
 missing Objects in an effort to send all the Objects in the subgroups and the FIN.
 It also might send RESET_STREAM_AT with reliable_size set to the last Object it
 has, so as to reliably deliver the Objects it has while signaling that other
-Objects might exist.<a href="#section-11.3.3-14" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-15">A subscriber <span class="bcp14">MAY</span> send a QUIC STOP_SENDING frame for a subgroup stream if the
+Objects might exist.<a href="#section-11.3.2-14" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-15">A subscriber <span class="bcp14">MAY</span> send a QUIC STOP_SENDING frame for a subgroup stream if the
 Group or Subgroup is no longer of interest to it. The publisher <span class="bcp14">SHOULD</span>
 respond with a reset. If RESET_STREAM_AT is sent, note that the receiver has
 indicated no interest in the objects, so setting a reliable_size beyond the
-stream header is of questionable utility.<a href="#section-11.3.3-15" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-16">Resets and STOP_SENDING on SUBSCRIBE data streams have no impact on other
+stream header is of questionable utility.<a href="#section-11.3.2-15" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-16">Resets and STOP_SENDING on SUBSCRIBE data streams have no impact on other
 Subgroups in the Group or the subscription, although applications might cancel all
-Subgroups in a Group at once.<a href="#section-11.3.3-16" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-17">A publisher that receives a STOP_SENDING on a Subgroup stream <span class="bcp14">SHOULD NOT</span> attempt
+Subgroups in a Group at once.<a href="#section-11.3.2-16" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-17">A publisher that receives a STOP_SENDING on a Subgroup stream <span class="bcp14">SHOULD NOT</span> attempt
 to open a new stream to deliver additional Objects in that Subgroup.  However,
 if the publisher subsequently receives a REQUEST_UPDATE that resumes the
 subscription, it <span class="bcp14">MAY</span> open a new stream to deliver Objects in that Subgroup,
-as the update indicates the subscriber has renewed interest in forwarded Objects.<a href="#section-11.3.3-17" class="pilcrow">¶</a></p>
-<p id="section-11.3.3-18">The application <span class="bcp14">SHOULD</span> use a relevant error code when resetting a stream,
-as defined in <a href="#stream-reset-codes" class="auto internal xref">Section 12.5</a>.<a href="#section-11.3.3-18" class="pilcrow">¶</a></p>
+as the update indicates the subscriber has renewed interest in forwarded Objects.<a href="#section-11.3.2-17" class="pilcrow">¶</a></p>
+<p id="section-11.3.2-18">The application <span class="bcp14">SHOULD</span> use a relevant error code when resetting a stream,
+as defined in <a href="#stream-reset-codes" class="auto internal xref">Section 12.5</a>.<a href="#section-11.3.2-18" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -8153,7 +8098,7 @@ as defined in <a href="#stream-reset-codes" class="auto internal xref">Section 1
 <p id="section-11.4.1-1">When a stream begins with <code>FETCH_HEADER</code>, all objects on the stream belong to the
 track requested in the message identified by <code>Request ID</code>.<a href="#section-11.4.1-1" class="pilcrow">¶</a></p>
 <span id="name-moqt-fetch_header"></span><div id="fetch-header-format">
-<figure id="figure-29">
+<figure id="figure-28">
             <div class="alignLeft art-text artwork" id="section-11.4.1-2.1">
 <pre>
 FETCH_HEADER {
@@ -8162,14 +8107,14 @@ FETCH_HEADER {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-29" class="selfRef">Figure 29</a>:
+<figcaption><a href="#figure-28" class="selfRef">Figure 28</a>:
 <a href="#name-moqt-fetch_header" class="selfRef">MOQT FETCH_HEADER</a>
             </figcaption></figure>
 </div>
 <p id="section-11.4.1-3">Each Object sent on a FETCH stream after the FETCH_HEADER has the following
 format:<a href="#section-11.4.1-3" class="pilcrow">¶</a></p>
 <span id="name-moqt-fetch-object-fields"></span><div id="object-fetch-format">
-<figure id="figure-30">
+<figure id="figure-29">
             <div class="alignLeft art-text artwork" id="section-11.4.1-4.1">
 <pre>
 {
@@ -8184,7 +8129,7 @@ format:<a href="#section-11.4.1-3" class="pilcrow">¶</a></p>
 }
 </pre>
 </div>
-<figcaption><a href="#figure-30" class="selfRef">Figure 30</a>:
+<figcaption><a href="#figure-29" class="selfRef">Figure 29</a>:
 <a href="#name-moqt-fetch-object-fields" class="selfRef">MOQT Fetch Object Fields</a>
             </figcaption></figure>
 </div>
@@ -8416,7 +8361,7 @@ streams at a lower priority than any control stream or Object data.<a href="#sec
 padding data. The stream begins with the stream type, followed by zero or more
 bytes that <span class="bcp14">MUST</span> all be set to zero.<a href="#section-11.5.1-1" class="pilcrow">¶</a></p>
 <span id="name-moqt-padding-stream"></span><div id="padding-format">
-<figure id="figure-31">
+<figure id="figure-30">
             <div class="alignLeft art-text artwork" id="section-11.5.1-2.1">
 <pre>
 PADDING STREAM {
@@ -8425,7 +8370,7 @@ PADDING STREAM {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-31" class="selfRef">Figure 31</a>:
+<figcaption><a href="#figure-30" class="selfRef">Figure 30</a>:
 <a href="#name-moqt-padding-stream" class="selfRef">MOQT Padding Stream</a>
             </figcaption></figure>
 </div>
@@ -8444,7 +8389,7 @@ without affecting any MOQT application state.<a href="#section-11.5.1-4" class="
 The datagram contains the type followed by zero or more bytes that <span class="bcp14">MUST</span> all be
 set to zero.<a href="#section-11.5.2-1" class="pilcrow">¶</a></p>
 <span id="name-moqt-padding-datagram"></span><div id="padding-datagram-format">
-<figure id="figure-32">
+<figure id="figure-31">
             <div class="alignLeft art-text artwork" id="section-11.5.2-2.1">
 <pre>
 PADDING DATAGRAM {
@@ -8453,7 +8398,7 @@ PADDING DATAGRAM {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-32" class="selfRef">Figure 32</a>:
+<figcaption><a href="#figure-31" class="selfRef">Figure 31</a>:
 <a href="#name-moqt-padding-datagram" class="selfRef">MOQT Padding Datagram</a>
             </figcaption></figure>
 </div>
@@ -8496,9 +8441,9 @@ different final Objects.<a href="#section-12.1-2.3.1" class="pilcrow">¶</a></p>
           <li id="section-12.1-2.4">
             <p id="section-12.1-2.4.1">An Object is received in a Group whose Object ID is larger than the final
 Object in the Group.  The final Object in a Group is indicated by the
-END_OF_GROUP bit on a Normal Object, Object Status END_OF_GROUP, or End of
-Group in a FETCH response.  If the end of a Group is implicitly determined
-via a gap in a FETCH response, the final Object in the Group remains unknown.<a href="#section-12.1-2.4.1" class="pilcrow">¶</a></p>
+END_OF_GROUP bit, Object Status END_OF_GROUP, or End of Group in a FETCH
+response.  If the end of a Group is implicitly determined via a gap in a
+FETCH response, the final Object in the Group remains unknown.<a href="#section-12.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-12.1-2.5">
             <p id="section-12.1-2.5.1">An Object is received whose Group and Object ID are larger than
@@ -10155,14 +10100,6 @@ status is permitted to carry a non-empty payload.<a href="#section-16.9-1" class
 </td>
             </tr>
             <tr>
-              <td class="text-right" rowspan="1" colspan="1">0x2</td>
-              <td class="text-left" rowspan="1" colspan="1">Gone</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <a href="#object-status" class="auto internal xref">Section 11.1.1</a>
-</td>
-            </tr>
-            <tr>
               <td class="text-right" rowspan="1" colspan="1">0x3</td>
               <td class="text-left" rowspan="1" colspan="1">End of Group</td>
               <td class="text-left" rowspan="1" colspan="1">No</td>
@@ -11038,7 +10975,7 @@ document. All AI-generated content was reviewed and approved by the editors.<a h
 <dd class="break"></dd>
 <dt id="I-D.ietf-scone-protocol">[I-D.ietf-scone-protocol]</dt>
         <dd>
-<span class="refAuthor">Thomson, M.</span>, <span class="refAuthor">Huitema, C.</span>, <span class="refAuthor">Oku, K.</span>, <span class="refAuthor">Joras, M.</span>, and <span class="refAuthor">L. M. Ihlar</span>, <span class="refTitle">"Standard Communication with Network Elements (SCONE) Protocol"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scone-protocol-10</span>, <time datetime="2026-10-28" class="refDate">28 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-scone-protocol-10">https://datatracker.ietf.org/doc/html/draft-ietf-scone-protocol-10</a>&gt;</span>. </dd>
+<span class="refAuthor">Thomson, M.</span>, <span class="refAuthor">Huitema, C.</span>, <span class="refAuthor">Oku, K.</span>, <span class="refAuthor">Joras, M.</span>, and <span class="refAuthor">L. M. Ihlar</span>, <span class="refTitle">"Standard Communication with Network Elements (SCONE) Protocol"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scone-protocol-11</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-scone-protocol-11">https://datatracker.ietf.org/doc/html/draft-ietf-scone-protocol-11</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-webtrans-http2">[I-D.ietf-webtrans-http2]</dt>
         <dd>
