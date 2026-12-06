@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:22:40.880126+00:00",
+  "timestamp": "2026-12-06T06:34:02.830572+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -50491,7 +50491,7 @@
     {
       "number": 1682,
       "id": "I_kwDOG2Ho4M8AAAABFbl_fg",
-      "title": "the .session namespace restriction has no motivation and no clear use",
+      "title": "Clarify .session namespace motivation and use case",
       "url": "https://github.com/moq-wg/moq-transport/issues/1682",
       "state": "OPEN",
       "author": "fluffy",
@@ -50500,12 +50500,11 @@
         "fluffy"
       ],
       "labels": [
-        "Editorial",
-        "BLOCKED"
+        "Editorial"
       ],
       "body": "At a minimum, need to explain why .session is reserved \n\nI think this could be significantly simplified and made more extensible by making any namespace or name that starts with . be a reserved namespace and require FCFC INAA registration. Then whatever is using .session could register that. \n\nThis would remove a bunch of text. ",
       "createdAt": "2026-06-14T14:35:33Z",
-      "updatedAt": "2026-12-03T22:55:47Z",
+      "updatedAt": "2026-12-05T03:36:38Z",
       "closedAt": null,
       "comments": [
         {
@@ -50563,6 +50562,20 @@
           "body": "@fluffy @afrind I'd like to add two concrete use cases in support of keeping .session. These are from drafts I'm working on. Between them they also show where the line falls between a session-level track and an ordinary namespace.\n\n1. Relay Diagnostics (https://github.com/altanai/draft-altanai-moq-relay-diagnostics) collects use cases and requirements for exposing relay-side diagnostics to clients and to operators. Fleet-wide operator telemetry fits ordinary namespaces, while the per-request view belongs under .session, since it must stay on one hop and never be forwarded or cached for others. The alternatives are a new negotiated control message or detailed data inside REQUEST_ERROR Error Details.  .session adds all this machinery\n\n2. Relay Geocode (https://github.com/altanai/draft-altanai-moq-relay-geocode) lets relays advertise identity (relay ID, location) and dynamic path metrics (onward reachability to other relays..so on). Identity fits in SETUP, but the metrics change during the session. A session-level track would let a relay push updated metrics to its direct peer, without inventing an update message.\n\nThat split, session or hop data under .session and data meant to travel in a normal namespace, is also why I'd keep the name .session rather than .well_known. I'm happy to open an editorial PR adding a short motivation paragraph to Section 6.5.",
           "createdAt": "2026-12-03T22:55:47Z",
           "updatedAt": "2026-12-03T22:55:47Z"
+        },
+        {
+          "author": "zafergurel",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "We also use .session namespaces for probe tracks as stated [here](https://datatracker.ietf.org/doc/draft-gurel-moq-probing/). ",
+          "createdAt": "2026-12-04T17:28:24Z",
+          "updatedAt": "2026-12-04T17:28:24Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I spoke to @fluffy at IETF127 - he wasn't asking to remove this extension point, just wanted more clear motivation/use in the text.",
+          "createdAt": "2026-12-05T03:36:38Z",
+          "updatedAt": "2026-12-05T03:36:38Z"
         }
       ]
     },
@@ -55618,9 +55631,17 @@
       ],
       "body": "I usually read the HTML version. If we enable aasvg we will have nicer figures in the specification.\nhttps://github.com/martinthomson/aasvg\n\nThere is currently an issue with build environment where not all parts have been upgrade. This requires one to do a work around:\n```\nnpm i --save aasvg@0.4.3\ngit add package.json\ngit commit\n```\n\nOr alternative if one don't have the local environment and only run github is to add the package.json file to the repository root with the file content being:\n```\n{\n  \"dependencies\": {\n    \"aasvg\": \"^0.4.3\"\n  }\n}\n```\n \nThe above is from the issue thread: https://github.com/martinthomson/aasvg/issues/25\n",
       "createdAt": "2026-10-12T18:56:34Z",
-      "updatedAt": "2026-10-13T17:14:31Z",
+      "updatedAt": "2026-12-05T03:58:54Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@ianswett @suhasHere @vasilvv : This adds a local dep on Node in order to build the drafts.  Is that OK with you since we are the primary users?",
+          "createdAt": "2026-12-05T03:58:54Z",
+          "updatedAt": "2026-12-05T03:58:54Z"
+        }
+      ]
     },
     {
       "number": 1984,
@@ -55682,7 +55703,7 @@
       "id": "I_kwDOG2Ho4M8AAAABW5NOUw",
       "title": "Section 3.2.2 Clarity issue",
       "url": "https://github.com/moq-wg/moq-transport/issues/1985",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "gloinul",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -55691,9 +55712,17 @@
       ],
       "body": "``\nIf a Publisher receives a FETCH with a range that includes one or more Objects with unknown state, it can choose to reset the FETCH data stream with UNKNOWN_OBJECT_STATUS ([Section 12.5](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#stream-reset-codes)), or indicate the range of unknown Objects (End of Unknown Range, see [Section 11.4.1.2](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#end-of-range)) and continue serving other known Objects. When resetting the stream, the publisher can do so immediately or after previously sent objects are delivered. If it has not yet sent FETCH_OK, it can send FETCH_ERROR in addition to resetting the stream.\n``\n\n\"... after previously sent objects are delivered\" would it not be clearer to state \"after objects in transit have been confirmed delivered\"?  ",
       "createdAt": "2026-10-13T13:38:06Z",
-      "updatedAt": "2026-10-13T17:14:20Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-05T03:40:55Z",
+      "closedAt": "2026-12-05T03:40:55Z",
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "#2004 removed the sentence in question.",
+          "createdAt": "2026-12-05T03:40:55Z",
+          "updatedAt": "2026-12-05T03:40:55Z"
+        }
+      ]
     },
     {
       "number": 1986,
@@ -55735,7 +55764,7 @@
       ],
       "body": "``\nThe Fill Timeout (see [Section 9.20.5](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#fill-timeout)) represents a total budget for all upstream FETCHes generated by a single request. If the budget is exhausted, the relay reports any remaining unavailable Objects as Timed-Out gaps (End of Timed-Out Range, see [Section 11.4.1.2](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#end-of-range)) and continues delivering available Objects in the range.\n``\n\nThis paragraph uses \"total budget\". As the timeout is in time, I think it would be better to make it clear that it is about fulfilling the upstream requests within the time given by the \"fill-timeout\" parameter. \n\n",
       "createdAt": "2026-10-13T14:00:11Z",
-      "updatedAt": "2026-10-13T17:13:57Z",
+      "updatedAt": "2026-12-05T03:52:11Z",
       "closedAt": null,
       "comments": []
     },
@@ -55753,7 +55782,7 @@
       ],
       "body": "\n`Note that due to network reordering or prioritization, relays can receive Objects with Locations smaller than Largest Object after the filter is processed, but these Objects do not pass a filter that starts at the Next Object.`\n\nSo I think this sentence is unnecessarily convoluted. What I really struggle with is what \"after the filter is processed\" part. Which filter is this, the one in the ending subordinate clause? If it is then you can clearly rewrite this sentence to be much clearer. If not, I really don't understand it.",
       "createdAt": "2026-10-13T14:08:58Z",
-      "updatedAt": "2026-10-13T17:13:51Z",
+      "updatedAt": "2026-12-05T03:52:12Z",
       "closedAt": null,
       "comments": []
     },
@@ -55771,7 +55800,7 @@
       ],
       "body": "Section 3.6 says:\n`\nSUBSCRIBE_TRACKS is not required for a publisher to send PUBLISH messages to a subscriber. It is useful, for example, when the subscriber does not know the exact names of the tracks it wants, or when those tracks will be published.\n`\n\nSection 3.1 says: \n`Relays MUST NOT send any PUBLISH messages without knowing the client is interested in and authorized to receive the content. The communication of intent and authorization can be accomplished by the client sending SUBSCRIBE_NAMESPACE, or conveyed in other mechanisms out of band.`\n\nI think the first sentence should be clarified to make it clear that this is the main way to request the publisher to send PUBLISH, not requiring SUBSCRIBE. \n\nSecondly should the sentence in Section 3.1 actually refer to SUBSCRIBE_TRAKCS? \n\n\n\n",
       "createdAt": "2026-10-13T14:37:26Z",
-      "updatedAt": "2026-10-13T17:13:36Z",
+      "updatedAt": "2026-12-05T03:52:13Z",
       "closedAt": null,
       "comments": []
     },
@@ -57015,6 +57044,24 @@
           "updatedAt": "2026-12-03T06:31:23Z"
         }
       ]
+    },
+    {
+      "number": 2082,
+      "id": "I_kwDOG2Ho4M8AAAABlXWBeQ",
+      "title": "Experimental or provisional use for session-level track names",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2082",
+      "state": "OPEN",
+      "author": "gmarzot",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [
+        "Editorial"
+      ],
+      "body": "Section 16.10 makes session-level track names Specification Required, with no initial entries, and Section 2.4.3 says reserved namespaces \"MUST NOT be used unless their meaning is defined through IANA registration\". That leaves no conformant way to try a session-level track before a specification for it exists. The use cases in #1682 (peer congestion control state, session tracing), and the drafts mentioned there, are all at that stage.\n\nSetup Options already handle this: Section 16.4 permits provisional registrations \"to allow experimentation and avoid codepoint collisions between independent implementations\".\n\nCould session-level track names get the same, or a small Experimental Use range (RFC 8126, Section 4.2), for example names under a fixed prefix that are never registered and follow the same hop-by-hop rules? Either would let implementations experiment and interoperate without taking names a later specification may want.\n\nOur use: per-session transport metrics in both directions on a hop (RTT, send and receive rate, loss, buffer level), comparable to what SRT exposes to each end. This is the first use case listed in #1682.\n\n",
+      "createdAt": "2026-12-04T22:20:26Z",
+      "updatedAt": "2026-12-05T03:37:19Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
@@ -237869,6 +237916,101 @@
           "createdAt": "2026-12-03T18:51:28Z",
           "updatedAt": "2026-12-03T18:51:28Z",
           "comments": []
+        }
+      ]
+    },
+    {
+      "number": 2083,
+      "id": "PR_kwDOG2Ho4M8AAAABUUYBJw",
+      "title": "Clarify Section 3 text on PUBLISH, Fill Timeout and Next Object",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2083",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial"
+      ],
+      "body": "Fixes: #1987\nFixes: #1988\nFixes: #1989",
+      "createdAt": "2026-12-05T03:52:09Z",
+      "updatedAt": "2026-12-06T00:20:22Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "4df79fa30df3821dfb5937a3733b15cb42efb6da",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "editorial-gloinul-section3",
+      "headRefOid": "cb05469d7f28746f61e370d1282f7ad3ee91a247",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABcZOUTw",
+          "commit": {
+            "abbreviatedOid": "cb05469"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-05T04:25:59Z",
+          "updatedAt": "2026-12-05T04:25:59Z",
+          "comments": [
+            {
+              "originalPosition": 38,
+              "body": "this is not editorial change. I thought we added this for a reason",
+              "createdAt": "2026-12-05T04:25:59Z",
+              "updatedAt": "2026-12-05T04:25:59Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABccnXFA",
+          "commit": {
+            "abbreviatedOid": "cb05469"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-05T15:40:21Z",
+          "updatedAt": "2026-12-05T15:40:21Z",
+          "comments": [
+            {
+              "originalPosition": 38,
+              "body": "@suhasHere This is strictly editorial.  Read it again more slowly?  The sentences say the same thing - _later_ objects _smaller_ than Largest Object don't pass `Next Object` filter.  Also doesn't change any normative language.",
+              "createdAt": "2026-12-05T15:40:21Z",
+              "updatedAt": "2026-12-05T15:40:21Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABcfjDHA",
+          "commit": {
+            "abbreviatedOid": "cb05469"
+          },
+          "author": "vasilvv",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-06T00:18:17Z",
+          "updatedAt": "2026-12-06T00:20:22Z",
+          "comments": [
+            {
+              "originalPosition": 36,
+              "body": "Next Object and also Relative Start? I'm not sure this wording is an improvement.",
+              "createdAt": "2026-12-06T00:18:17Z",
+              "updatedAt": "2026-12-06T00:20:22Z"
+            },
+            {
+              "originalPosition": 37,
+              "body": "Does this definition cover relative filters in REQUEST_UPDATE too?\n\n(do we allow those in PUBLISH? I hope not)",
+              "createdAt": "2026-12-06T00:19:34Z",
+              "updatedAt": "2026-12-06T00:20:22Z"
+            }
+          ]
         }
       ]
     }
