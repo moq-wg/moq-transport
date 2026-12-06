@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 6 June 2027                                       I. Swett, Ed.
+Expires: 9 June 2027                                       I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                         3 December 2026
+                                                         6 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 June 2027.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -1468,10 +1468,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    *  A REQUEST_UPDATE that does not carry FILL_PARAMETERS does not open
       a new fill fetch stream.
 
-   *  When the subscription is cancelled or paused, or when a
-      REQUEST_UPDATE contains LOCATION_FILTER or FILL_PARAMETERS, the
-      publisher MUST reset any open fill fetch stream for the
-      subscription with CANCELLED before opening any new one.
+   *  When the subscription is cancelled, or when a REQUEST_UPDATE
+      contains LOCATION_FILTER or FILL_PARAMETERS, the publisher MUST
+      reset any open fill fetch stream for the subscription with
+      CANCELLED before opening any new one.
 
    The publisher signals that the fill is complete by closing the stream
    with a FIN once all objects in the fill range have been delivered.
@@ -4888,15 +4888,14 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    stream is opened, using the last FILL_PARAMETERS in the coalesced
    messages (with that message's Request ID in FETCH_HEADER), provided
    the subscription is not paused at that message and no subsequent
-   coalesced message pauses the subscription or updates LOCATION_FILTER
-   without FILL_PARAMETERS.  No fill fetch stream is opened for
-   coalesced REQUEST_UPDATE messages whose FILL_PARAMETERS is
-   superseded.  Because a publisher might open a fill fetch stream
-   before processing a superseding REQUEST_UPDATE, a subscriber MUST NOT
-   treat a fill fetch stream for a superseded Request ID as a session
-   error and SHOULD send STOP_SENDING for it.  A publisher can reject a
-   REQUEST_UPDATE with EXCESSIVE_LOAD if it receives too many fill
-   requests.
+   coalesced message updates LOCATION_FILTER without FILL_PARAMETERS.
+   No fill fetch stream is opened for coalesced REQUEST_UPDATE messages
+   whose FILL_PARAMETERS is superseded.  Because a publisher might open
+   a fill fetch stream before processing a superseding REQUEST_UPDATE, a
+   subscriber MUST NOT treat a fill fetch stream for a superseded
+   Request ID as a session error and SHOULD send STOP_SENDING for it.  A
+   publisher can reject a REQUEST_UPDATE with EXCESSIVE_LOAD if it
+   receives too many fill requests.
 
 9.19.16.  SWITCH_FROM Parameter
 
