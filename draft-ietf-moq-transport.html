@@ -23,17 +23,17 @@ agnostic and can be used for a wide range of use cases.
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ietf-moq-transport.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 6 June 2027</td>
+<td class="center">Expires 11 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-03" class="published">3 December 2026</time>
+<time datetime="2026-12-08" class="published">8 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-11">11 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 11 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2613,7 +2613,10 @@ namespaces without breaking older implementations.<a href="#section-2.4.3-1" cla
 <p id="section-2.4.3-2">A Track Namespace whose first field is exactly <code>.</code> (a single period, 0x2e)
 is reserved and <span class="bcp14">MUST NOT</span> be used for any purpose; endpoints <span class="bcp14">MUST NOT</span> publish
 tracks or namespaces under it and <span class="bcp14">MUST</span> reject requests referencing it with
-DOES_NOT_EXIST.<a href="#section-2.4.3-2" class="pilcrow">¶</a></p>
+REQUEST_ERROR, using error code UNINTERESTED for PUBLISH and PUBLISH_NAMESPACE
+and DOES_NOT_EXIST otherwise.  An endpoint <span class="bcp14">MUST</span> ignore a NAMESPACE or
+NAMESPACE_DONE whose full Track Namespace (prefix and suffix) has <code>.</code> as its
+first field.<a href="#section-2.4.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3051,34 +3054,37 @@ advances past the end of the current Location Filter.<a href="#section-3.3.1-8" 
 <a href="#section-3.3.2" class="section-number selfRef">3.3.2. </a><a href="#name-range-filters" class="section-name selfRef">Range Filters</a>
           </h4>
 <p id="section-3.3.2-1">Range Filters are parameters in SUBSCRIBE, FETCH, or SUBSCRIBE_TRACKS that
-tell a publisher to filter tracks (via TRACK PROPERTY FILTER) and objects
-according to subscriber-provided criteria.  Range filters are specified as
+tell a publisher to filter tracks (via TRACK_PROPERTY_FILTER) and objects
+according to subscriber-provided criteria.  Range Filters are specified as
 ranges of integer values in Track and Object Properties and other
 Object header fields (Subgroup ID, Object ID, and Publisher Priority).
 There are five Range Filter parameter types, 0x25-0x29.  They share the
 encoding specified in <a href="#range-filter-structure" class="auto internal xref">Section 8.6</a>.<a href="#section-3.3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.3.2-2">An object matches the filter if its value falls within any Range (i.e., Ranges
-are OR'd within a filter parameter).<a href="#section-3.3.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.3.2-3">Each Range Filter parameter carries a SetID, which identifies the set of
-filters it belongs to.  Filter parameters with the same SetID are AND'd;
-distinct SetIDs are OR'd.  The final result is SetID=0 OR SetID=1 OR
-... SetID=255, where each SetID=i is the AND of all filter parameters
-carrying that SetID.<a href="#section-3.3.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.3.2-4">The Track Property filter parameter <span class="bcp14">MAY</span> appear multiple times in a
-SUBSCRIBE_TRACKS message or REQUEST_UPDATE for it.
-All other filter parameters <span class="bcp14">MAY</span> appear multiple times in a FETCH, SUBSCRIBE,
-SUBSCRIBE_TRACKS, or REQUEST_UPDATE (on a subscription, from the subscriber only)
-message.  If the same combination of Parameter Type, SetID, and Property Type
-(only in the Track and Object Property Filters) repeat in any message,
-an endpoint <span class="bcp14">MUST</span> reject this with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-3.3.2-4" class="pilcrow">¶</a></p>
-<p id="section-3.3.2-5">In REQUEST_UPDATE, Length of 0 removes the filter; non-zero replaces it
-entirely.  If a filter parameter is omitted from REQUEST_UPDATE, it is
-unchanged.  If omitted from other messages, the default is no filter.<a href="#section-3.3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.3.2-2">A Track or Object matches a Range Filter parameter if its value falls within
+any Range in that parameter (i.e., Ranges are OR'd within a single filter
+parameter).<a href="#section-3.3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.3.2-3">One or more Range Filters can be grouped into a FilterSet, and a Track or
+Object passes the Range Filters if it passes any FilterSet.  For details on
+FilterSets and how Range Filters are updated, see <a href="#filter-sets" class="auto internal xref">Section 3.3.2.1</a> and
+<a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>.<a href="#section-3.3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.3.2-4">The Track Property Filter parameter <span class="bcp14">MAY</span> appear multiple times in a
+SUBSCRIBE_TRACKS message or a REQUEST_UPDATE for it.
+All other Range Filter parameters <span class="bcp14">MAY</span> appear multiple times in a FETCH,
+SUBSCRIBE, SUBSCRIBE_TRACKS, or REQUEST_UPDATE (on a subscription, from the
+subscriber only) message.  If a Range Filter parameter has a Length of 0 and
+another instance of the same Parameter Type appears in the same message (or
+within the same FILL_PARAMETERS), or if the same combination of Parameter Type,
+SetID, and Property Type (for Track and Object Property Filters) appears more
+than once in the same message (or within the same FILL_PARAMETERS), an endpoint
+<span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-3.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.3.2-5">If a Range Filter parameter is omitted from a SUBSCRIBE, FETCH, or
+SUBSCRIBE_TRACKS message, the default is no filter for that Parameter Type.<a href="#section-3.3.2-5" class="pilcrow">¶</a></p>
 <p id="section-3.3.2-6">Range Filters are only allowed if the setup option MAX_FILTER_RANGES
-is non-zero, which limits the total number of Ranges allowed
-in all Range Filter parameters for a given subscription or fetch.
-If this limit is exceeded, an endpoint <span class="bcp14">MUST</span> reject this with REQUEST_ERROR
-with error code INVALID_FILTER.<a href="#section-3.3.2-6" class="pilcrow">¶</a></p>
+is non-zero, which limits the total number of Ranges allowed concurrently
+across all active Range Filter parameters for a given subscription, fetch, or
+SUBSCRIBE_TRACKS request.  If a Range Filter parameter is received when
+MAX_FILTER_RANGES is 0, or if this limit is exceeded, an endpoint <span class="bcp14">MUST</span> reject
+the request with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-3.3.2-6" class="pilcrow">¶</a></p>
 <p id="section-3.3.2-7">The Track Property Filter can be used in SUBSCRIBE_TRACKS to filter PUBLISH
 messages with required Track Property types and values.  PUBLISH messages
 which pass the filter will be forwarded while those which do not pass it
@@ -3086,6 +3092,97 @@ will not be forwarded nor will any Objects.<a href="#section-3.3.2-7" class="pil
 <p id="section-3.3.2-8">The Object Property Filter can be used to filter Objects with required
 Object Property types and values.  It only filters Object Properties,
 and does not evaluate Track Properties in PUBLISH messages.<a href="#section-3.3.2-8" class="pilcrow">¶</a></p>
+<div id="filter-sets">
+<section id="section-3.3.2.1">
+            <h5 id="name-filtersets">
+<a href="#section-3.3.2.1" class="section-number selfRef">3.3.2.1. </a><a href="#name-filtersets" class="section-name selfRef">FilterSets</a>
+            </h5>
+<p id="section-3.3.2.1-1">FilterSets group Range Filters into boolean combinations of Track Properties
+(via TRACK_PROPERTY_FILTER) or of Object Properties and Object header fields.<a href="#section-3.3.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.1-2">Each Range Filter parameter with a non-zero Length carries an 8-bit SetID
+(0-255) identifying its FilterSet.  Track Property FilterSets and Object Range
+FilterSets are numbered independently; carrying the same SetID in a
+SUBSCRIBE_TRACKS message does not combine them.  Multiple SetIDs express an OR
+of distinct conjunctions (for example, when a relay aggregates subscribers with
+different filters onto one upstream subscription).<a href="#section-3.3.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.1-3">Track Property FilterSets and Object Range FilterSets are each evaluated as
+follows:<a href="#section-3.3.2.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.3.2.1-4.1">
+                <p id="section-3.3.2.1-4.1.1">Ranges within a single Range Filter parameter are OR'd.<a href="#section-3.3.2.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-3.3.2.1-4.2">
+                <p id="section-3.3.2.1-4.2.1">Active Range Filter parameters with the same SetID are AND'd to form a
+FilterSet.<a href="#section-3.3.2.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-3.3.2.1-4.3">
+                <p id="section-3.3.2.1-4.3.1">Active FilterSets (SetIDs with at least one active Range Filter) are OR'd.<a href="#section-3.3.2.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-3.3.2.1-5">A SetID with no active Range Filters has no active FilterSet and does not match.
+If there are no active Track Property Filters, all Tracks pass; if there are no
+active Object Range Filters, all Objects pass.<a href="#section-3.3.2.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="updating-range-filters">
+<section id="section-3.3.2.2">
+            <h5 id="name-updating-range-filters">
+<a href="#section-3.3.2.2" class="section-number selfRef">3.3.2.2. </a><a href="#name-updating-range-filters" class="section-name selfRef">Updating Range Filters</a>
+            </h5>
+<p id="section-3.3.2.2-1">A subscriber can add, modify, or remove Range Filters on a subscription or
+SUBSCRIBE_TRACKS request via REQUEST_UPDATE (<a href="#message-request-update" class="auto internal xref">Section 9.5</a>).
+Updates apply per Parameter Type across all FilterSets and Property Types:<a href="#section-3.3.2.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.3.2.2-2.1">
+                <p id="section-3.3.2.2-2.1.1">Omitting a Parameter Type leaves its existing filters unchanged.<a href="#section-3.3.2.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-3.3.2.2-2.2">
+                <p id="section-3.3.2.2-2.2.1">Including one or more non-zero Length instances replaces all existing
+filters of that Parameter Type; omitted SetIDs and Property Types are
+removed.<a href="#section-3.3.2.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-3.3.2.2-2.3">
+                <p id="section-3.3.2.2-2.3.1">Including a Length of 0 removes all filters of that Parameter Type.<a href="#section-3.3.2.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-3.3.2.2-3">MAX_FILTER_RANGES applies to the resulting active Ranges after the update.
+To remove a FilterSet, the subscriber must update every Parameter Type it used
+(resending remaining FilterSets for shared types and sending Length=0 for types
+used only by that FilterSet); otherwise, the omitted Parameter Types leave that
+SetID active with a wider match.<a href="#section-3.3.2.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.3.2.2-4">For example, starting from FilterSet 0 (Subgroup 1 AND Object Property 0x78=0):<a href="#section-3.3.2.2-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.3.2.2-5">
+<pre>
+SUBGROUP_FILTER         SetID=0  Range=1
+OBJECT_PROPERTY_FILTER  SetID=0  Property=0x78  Range=0
+</pre><a href="#section-3.3.2.2-5" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3.2.2-6">Add FilterSet 1 (Subgroup 4 AND Priority 200..255), retaining SetID=0's
+SUBGROUP_FILTER and leaving OBJECT_PROPERTY_FILTER unchanged:<a href="#section-3.3.2.2-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.3.2.2-7">
+<pre>
+SUBGROUP_FILTER  SetID=0  Range=1
+SUBGROUP_FILTER  SetID=1  Range=4
+PRIORITY_FILTER  SetID=1  Range=200..255
+</pre><a href="#section-3.3.2.2-7" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3.2.2-8">Update SetID=0's Property 0x78 filter to 0..1 (any other active
+OBJECT_PROPERTY_FILTER would also need to be re-included):<a href="#section-3.3.2.2-8" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.3.2.2-9">
+<pre>
+OBJECT_PROPERTY_FILTER  SetID=0  Property=0x78  Range=0..1
+</pre><a href="#section-3.3.2.2-9" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3.2.2-10">Remove FilterSet 1 by resending SUBGROUP_FILTER without SetID=1 and clearing
+PRIORITY_FILTER:<a href="#section-3.3.2.2-10" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.3.2.2-11">
+<pre>
+SUBGROUP_FILTER  SetID=0  Range=1
+PRIORITY_FILTER  Length=0
+</pre><a href="#section-3.3.2.2-11" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
 </section>
 </div>
 <div id="combining-filters">
@@ -4221,9 +4318,12 @@ messages or stream types.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
 <p id="section-6.5-2">The Application <span class="bcp14">MUST NOT</span> publish tracks or namespaces whose first
 field is <code>.session</code>. Relays <span class="bcp14">MUST NOT</span> forward requests for session-level
 tracks and namespaces to other sessions.<a href="#section-6.5-2" class="pilcrow">¶</a></p>
-<p id="section-6.5-3">An endpoint that receives a request for an unrecognized session-level track
-or namespace <span class="bcp14">MUST</span> reject it with REQUEST_ERROR using error code
-DOES_NOT_EXIST rather than passing it to the Application.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+<p id="section-6.5-3">An endpoint that receives a request other than PUBLISH or PUBLISH_NAMESPACE
+for an unrecognized session-level track or namespace <span class="bcp14">MUST</span> reject it with
+REQUEST_ERROR using error code DOES_NOT_EXIST rather than passing it to the
+Application.  A PUBLISH, PUBLISH_NAMESPACE, NAMESPACE or NAMESPACE_DONE for an
+unrecognized session-level track or namespace is passed to the Application,
+which can handle it as it sees fit.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
 <p id="section-6.5-4">The track names and namespaces available under the <code>.session</code> namespace are
 defined by extensions to this specification and registered with IANA (see
 <a href="#iana-session-level-tracks" class="auto internal xref">Section 16.10</a>).<a href="#section-6.5-4" class="pilcrow">¶</a></p>
@@ -4972,8 +5072,13 @@ Range {
 </pre><a href="#section-8.6-2" class="pilcrow">¶</a>
 </div>
 <p id="section-8.6-3">Length (vi64) is the byte count of all fields after itself.  When Length
-is 0, there is no filter and no further fields are present.  This can be
-used in REQUEST_UPDATE to remove a filter.<a href="#section-8.6-3" class="pilcrow">¶</a></p>
+is 0, no further fields are present; in REQUEST_UPDATE (see
+<a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>) and FILL_PARAMETERS (see <a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>),
+this removes all filters of that Parameter Type, and in other messages it
+specifies no filter.  When Length is non-zero, SetID, Property Type (for Track
+and Object Property Filters), and at least one Range <span class="bcp14">MUST</span> be present;
+otherwise, the endpoint <span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with error
+code INVALID_FILTER.<a href="#section-8.6-3" class="pilcrow">¶</a></p>
 <p id="section-8.6-4">Each Range is an inclusive Start/End pair.  End is optional in the last
 pair; if omitted it indicates the last Range is open-ended.<a href="#section-8.6-4" class="pilcrow">¶</a></p>
 <p id="section-8.6-5">Each Start is delta encoded from the prior Range's End (or from 0 for the
@@ -5540,10 +5645,12 @@ undermines the usefulness of implementation identification for debugging.<a href
 <a href="#section-9.1.6" class="section-number selfRef">9.1.6. </a><a href="#name-max-filter-ranges" class="section-name selfRef">MAX FILTER RANGES</a>
           </h4>
 <p id="section-9.1.6-1">The MAX_FILTER_RANGES option (Type 0x06) limits the peer's total number of Ranges
-(Start/End pairs) allowed concurrently in all Range filter <a href="#range-filters" class="auto internal xref">Section 3.3.2</a>
-parameters for a given subscription or fetch.  The default value is 0, so if not
-specified, the peer <span class="bcp14">MUST NOT</span> send any such filter parameters.  If this limit is
-exceeded, an endpoint <span class="bcp14">MUST</span> reject this with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-9.1.6-1" class="pilcrow">¶</a></p>
+(Start/End pairs) allowed concurrently in all Range Filter <a href="#range-filters" class="auto internal xref">Section 3.3.2</a>
+parameters for a given subscription, fetch, or SUBSCRIBE_TRACKS request.  The
+default value is 0, so if not specified, the peer <span class="bcp14">MUST NOT</span> send any such filter
+parameters.  If a Range Filter parameter is received when MAX_FILTER_RANGES is
+0, or if this limit is exceeded, an endpoint <span class="bcp14">MUST</span> reject the request with
+REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-9.1.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="max-request-updates">
@@ -7158,7 +7265,11 @@ evaluated using the rules for a Fetch (see <a href="#location-filter" class="aut
 independent of the subscription's own Location filter.<a href="#section-9.19.15-4" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-5">A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
 subscription, except GROUP_ORDER (see <a href="#group-order" class="auto internal xref">Section 9.19.8</a>); FILL_PARAMETERS
-therefore carries only the settings that differ. An endpoint that receives a
+therefore carries only the settings that differ.  For the fill fetch, Range
+Filter parameters inside FILL_PARAMETERS replace the inherited subscription
+Range Filters per Parameter Type (or omit them when Length is 0), following the
+same rules as REQUEST_UPDATE (see <a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>), without
+modifying the subscription's own filters.  An endpoint that receives a
 parameter inside FILL_PARAMETERS that is not
 listed above <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.15-5" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-6">The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
