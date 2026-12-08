@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 8 June 2027                                       I. Swett, Ed.
+Expires: 11 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                         5 December 2026
+                                                         8 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 8 June 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 Copyright Notice
 
@@ -1256,10 +1256,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    A Location Filter on a subscription is always valid, even if it
    specifies a range entirely before Largest Object.
 
-   A filter that starts at the Next Object is resolved when the
-   subscription is established.  Objects with smaller Locations are
-   outside the filter, even if they arrive later due to network
-   reordering or prioritization.
+   Note that due to network reordering or prioritization, relays can
+   receive Objects with Locations smaller than Largest Object after a
+   Next Object filter is processed, but these Objects do not pass the
+   filter.
 
    A publisher MUST NOT send objects from outside the requested range.
    Because updating filters is asynchronous, subscribers can receive
