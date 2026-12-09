@@ -1132,9 +1132,9 @@ starts after `Largest Object`, the publisher does not open a fill fetch stream.
 The fill fetch stream inherits the subscription's parameters as updated by the
 message that triggers the fill, including subscriber priority, range filters and
 authorization; parameters carried inside FILL_PARAMETERS override them for the
-fill fetch stream.  Subsequent REQUEST_UPDATE messages do not modify an open
-fill fetch stream's parameters.  FILL_TIMEOUT (see {{fill-timeout}}) applies to
-fill fetch streams in the same way it applies to a FETCH.
+fill fetch stream.  Subsequent REQUEST_UPDATE messages that leave a fill fetch
+stream open do not modify its parameters.  FILL_TIMEOUT (see {{fill-timeout}})
+applies to fill fetch streams in the same way it applies to a FETCH.
 
 The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
