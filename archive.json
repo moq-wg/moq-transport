@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-08T10:20:12.793796+00:00",
+  "timestamp": "2026-12-10T13:42:45.271966+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -50413,7 +50413,7 @@
       ],
       "body": "Draft say\n\n> New versions of MOQT MUST specify which existing extensions can be\n> used with that version. New extensions MUST specify the existing\n> versions with which they can be used.\n\nneed an IANA table to do this. ",
       "createdAt": "2026-06-14T14:30:26Z",
-      "updatedAt": "2026-11-03T17:45:57Z",
+      "updatedAt": "2026-12-08T20:12:09Z",
       "closedAt": null,
       "comments": [
         {
@@ -50485,6 +50485,13 @@
           "body": "I looked for precedents here, and from what I gather:\n\nThe ALPN registry was created by RFC 7301 and uses Expert Review to admit new entries.\nALPN entries are opaque byte strings - there's no official way to say that the moq-wg claims everything with prefix moqt/*\nMy agent couldn't find any precedent - e.g. nothing in the HTTP RFCs make any claims about h4, h5 ALPNs etc.  Same for acme-tls, stun, etc.\n\nSo I don't think anything needs to be done in MOQT.  This document will define moqt/1.  Some other doc will define moqt/2 and there is no text we can add _here_ that restricts what that doc can and can't change.  Presumably the ALPN table experts know to reach out to the right people (e.g. us, the moq-wg) before handing it out to someone else.\n\nPropose we close with no action.  @fluffy does that work for you?",
           "createdAt": "2026-10-20T19:10:12Z",
           "updatedAt": "2026-10-20T19:10:41Z"
+        },
+        {
+          "author": "martinduke",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "As an individual: version negotiation happens via ALPN, so it's just the existing ALPN IANA table, no?",
+          "createdAt": "2026-12-08T20:12:09Z",
+          "updatedAt": "2026-12-08T20:12:09Z"
         }
       ]
     },
@@ -54073,7 +54080,7 @@
       ],
       "body": "MOQT has Track and Object property scopes but nothing \"in between\", i.e. no general way to attach metadata to a Subgroup or a Group.\n\nSubgroup scope is being emulated for SUBGROUP_DELIVERY_TIMEOUT and OBJECT_DELIVERY_TIMEOUT which, \"as an Object Property on the first object in a subgroup, [override] the Track-level value for that subgroup\". And the scope for object property PRIOR_GROUP_ID_GAP is weird, but definitely not scoped to a given object.\n\nUsing object properties as emulation for wider than object scope has a number of problems.\n1. Mid-group join may miss them\n2. A fetch range may be mid-group\n\nboth of those existed for long time, but reading group without the beginning could be considered transient state, but \n\n3. Filters may exclude this metadata even in \"steady-state\". \n\nFrom general extensibility standpoint, I am missing this metadata when trying to build application on top of MOQT, and first-object as group emulation is, at minimum, hacky. I feel this is a missing extension point and should be there given that object model is the foundation of moqt. \n\nIt seems relatively easy to add subgroup properties, given that subgroup headers exist, but the single-byte bit-field compressed type is practically full.\nTrue group-level would require more significant changes in the data plane. As would some other generic data-plane metadata carrier. But both of those could bring more resilient mechanism to add metadata. \n\nI understand that this may be quite heavy change, possibly past-deadline, but I feel this should have a dedicated general discussion.\n\nDo people think we should have an additional extension point for metadata in data-plane? Which/where/how? \n",
       "createdAt": "2026-08-24T17:11:49Z",
-      "updatedAt": "2026-11-16T17:07:28Z",
+      "updatedAt": "2026-12-08T21:18:24Z",
       "closedAt": null,
       "comments": [
         {
@@ -54229,6 +54236,13 @@
           "body": "> [@michalhosna](https://github.com/michalhosna) I was thinking we would carve out property ranges that indicate which are subgroup properties.\n\nThis feels janky, to re-use my previous term.  I would prefer to not do that.",
           "createdAt": "2026-11-16T17:07:28Z",
           "updatedAt": "2026-11-16T17:07:28Z"
+        },
+        {
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "body": "#2067 has been merged, so we have available bits, it's now a matter of whether we need Subgroup Properties.",
+          "createdAt": "2026-12-08T21:18:24Z",
+          "updatedAt": "2026-12-08T21:18:24Z"
         }
       ]
     },
@@ -54988,7 +55002,7 @@
       "id": "I_kwDOG2Ho4M8AAAABQ5pWlA",
       "title": "Reserved Namespaces in NAMESPACE messages",
       "url": "https://github.com/moq-wg/moq-transport/issues/1943",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -54997,8 +55011,8 @@
       ],
       "body": "There is a corner case where a NAMESPACE (or NAMESPACE_DONE!) message has a reserved namespace. This is only possible if SUBSCRIBE_NAMESPACE is for the empty namespace.\n\nSec 2.4.2 and 6.5 talk about reserved namespaces; application attempts to use them are rebuffed, and requests are ERRORed. But a NAMESPACE message is neither of those; what is the correct behavior?\n\na '.' NAMESPACE message is presumably some kind of error. a '.session' is presumably OK, as long as it didn't come from an application?\n\n6.5 also says\n\n> An endpoint that receives a request for an unrecognized session-level track or namespace MUST reject it with REQUEST_ERROR using error code DOES_NOT_EXIST rather than passing it to the Application.\n\nNot a big deal, but if that request is a PUBLISH or PUBLISH_NAMESPACE, should it be UNINTERESTED instead?",
       "createdAt": "2026-09-11T21:35:04Z",
-      "updatedAt": "2026-09-15T22:01:56Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-08T19:43:30Z",
+      "closedAt": "2026-12-08T19:43:30Z",
       "comments": []
     },
     {
@@ -56217,7 +56231,7 @@
       ],
       "body": "The current draft says, in [Section 12.1 (Malformed Tracks)](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#section-12.1-4) of draft-22:\n\n> When a subscriber detects a Malformed Track, it MUST cancel any\n> corresponding subscription or fetches for that Track from that\n> publisher\n\nand\n\n> If a relay detects a Malformed Track, it MUST immediately terminate\n> downstream subscriptions with PUBLISH_DONE and reset any fetch streams\n> with Status Code MALFORMED_TRACK.\n\nI am interested in redundant publishers (two encoders publishing the same Track, see #1037). A relay MUST subscribe to both encoders. If the encoders assign the same IDs but produce one Object differently, the relay MUST treat the Track as Malformed and terminate every downstream subscription. In short, a second encoder makes the Track less available than a single encoder.\n\n#1084 raised the same problem and closed because a relay cannot tell a faulty publisher from a correct one. In my view, both encoders are legitimate. Any consistent choice between them keeps the Track running.\n\nA relay (or an end subscriber) can survive a temporary divergence between publishers. 1/ it can take each Group from the publisher whose copy arrives first and, if the two publishers diverge, ignore the other one until the next Group. Because Groups are join points, the conflict stays within one Group. 2/ cancel only the upstream subscription that delivered the conflicting Object. 3/ each publisher declares its role (for example Main or Backup) as a parameter on PUBLISH or PUBLISH_NAMESPACE, so that every receiver keeps the same copy and knows which publisher to cancel/ignore.\n\nThe subscriber rule is already scoped to \"that publisher\", so a subscriber can cancel the publisher that delivered the conflicting Object and keep the other one. The relay rule removes that option, because the relay must still terminate every downstream subscription. I propose we replace the relay MUST with a SHOULD. If the WG also wants to allow ignoring a diverging publisher until the next Group, the same MUST -> SHOULD should apply to the subscriber.",
       "createdAt": "2026-10-16T11:53:11Z",
-      "updatedAt": "2026-11-19T15:11:58Z",
+      "updatedAt": "2026-12-08T20:10:21Z",
       "closedAt": null,
       "comments": [
         {
@@ -56366,6 +56380,13 @@
           "body": "@afrind The draft is public: https://gwendalsimon.github.io/draft-simon-moq-redundant-publishers/draft-simon-moq-redundant-publishers.html. @riedlse and I co-author it. It defines REDUNDANT_PUBLISHERS, a Mandatory Track Property by which the Original Publishers of a Track declare that their copies can differ. A relay that supports the property delivers each Group from one Original Publisher. A relay drops a malformed source without terminating downstream subscriptions, which is the behavior this issue asked for, scoped to Tracks that opt in. Open points are in the issues of https://github.com/gwendalsimon/draft-simon-moq-redundant-publishers.",
           "createdAt": "2026-11-19T15:11:58Z",
           "updatedAt": "2026-11-19T15:11:58Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "We discussed the proposal here somewhat briefly on 11/30, in the context of MTI.  I asked if we are planning to close this issue in favor of progressing this as an extension, but @gwendalsimon deferred to Michal, citing an unnamed alternative.  @michalhosna ?",
+          "createdAt": "2026-12-08T20:10:21Z",
+          "updatedAt": "2026-12-08T20:10:21Z"
         }
       ]
     },
@@ -56795,12 +56816,11 @@
         "ianswett"
       ],
       "labels": [
-        "Needs Discussion",
         "Fetch"
       ],
       "body": "This is somewhat related to #1992 but the use case of interest is seeking within a Video.\n\nIf a user seeks a few times in short succession, I think we they want the most recent seek first and I'm not sure they want any of the Objects from the other seeks at all.  It seemed convenient to not cancel the Fill stream, but it means you can spend a few RTTs sending useless Objects.\n\nIt also creates a potential DDoS vector and it enables use cases that are completely different from Joining a Track.  The original goal of Fill-Fetch was for Joining a Track (replacing Joining Fetch), not a Fetch-stream factory.\n\nAs a corollary, I'm not sure the resolution of #1992 is the right one.  It might be better to allow coalescing them in this case for exactly this reason?\n\nI'd suggest we cancel the Fill stream when Forward=0 or upon an Update that changes the Location Filter to avoid having an unlimited number of Fetches associated with a SUBSCRIBE and fix this oversending issue.",
       "createdAt": "2026-10-30T19:46:46Z",
-      "updatedAt": "2026-11-02T00:45:18Z",
+      "updatedAt": "2026-12-08T20:26:42Z",
       "closedAt": null,
       "comments": [
         {
@@ -56816,6 +56836,13 @@
           "body": "> 2\\. > it enables use cases that are completely different from Joining a Track\n>     \n>     Yes it was pitched this way in London -- e.g. you can use multiple REQUEST_UPDATE+fill as a mechanism to load successive past ranges.  Pipelining them is a potential feature, limited by MAX_REQUEST_UPDATES.  It's true you there's a min 1-RTT before you can cancel a fill today (you have to wait for the stream before you can STOP_SENDING).\n\nIn retrospect, I think that's going beyond what Fill-Fetch should be trying to do, and you'd be better off with the pacing proposal or another approach (basic flow control?) to limit how fast one receives past data.\n\n>     The first question is whether the working group wants to allow more than one parallel fill.  If not, then sure, we can change then 1992 resolution.  If we're keeping it, then we can either live with the current limitation, or add FILL_CANCEL on the SUBSCRIBE stream.\n>     It's somewhat related, but I've also been wondering if the PAUSED restriction on fill is necessary and/or useful.  e.g. maybe it's fine to ask for a fill on a paused subscription?\n\nGood question, I'm not sure on the paused Subscription thing.\n\nI'm also inclined to think we should not allow Location filter in Fill-Fetch params.  I don't think there's a use case for it, except for 'it might be useful' and it makes Subscribe with Fill into a weird thing that's far beyond what Joining Fetch ever was.  When we first proposed this, I don't think Location Filter had landed, but now that it is, I think we should disallow it.\n\n",
           "createdAt": "2026-10-31T14:45:03Z",
           "updatedAt": "2026-10-31T14:45:03Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Discussed 11/30 - planning to limit to 1 outstanding fill-fetch per subscription.  Opening a new one cancels any outstanding ones.  We didn't conclude on whether pausing a track also cancels its fills, both opinions were voiced.",
+          "createdAt": "2026-12-08T20:26:37Z",
+          "updatedAt": "2026-12-08T20:26:37Z"
         }
       ]
     },
@@ -56873,11 +56900,11 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
-        "Needs Discussion"
+        "Needs PR"
       ],
       "body": "The current definition implies that they are not sent, which feels somewhat against the spirit of Mandatory Track Properties.  I don't have an opinion either way, someone who understands the motivation behind both of those features should probably chime in here.\n\n(regardless of what we decide, there should be at least an editorial PR telling you which way it goes)",
       "createdAt": "2026-11-04T13:43:26Z",
-      "updatedAt": "2026-12-02T10:57:52Z",
+      "updatedAt": "2026-12-09T08:56:34Z",
       "closedAt": null,
       "comments": [
         {
@@ -56914,6 +56941,20 @@
           "body": "Your text works for me if the rule applies per publisher. I propose: \"A subscriber MUST NOT send INCLUDE_PROPERTIES=0 to a publisher until it has received the Track Properties from that publisher.\" The last part matters. In the redundant publishers draft, a relay compares the Track Properties of each new source with those of the first source, including the Selection Timeout that REDUNDANT_PUBLISHERS carries. The relay rejects a source whose Track Properties differ, with TRACK_PROPERTY_MISMATCH. Therefore, the relay must receive the Track Properties from each publisher at least once before it sends INCLUDE_PROPERTIES=0 to that publisher.\n",
           "createdAt": "2026-12-02T10:57:52Z",
           "updatedAt": "2026-12-02T10:57:52Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@gwendalsimon a subscriber doesn't necessarily know which publisher it received the properties from and I don't want to introduce a requirement for that -- there isn't a unique publisher id track property, and we can't scope to a single session either, since that session could be another relay that fronts multiple publishers of the redundant track.\n\nI think what you want is a restriction in your draft that says a relay MUST NOT send INCLUDE_PROPERTIES=0 for tracks with REDUNDANT_PUBLISHERS=1.  Since it's MTI, it's ok to require specialized relay behavior, and it enforces that you have to send INCLUDE_PROPS=1 at least once, since you have to learn REDUNDANT_PUBLISHERS that way.",
+          "createdAt": "2026-12-08T20:20:18Z",
+          "updatedAt": "2026-12-08T20:20:18Z"
+        },
+        {
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "body": "Agreed. Our draft already says it: a relay MUST NOT send INCLUDE_PROPERTIES=0 for a Track that carries REDUNDANT_PUBLISHERS. #2085 works for me as is.",
+          "createdAt": "2026-12-09T08:56:34Z",
+          "updatedAt": "2026-12-09T08:56:34Z"
         }
       ]
     },
@@ -57067,6 +57108,48 @@
       "body": "Section 16.10 makes session-level track names Specification Required, with no initial entries, and Section 2.4.3 says reserved namespaces \"MUST NOT be used unless their meaning is defined through IANA registration\". That leaves no conformant way to try a session-level track before a specification for it exists. The use cases in #1682 (peer congestion control state, session tracing), and the drafts mentioned there, are all at that stage.\n\nSetup Options already handle this: Section 16.4 permits provisional registrations \"to allow experimentation and avoid codepoint collisions between independent implementations\".\n\nCould session-level track names get the same, or a small Experimental Use range (RFC 8126, Section 4.2), for example names under a fixed prefix that are never registered and follow the same hop-by-hop rules? Either would let implementations experiment and interoperate without taking names a later specification may want.\n\nOur use: per-session transport metrics in both directions on a hop (RTT, send and receive rate, loss, buffer level), comparable to what SRT exposes to each end. This is the first use case listed in #1682.\n\n",
       "createdAt": "2026-12-04T22:20:26Z",
       "updatedAt": "2026-12-05T03:37:19Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 2084,
+      "id": "I_kwDOG2Ho4M8AAAABmglXbg",
+      "title": "What is the error for out-of-range FETCH objects",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2084",
+      "state": "OPEN",
+      "author": "martinduke",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
+      "body": "According to Sec 3.3.1, \n\n> A publisher MUST NOT send objects from outside the requested range. Because updating filters is asynchronous, subscribers can receive objects outside the current filter.\n\nBut since filters can't be updated on a FETCH, this is in fact an error. Is it a PROTOCOL_VIOLATION or something else?",
+      "createdAt": "2026-12-08T19:26:52Z",
+      "updatedAt": "2026-12-08T19:44:34Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I could live with a session error, but if someone wanted to make a case for a request error I can entertain that.",
+          "createdAt": "2026-12-08T19:44:34Z",
+          "updatedAt": "2026-12-08T19:44:34Z"
+        }
+      ]
+    },
+    {
+      "number": 2087,
+      "id": "I_kwDOG2Ho4M8AAAABnIM0bA",
+      "title": "Keep publisher state at the relay across an unplanned disconnection",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2087",
+      "state": "OPEN",
+      "author": "aakashrathee-bbm",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "MOQT sessions are long-lived, and a live broadcast can run for hours. Over that time, the connection between a publisher and its relay will occasionally break: a Wi-Fi drop, a mobile handover where QUIC connection migration is not possible, or a short network outage. The draft handles *planned* disconnections well. The publisher can move to a new session make-before-break, ideally without downstream subscribers noticing.\n\nThere is no equivalent for *unplanned* disconnections. When the connection fails without warning, the relay cannot tell a publisher that is about to reconnect from one that has ended its broadcast. So the broadcast is torn down for everyone downstream. This issue proposes a small mechanism that lets a publisher declare that it will try to reconnect. It also describes how the publisher and relay behave while that is happening.\n\n### Problem\n\nSuppose the connection between a publisher and a relay breaks before the publisher has sent PUBLISH\\_DONE, withdrawn its PUBLISH\\_NAMESPACE, or sent GOAWAY. Nothing in the draft tells the relay to wait for the publisher to come back. Section 7.5 lists three ways a downstream subscription ends: the subscriber unsubscribes, the upstream publisher terminates it, or it expires. Loss of the upstream session is not covered. As a result, relays clean up immediately:\n\n- subscribers to the publisher's tracks receive PUBLISH\\_DONE, and\n- subscribers to its namespaces (via SUBSCRIBE\\_NAMESPACE) receive NAMESPACE\\_DONE,\n\neven though the publisher never intended to end the broadcast. If the publisher reconnects a few seconds later, every downstream subscriber has to notice and re-subscribe. Any SUBSCRIBE that arrives during the gap fails with DOES\\_NOT\\_EXIST unless it carries a RENDEZVOUS\\_TIMEOUT.\n\n### Existing mechanisms\n\n- **GOAWAY** (Section 9.2; see also Sections 6.6.1 and 7.7.1): signals a *planned* disconnection. It can only be sent over a working session, so it does not help when the connection fails unexpectedly.\n- **RENDEZVOUS\\_TIMEOUT** (Section 9.19.6): a SUBSCRIBE parameter. It asks the relay to hold a *new* subscription for up to the given number of milliseconds until a publisher appears. The subscriber chooses it, and it does not apply to subscriptions that are already Established.\n- **Idle Connection Handling** (Section 15.6.1): ways to keep a session from hitting the transport idle timeout when no Objects are flowing. Options include QUIC PING frames, periodic REQUEST\\_UPDATE with no modified parameters, or reconnection logic.\n- **PUBLISH\\_STATE\\_NOTIFY** (Section 9.10): a one-way, informative message that a publisher sends on a subscription's stream when the subscription's state changes. It is a natural way to tell subscribers that the upstream publisher is temporarily gone, without ending the subscription.\n\nRelated: #1447 (the RENDEZVOUS\\_TIMEOUT PR, which also discussed reconnection) and #1489 (\"Should there be a Reconnect Timeout?\"). Those discussions considered a wait chosen by the *subscriber*. This proposal lets the *publisher* declare the window instead. Only the publisher knows whether it intends to come back, and for how long it will try.\n\n### Proposal\n\n#### New parameters\n\nA publisher advertises its reconnection policy with two new Message Parameters in PUBLISH and PUBLISH\\_NAMESPACE:\n\n| Parameter | Encoding | Default | Meaning |\n| --- | --- | --- | --- |\n| RECONNECT\\_ATTEMPTS (TBD) | varint, \u2265 0 | 0 | Maximum number of attempts the publisher makes to re-establish the session after an unplanned disconnection |\n| RECONNECT\\_INTERVAL (TBD) | varint, \u2265 1 | 1 | Time in milliseconds between two consecutive attempts |\n\nFrom these, the relay derives a *reconnection window* of at least RECONNECT\\_ATTEMPTS \u00d7 RECONNECT\\_INTERVAL milliseconds. With the default of RECONNECT\\_ATTEMPTS = 0 there is no window, which matches today's behavior.\n\n#### Detecting the disconnection\n\nEither side can detect the loss, for example through a transport error. The two sides usually won't detect it at the same moment. The relay may notice only when the idle timeout expires, and by then the publisher may already have reconnected. In that case the relay briefly sees two sessions publishing the same tracks. It handles them as multiple publishers (Section 7.3) until the old session times out. The relay starts the reconnection window when it detects the loss.\n\n#### Publisher behavior\n\nAfter an unplanned disconnection, a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 tries to establish a new session to the relay. It waits RECONNECT\\_INTERVAL milliseconds before each attempt.\n\n- **While reconnecting:** the publisher keeps trying until it succeeds or has made RECONNECT\\_ATTEMPTS attempts.\n- **Reconnection succeeds:** the publisher sets up publishing as it would on a fresh session (SETUP, then PUBLISH\\_NAMESPACE and/or PUBLISH with authorization), as in Section 7.7.1. PUBLISH carries LARGEST\\_OBJECT as usual.\n    - The first new Object MUST be in a Group whose ID is greater than the Group of the publisher's own Largest Object (Section 3.1.4). That means publishing resumes at or after the Next Group, {Largest Object.Group + 1, 0}.\n    - This rule ensures the publisher never reuses a Location for different content. The relay may already have cached part of the interrupted Group, and a duplicate Object with a different payload makes the track Malformed (Section 7.1).\n    - A publisher with time-based Group IDs can skip ahead and signal the skipped Groups with Prior Group ID Gap (Section 10.8).\n- **All attempts fail:** the publisher stops trying and reports the failure.\n\n#### Relay behavior\n\nSuppose the session to a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 closes unexpectedly. Instead of cleaning up, the relay keeps the publisher's tracks and namespaces alive for the reconnection window.\n\n**During the window:**\n\n- Existing subscriptions stay Established, and the relay does not send PUBLISH\\_DONE. It sends PUBLISH\\_STATE\\_NOTIFY with a new parameter (e.g., UPSTREAM\\_UNAVAILABLE = 1) so subscribers know the publisher is temporarily unreachable. No Objects flow, because none arrive.\n- Namespace subscribers do not receive NAMESPACE\\_DONE for the publisher's namespaces.\n- The relay does not evict cached Objects for the affected tracks because of the disconnection. It can still serve FETCHes from cache, subject to MAX\\_CACHE\\_DURATION (Section 10.3).\n- New SUBSCRIBEs are handled as for a track with no current publisher. This is necessary because a relay must have an Established upstream subscription before it sends SUBSCRIBE\\_OK (Section 7.5).\n    - If the SUBSCRIBE carries RENDEZVOUS\\_TIMEOUT, the relay holds it until the publisher returns or the timeout expires.\n    - Otherwise the relay responds with DOES\\_NOT\\_EXIST.\n- The relay keeps its sessions to downstream subscribers and relays from idling out (Section 15.6.1).\n\n**Publisher reconnects within the window:**\n\n- The relay attaches the new session to the existing state instead of treating it as a new broadcast.\n- For PUBLISH, an existing rule already applies: the relay MUST respond with PUBLISH\\_OK for a Track with Established downstream subscriptions (Section 7.7).\n- For PUBLISH\\_NAMESPACE, the relay sends a SUBSCRIBE to the publisher for each track that still has downstream subscriptions.\n- The relay then sends PUBLISH\\_STATE\\_NOTIFY downstream with UPSTREAM\\_UNAVAILABLE = 0 and LARGEST\\_OBJECT.\n- Downstream Track Aliases do not change, because the relay chose them.\n\n**Window expires:**\n\n- The relay sends PUBLISH\\_DONE to downstream subscribers. It uses a new status code, PUBLISHER\\_UNREACHABLE, or an existing one such as TRACK\\_ENDED.\n- It sends NAMESPACE\\_DONE to namespace subscribers and cleans up as it does today.\n\n### Open questions\n\n1. **One duration instead of two parameters?** The relay cannot see failed attempts, only elapsed time. Each attempt also takes time to fail, for example a handshake timeout, so attempts \u00d7 interval can underestimate how long the publisher actually keeps trying. A single RECONNECT\\_TIMEOUT in milliseconds might be simpler, like RENDEZVOUS\\_TIMEOUT and the GOAWAY Timeout. The publisher would then choose its own retry schedule.\n",
+      "createdAt": "2026-12-10T13:02:50Z",
+      "updatedAt": "2026-12-10T13:02:50Z",
       "closedAt": null,
       "comments": []
     }
@@ -220620,13 +220703,13 @@
       ],
       "body": "Fixes #1828 ",
       "createdAt": "2026-08-09T00:11:07Z",
-      "updatedAt": "2026-10-02T16:27:20Z",
+      "updatedAt": "2026-12-08T20:37:58Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "257d25b9c6fc8fb95226b29dcbe227def4eeff82",
+      "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "iana-app-private",
-      "headRefOid": "d46600d5065f07c1a552567f1418311e3d7cd217",
+      "headRefOid": "3643d85cb973956b56923277f021945fc1762567",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -235811,7 +235894,7 @@
       "id": "PR_kwDOG2Ho4M8AAAABModmaw",
       "title": "Handle reserved namespaces in NAMESPACE messages",
       "url": "https://github.com/moq-wg/moq-transport/pull/2056",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -235820,17 +235903,19 @@
       ],
       "body": "A SUBSCRIBE_NAMESPACE with an empty prefix can produce NAMESPACE and NAMESPACE_DONE messages for reserved namespaces, which cannot be rejected with REQUEST_ERROR. Ignore those for the `.` namespace and for unrecognized session-level namespaces. Use UNINTERESTED when rejecting reserved PUBLISH and PUBLISH_NAMESPACE.\n\nFixes: #1943",
       "createdAt": "2026-11-03T18:45:23Z",
-      "updatedAt": "2026-12-06T19:28:59Z",
+      "updatedAt": "2026-12-08T19:43:33Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "0f807dff80111065203d2d737b6134ed9192b0f8",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "reserved-namespace-messages",
       "headRefOid": "af73ae8c47be32f4ebbf1c862d8e31fbe4cedd72",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-08T19:43:29Z",
+      "mergedAt": "2026-12-08T19:43:29Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac"
+      },
       "comments": [
         {
           "author": "afrind",
@@ -235898,6 +235983,19 @@
           "body": "I think this is ok?",
           "createdAt": "2026-12-06T19:28:59Z",
           "updatedAt": "2026-12-06T19:28:59Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdFjGUw",
+          "commit": {
+            "abbreviatedOid": "af73ae8"
+          },
+          "author": "vasilvv",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-08T18:32:52Z",
+          "updatedAt": "2026-12-08T18:32:52Z",
           "comments": []
         }
       ]
@@ -236905,13 +237003,13 @@
       ],
       "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling a subscription, or sending a `REQUEST_UPDATE` containing `LOCATION_FILTER` or `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening a new one. Leaves `PAUSED=1` fill semantics unchanged per the Nov 30 interim discussion (deferred to a separate PR). Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream inherits the subscription's parameters as updated by the message that triggers the fill (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages that contain `FILL_PARAMETERS`, opening at most one fill fetch stream for the last surviving `FILL_PARAMETERS` (unless superseded by a `LOCATION_FILTER` update without `FILL_PARAMETERS`). Explicitly notes that a subscriber MUST tolerate receiving an in-flight fill fetch stream for a superseded Request ID and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066",
       "createdAt": "2026-11-15T02:44:52Z",
-      "updatedAt": "2026-12-03T21:37:42Z",
+      "updatedAt": "2026-12-10T03:34:13Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "4df79fa30df3821dfb5937a3733b15cb42efb6da",
+      "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-single-fill-location",
-      "headRefOid": "725fb9ecf4d7b92342712c29e51ee7955d9e4ef8",
+      "headRefOid": "cdd859839d81ed3654fd43f7b384bebb88ed350e",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -237129,6 +237227,124 @@
           "createdAt": "2026-12-03T20:19:18Z",
           "updatedAt": "2026-12-03T20:19:18Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdJKH5g",
+          "commit": {
+            "abbreviatedOid": "671984b"
+          },
+          "author": "vasilvv",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-08T22:33:03Z",
+          "updatedAt": "2026-12-08T22:33:03Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdJTpPA",
+          "commit": {
+            "abbreviatedOid": "671984b"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-08T22:44:56Z",
+          "updatedAt": "2026-12-08T22:49:22Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "IIUC , wouldn't a Subsequent REQUEST_UPDATE message cancel the existing fill fetch stream given that there is only one active ?\n\nDoes this go against \"When the subscription is cancelled, or when a REQUEST_UPDATE\n  contains LOCATION_FILTER or FILL_PARAMETERS, the publisher MUST reset any open\n  fill fetch stream for the subscription with `CANCELLED` before opening any new\n  one.\"",
+              "createdAt": "2026-12-08T22:44:56Z",
+              "updatedAt": "2026-12-08T22:49:22Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdbMwuQ",
+          "commit": {
+            "abbreviatedOid": "cdd8598"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T21:33:36Z",
+          "updatedAt": "2026-12-09T21:33:37Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "Only `REQUEST_UPDATE` messages carrying `LOCATION_FILTER` or `FILL_PARAMETERS` reset an open fill fetch stream. Updates to other parameters (like `SUBSCRIBER_PRIORITY` in #2066, Range Filters, or `PAUSED`) leave the open fill fetch stream running without modifying its parameters.\n\nClarified the sentence in cdd85983 to say \"Subsequent REQUEST_UPDATE messages that leave a fill fetch stream open do not modify its parameters.\"",
+              "createdAt": "2026-12-09T21:33:36Z",
+              "updatedAt": "2026-12-09T21:33:37Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdbrRRg",
+          "commit": {
+            "abbreviatedOid": "cdd8598"
+          },
+          "author": "fluffy",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "The overall things this PR is doing seems fine to me but I think we need to specify the relay behavior a bit more clearly. \n\nI also want to understand better the interaction with coalescing requests.  ",
+          "createdAt": "2026-12-09T22:09:16Z",
+          "updatedAt": "2026-12-09T23:40:50Z",
+          "comments": [
+            {
+              "originalPosition": 16,
+              "body": "I think the inherits is a bit confusing here. Is it by reference or values ? Is it the values are snap shotted when the full fetch starts, and if they are later changed, it does change the fill fetch, or is the fill fetch uses the values and if the values change it uses the new values. I realize there are some special case values but for the normal ones. I think just clarifying which model might help the later text make sense. ",
+              "createdAt": "2026-12-09T22:09:16Z",
+              "updatedAt": "2026-12-09T23:40:50Z"
+            },
+            {
+              "originalPosition": 19,
+              "body": "this is just a bit hard to follow given not exactly clear here what things cause the fill fetch to close ",
+              "createdAt": "2026-12-09T22:12:23Z",
+              "updatedAt": "2026-12-09T23:40:50Z"
+            },
+            {
+              "originalPosition": 53,
+              "body": "This next bit reads like AI slop and I am having a hard time sorting it out.  I think we need a bunch more detail on how the relay would coalesce multiple fill fetch. \n\nWhat is the use case that would cause us to need this? Could we just say we can not coalesce them?",
+              "createdAt": "2026-12-09T22:53:19Z",
+              "updatedAt": "2026-12-09T23:40:50Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdcwUAQ",
+          "commit": {
+            "abbreviatedOid": "cdd8598"
+          },
+          "author": "fluffy",
+          "authorAssociation": "COLLABORATOR",
+          "state": "CHANGES_REQUESTED",
+          "body": "meant to put RFC on prev review",
+          "createdAt": "2026-12-09T23:43:15Z",
+          "updatedAt": "2026-12-09T23:43:15Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABder1gg",
+          "commit": {
+            "abbreviatedOid": "cdd8598"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-10T03:34:13Z",
+          "updatedAt": "2026-12-10T03:34:13Z",
+          "comments": [
+            {
+              "originalPosition": 40,
+              "body": "```suggestion\n  contains LOCATION_FILTER or FILL_PARAMETERS that is different from the currently open fill fetch stream, the publisher MUST reset any open\n  fill fetch stream for the subscription with `CANCELLED` before opening any new\n```",
+              "createdAt": "2026-12-10T03:34:13Z",
+              "updatedAt": "2026-12-10T03:34:13Z"
+            }
+          ]
         }
       ]
     },
@@ -237147,7 +237363,7 @@
       ],
       "body": "Stacked on #2069 (base branch `ianswett-single-fill-location`); this diff shows only the `SWITCH_FROM` changes.\r\n\r\nAlternative to / simplification of #1674 that scopes `SWITCH_FROM` (`0x24`) to a best-effort hand-off between aligned tracks:\r\n\r\n* **Single-varint wire format:** `SWITCH_FROM` (`0x24`) is a single `varint` containing the Request ID of the old subscription to switch from (dropping the `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`).\r\n* **Publisher/Relay selects the aligned transition Group:** Instead of deriving the switch point mechanically from a subscriber-specified `LOCATION_FILTER` on the new track, the publisher/relay selects the aligned transition Group `N` on the new track (and ends the old subscription at Group `M = N - 1`, or the preceding aligned Group) based on its local view of both tracks and bandwidth, reporting the updated `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\r\n* **Fill:** If the message also carries `FILL_PARAMETERS`, the publisher may pick a transition Group at or before the new track's Largest Object Group; the fill fetch stream opens when the switch executes, with a fill range starting at `{N, 0}`. Without `FILL_PARAMETERS`, `N` is a later Group.\r\n* **Unified failure handling via `PUBLISH_STATE_NOTIFY` (`PAUSED=1`):** Whenever a switch cannot be completed cleanly (whether immediately or after `SUBSCRIBE_OK` / `REQUEST_UPDATE_OK` while evaluating upstream/downstream bandwidth or alignment), the publisher leaves the old subscription unmodified, resets any streams opened for the new subscription, and pauses the new subscription via `PUBLISH_STATE_NOTIFY` with `PAUSED=1`.\r\n\r\nFixes #1354\r\nCloses #1674 ",
       "createdAt": "2026-11-15T05:42:48Z",
-      "updatedAt": "2026-12-06T19:35:00Z",
+      "updatedAt": "2026-12-10T07:09:27Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "ianswett-single-fill-location",
       "baseRefOid": "725fb9ecf4d7b92342712c29e51ee7955d9e4ef8",
@@ -237371,6 +237587,298 @@
               "body": "An optional timeout parameter is a rational requirement. Different applications will have different tolerances for how long they are willing to wait for a switch to occur before the real-side machinery is shut down. Timeout can be expressed as wallclock interval or Group count on the old stream - i.e if I haven't switched by the time 2 new groups have arrived on the old stream, then time me out. ",
               "createdAt": "2026-11-19T09:11:08Z",
               "updatedAt": "2026-11-19T09:12:18Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdJNF5A",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-08T22:36:31Z",
+          "updatedAt": "2026-12-08T22:41:28Z",
+          "comments": [
+            {
+              "originalPosition": 11,
+              "body": "i think we need to remove the last part and add it later if we decide other ways than the groupId",
+              "createdAt": "2026-12-08T22:36:31Z",
+              "updatedAt": "2026-12-08T22:41:28Z"
+            },
+            {
+              "originalPosition": 13,
+              "body": "I think we need to be clear on what happens when \"best-effort\" fails and possible protocol way of telling the other end",
+              "createdAt": "2026-12-08T22:37:43Z",
+              "updatedAt": "2026-12-08T22:41:28Z"
+            },
+            {
+              "originalPosition": 17,
+              "body": "may be I am missing  on \"withholds Objects on the new subscription\", why is switch is still pending ? ",
+              "createdAt": "2026-12-08T22:39:26Z",
+              "updatedAt": "2026-12-08T22:41:28Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdO_mcg",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T08:47:05Z",
+          "updatedAt": "2026-12-09T08:47:05Z",
+          "comments": [
+            {
+              "originalPosition": 17,
+              "body": "As I read it, the switch is pending until the publisher selects N, for example while it waits for the next Group of the new track. The withholding applies only to that phase. Once N is selected, the new subscription delivers from `{N, 0}` while the old one still delivers up to M.\n\nMy comment at L1250 addresses this overlap: https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4602461389\n\nDefining the pending state would help:\n\n_The switch remains pending until the publisher selects N. It ends earlier if the publisher cannot complete the switch or if a subsequent REQUEST_UPDATE cancels it._\n",
+              "createdAt": "2026-12-09T08:47:05Z",
+              "updatedAt": "2026-12-09T08:47:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdO_oTg",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T08:47:07Z",
+          "updatedAt": "2026-12-09T08:47:07Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "The failure path is at L1252\u20131255: the old subscription stays unmodified, and the publisher pauses the new subscription with PUBLISH_STATE_NOTIFY. However, the text does not say when the publisher gives up. A switch can stay pending forever, for example when the new track is persistently behind (https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4619677595).\n\nI support the switch timeout suggested by @zafergurel (https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4590480375) and @wilaw (https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4626549447). It should trigger the failure path:\n\n_If the publisher has not selected N when the switch timeout expires, it cannot complete the switch._\n",
+              "createdAt": "2026-12-09T08:47:07Z",
+              "updatedAt": "2026-12-09T08:47:07Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdO_qGQ",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T08:47:09Z",
+          "updatedAt": "2026-12-09T08:47:09Z",
+          "comments": [
+            {
+              "originalPosition": 11,
+              "body": "+1. A relay has no way to learn any other alignment.\n",
+              "createdAt": "2026-12-09T08:47:09Z",
+              "updatedAt": "2026-12-09T08:47:09Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdPkcNQ",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "wilaw",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T09:25:36Z",
+          "updatedAt": "2026-12-09T09:25:36Z",
+          "comments": [
+            {
+              "originalPosition": 36,
+              "body": "Can the prioritization be handled explicitly by the client, by including the SUBSCRIBER_PRIORITY parameter in the new subscription request that includes the SWITCH_FROM parameter? It can always use a REQUEST_UPDATE to reset the priority after switching, so that the 'old' track always has highest priority and you can repeatedly switch. ",
+              "createdAt": "2026-12-09T09:25:36Z",
+              "updatedAt": "2026-12-09T09:25:36Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdQn8xw",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T10:38:41Z",
+          "updatedAt": "2026-12-09T10:38:41Z",
+          "comments": [
+            {
+              "originalPosition": 36,
+              "body": "Yes, the current text supports it with no new mechanism. But the text should make it explicit:\n\n_A subscriber SHOULD include in the message carrying SWITCH_FROM a SUBSCRIBER_PRIORITY that gives the new subscription a lower priority than the old subscription, so that the publisher delivers the old subscription up to Group M first._\n",
+              "createdAt": "2026-12-09T10:38:41Z",
+              "updatedAt": "2026-12-09T10:38:41Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdVOI1w",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T15:25:31Z",
+          "updatedAt": "2026-12-09T15:25:31Z",
+          "comments": [
+            {
+              "originalPosition": 15,
+              "body": "+1, we should add a note to this effect and a specifc error type to say why the switch failed",
+              "createdAt": "2026-12-09T15:25:31Z",
+              "updatedAt": "2026-12-09T15:25:31Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdVPXuA",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T15:26:30Z",
+          "updatedAt": "2026-12-09T15:26:31Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "I am not a big fan of N and M , but will not block if it lands that way . \nmay be, Old and New is 3 letters and we should just use the words as-is ?",
+              "createdAt": "2026-12-09T15:26:30Z",
+              "updatedAt": "2026-12-09T15:26:31Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdVRVFg",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T15:28:05Z",
+          "updatedAt": "2026-12-09T15:28:05Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "Yes this needs to be defined carefully and link to best-effort handling and outcomes. Also the reverse side is, if I ask for group X, but the on the new track the we already have group X+10, what does that mean for switch ? I think it should fail the switch .",
+              "createdAt": "2026-12-09T15:28:05Z",
+              "updatedAt": "2026-12-09T15:28:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdV2TMQ",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T15:58:05Z",
+          "updatedAt": "2026-12-09T15:58:05Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "I disagree that the switch should fail. A player that runs behind live is the main case for a down-switch. HLS players, for example, start at least three Segments behind the live edge (RFC 8216, Section 6.3.3).\n\nConsider a player that plays Group X\u22121 on the high-bitrate track while the relay already holds Group X+10 on both tracks. The player is behind live on both tracks. Its bandwidth drops below the bitrate of the high track, and its buffer drains. It needs Groups X to X+10 in any case to play without a gap. The switch moves these Groups to the low-bitrate track, so the player catches up with fewer bytes. If the switch fails, the player can only download the backlog at the high bitrate, or jump to the live edge with a gap of ten Groups.\n\nAsking for X while the relay holds X+10 is therefore the intended use of the switch. The publisher should select N = X when it can deliver the new track from `{X, 0}`, and a later N otherwise. The switch fails only when no such N exists before the switch timeout.\n",
+              "createdAt": "2026-12-09T15:58:05Z",
+              "updatedAt": "2026-12-09T15:58:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABda9_bw",
+          "commit": {
+            "abbreviatedOid": "254d5ff"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T21:17:24Z",
+          "updatedAt": "2026-12-09T21:17:24Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "@gwendalsimon  are you suggesting that relay automatically fill fetches X to X+10 on the low bitrate track in this case ?  Will timeout trigger in this case ? can the fill fetch stream error out and in the case what is told to the subscriber ? can the subscriber cancel the switch and what happens? what happens if the subscriber pauses the switch track during this time ?\r\nI am sure we have answers for some of it, but we need to capture the explcit states.\r\n\r\nReagrdless the current PR is hand wavy on this . hence I think some clarification on \"best-effort\" is needed in terms of what happens in the protocol for the subscriber or the relay to learn about things ?\r\n\r\n",
+              "createdAt": "2026-12-09T21:17:24Z",
+              "updatedAt": "2026-12-09T21:17:25Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdb8i1w",
+          "commit": {
+            "abbreviatedOid": "254d5ff"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T22:30:24Z",
+          "updatedAt": "2026-12-09T22:30:24Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "The number of Groups behind live does not change the mechanism. Whether the player is 1, 10, or 100 Groups behind, the publisher selects N the same way. \r\n\r\nThe PR already answers most of your questions\r\n> are you suggesting that relay automatically fill fetches X to X+10 on the low bitrate track in this case ? \r\n\r\nNo. The subscriber asks for it: N \u2264 Largest requires FILL_PARAMETERS in the message carrying SWITCH_FROM (L1235). Without it, the player receives X to X+10 on the old track.\r\n\r\n> Will timeout trigger in this case ? \r\n\r\nThe switch timeout bounds the pending state only, before the publisher selects N. Once N is selected, the fill's FILL_TIMEOUT applies.\r\n\r\n> can the fill fetch stream error out and in the case what is told to the subscriber ? \r\n\r\nYes, and the PR has a gap there. The fill reports missing Groups as Timed-Out or Gone, but the old subscription already ends at M, so the subscriber misses Groups on both tracks. I suggest that the publisher keeps delivering the old subscription until the first Object of {N, 0} is ready to send. If the fill fails before that point, the publisher selects a later N or fails the switch.\r\n\r\n> can the subscriber cancel the switch and what happens? \r\n\r\nWhile pending, a REQUEST_UPDATE with PAUSED=1, LOCATION_FILTER, or SWITCH_FROM cancels it (L1257). Once executed, going back requires a new switch in the reverse direction.\r\n\r\n> what happens if the subscriber pauses the switch track during this time ? \r\n\r\nWhile pending, the pause cancels the switch. Once executed, the subscription pauses as usual, and since #2069 the fill stays open.\r\n\r\n> Regardless, the current PR is hand-wavy on this. Hence I think some clarification on \"best-effort\" is needed in terms of what happens in the protocol for the subscriber or the relay to learn about things?\r\n\r\nI agree that the PR should spell out \"best-effort\". Three additions would cover it: the definition of the pending state (https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4853810580), the switch timeout as the failure trigger (https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4853810888), and the fill-failure rule above.",
+              "createdAt": "2026-12-09T22:30:24Z",
+              "updatedAt": "2026-12-09T22:30:44Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdcQj2A",
+          "commit": {
+            "abbreviatedOid": "254d5ff"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-09T22:55:30Z",
+          "updatedAt": "2026-12-09T22:55:31Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "> The number of Groups behind live does not change the mechanism. Whether the player is 1, 10, or 100 Groups behind, the publisher selects N the same way.\r\n\r\nThe flow i was asking is, old track on is on X and I want to swicht new track on X+1 , but new track is on X+10 , what do you should happen and do you think the PR clarifies ?",
+              "createdAt": "2026-12-09T22:55:31Z",
+              "updatedAt": "2026-12-09T22:55:31Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdgolHA",
+          "commit": {
+            "abbreviatedOid": "254d5ff"
+          },
+          "author": "gwendalsimon",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-10T07:09:26Z",
+          "updatedAt": "2026-12-10T07:09:27Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "> The flow i was asking is, old track on is on X and I want to swicht new track on X+1 , but new track is on X+10 , what do you should happen and do you think the PR clarifies ?\r\n\r\nHere is the flow, for a subscriber receiving Group X on the old track and the relay holding Group X+10 on the new track:\r\n1. The subscriber sends SWITCH_FROM with FILL_PARAMETERS requesting the new track from {X+1, 0}.\r\n2. The publisher selects N = X+1 and M = X, provided it can deliver the new track from {X+1, 0}.\r\n3. The old subscription ends at Group X. The publisher sends PUBLISH_STATE_NOTIFY on both subscriptions.\r\n4. The fill delivers Groups X+1 to X+10 on the new track, and the subscription delivers from Group X+11.\r\n\r\nThe subscriber plays X on the old track, then X+1 onward on the new track, with no gap and no duplicate. \r\n\r\nWithout FILL_PARAMETERS, this PR requires N > X+10, so N=X+11, the old track is delivered from X+1 to X+10, and the switch happens at X+11.\r\n\r\nThe PR allows this flow (L1235) but does not say how the publisher selects N. My comment at L1238 proposes some rules: https://github.com/moq-wg/moq-transport/pull/2070#discussion_r4602405433\r\n",
+              "createdAt": "2026-12-10T07:09:26Z",
+              "updatedAt": "2026-12-10T07:34:48Z"
             }
           ]
         }
@@ -237953,13 +238461,13 @@
       ],
       "body": "Fixes: #1987\nFixes: #1988\nFixes: #1989",
       "createdAt": "2026-12-05T03:52:09Z",
-      "updatedAt": "2026-12-06T19:20:16Z",
+      "updatedAt": "2026-12-08T17:22:35Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "4df79fa30df3821dfb5937a3733b15cb42efb6da",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "editorial-gloinul-section3",
-      "headRefOid": "cb05469d7f28746f61e370d1282f7ad3ee91a247",
+      "headRefOid": "382ae66ce76876fe2b42a4a5f5a47ece2136f0e9",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -238053,6 +238561,58 @@
           ]
         }
       ]
+    },
+    {
+      "number": 2085,
+      "id": "PR_kwDOG2Ho4M8AAAABVPpDcQ",
+      "title": "Require Track Properties before INCLUDE_PROPERTIES=0",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2085",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes: #2059",
+      "createdAt": "2026-12-08T20:22:27Z",
+      "updatedAt": "2026-12-08T20:22:28Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "include-properties-after-receipt",
+      "headRefOid": "deb914444b4141c32ac5d9e8840cef6f77a7afb6",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 2086,
+      "id": "PR_kwDOG2Ho4M8AAAABVikCqg",
+      "title": "Allow provisional registrations of session-level track names",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2086",
+      "state": "OPEN",
+      "author": "gmarzot",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #2082.\n\nSession-level track names are Specification Required. An Internet-Draft can serve as the specification, but each name then takes a permanent registration after expert review, and there is no lighter route for a name that is still being tried and may change or be dropped. Setup Options and Error Detail Types permit provisional registrations for this reason. This PR applies the same sentence to the Session-Level Track Names registry.\n\nThe alternative raised in #2082, an experimental-use prefix that is never registered, is not taken. This keeps one mechanism across the registries, and leaves the rules in Session-Level Tracks and Namespaces as they are.\n\nThe draft builds and lints with the i-d-template tools (kramdown-rfc, xml2rfc).\n",
+      "createdAt": "2026-12-09T19:14:25Z",
+      "updatedAt": "2026-12-10T00:38:11Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
+      "headRepository": "gmarzot/moq-transport",
+      "headRefName": "session-track-provisional",
+      "headRefOid": "6ca0f332b10513b2541d337450ac17460e19c8e9",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
