@@ -1931,6 +1931,28 @@ Subscriptions on the replaying client's behalf.
 Relays MAY defer initiating upstream subscriptions until the handshake is complete
 or reject 0-RTT entirely to mitigate resource exhaustion from replayed packets.
 
+#### Setup Options in 0-RTT {#zero-rtt-setup}
+
+A client MUST NOT send 0-RTT data unless it remembers
+`MAX_AUTH_PAYLOAD_CACHE_SIZE`, `MAX_FILTER_RANGES`, `MAX_REQUEST_UPDATES`, and
+`MAX_CONTROL_MESSAGE_SIZE` (or their defaults) from the server's `SETUP` in the
+session that issued the ticket, and MUST comply with them until receiving the
+server's `SETUP` (ignoring them if 0-RTT is rejected).  Other options defined in
+this document (such as `AUTHORIZATION_PAYLOAD` and `MOQT_IMPLEMENTATION`),
+registered payload aliases, and unknown Options are not remembered for 0-RTT.
+Extensions permitting 0-RTT define which Setup Options are remembered and
+compatible; a client MAY use such an extension in 0-RTT when negotiated with the
+remembered options, and MUST NOT use other extensions in 0-RTT.
+
+A server MUST NOT accept 0-RTT unless a client complying with the remembered
+Setup Options cannot violate its current ones; it can store them locally or,
+integrity-protected, in the session ticket.  After accepting 0-RTT, the server's
+`SETUP` MUST NOT decrease `MAX_AUTH_PAYLOAD_CACHE_SIZE`, `MAX_FILTER_RANGES`, or
+`MAX_CONTROL_MESSAGE_SIZE`, restrict `MAX_REQUEST_UPDATES` (where `0` is
+unlimited), or violate compatibility for any remembered extension option.  A
+client receiving an incompatible `SETUP` MUST close the session with
+`INCOMPATIBLE_SETUP`.
+
 ### Extension Negotiation {#extension-negotiation}
 
 Endpoints use the exchange of Setup messages to negotiate MOQT extensions.
@@ -2963,7 +2985,8 @@ configuration before any other control messages are exchanged. An endpoint that
 is not offering extensions which modify control message semantics MAY pipeline
 other control messages after SETUP without waiting for the peer's SETUP.
 Endpoints SHOULD NOT send such requests (and related Objects) that offer such
-extensions before receiving the peer SETUP.
+extensions before receiving the peer SETUP, except as described in
+{{zero-rtt-setup}}.
 
 The messages contain a sequence of key-value pairs called Setup Options; the
 semantics and format of which can vary based on whether the client or server is
@@ -3119,7 +3142,7 @@ length, in bytes, of a control message the endpoint is willing to receive (see
 {{message}}).  The value is encoded as a variable-length integer and MUST be at
 least 65535.  If not present, the default value is 65535.  Until an endpoint
 receives the peer's SETUP, it uses the default value, including for SETUP
-itself.
+itself, except as described in {{zero-rtt-setup}}.
 
 
 ## GOAWAY {#message-goaway}
@@ -5333,6 +5356,10 @@ TOO_MANY_REQUEST_UPDATES (0x1B):
   communicated via the MAX_REQUEST_UPDATES Setup Option
   ({{max-request-updates}}).
 
+INCOMPATIBLE_SETUP (0x1C):
+: After accepting 0-RTT, the server's SETUP was incompatible with a remembered
+  Setup Option ({{zero-rtt-setup}}).
+
 INVALID_STREAM_HEADER (0x200):
 : A data stream or datagram has an unknown type or invalid Type Flags.
 
@@ -6203,6 +6230,7 @@ between independent implementations.
 | INVALID_AUTHORITY          | 0x19 | {{session-termination-codes}} |
 | MALFORMED_AUTHORITY        | 0x1A | {{session-termination-codes}} |
 | TOO_MANY_REQUEST_UPDATES   | 0x1B | {{session-termination-codes}} |
+| INCOMPATIBLE_SETUP         | 0x1C | {{session-termination-codes}} |
 | INVALID_STREAM_HEADER      | 0x200 | {{session-termination-codes}} |
 | MALFORMED_OBJECT           | 0x201 | {{session-termination-codes}} |
 | INVALID_OBJECT_STATUS      | 0x202 | {{session-termination-codes}} |
