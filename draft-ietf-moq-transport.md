@@ -5711,6 +5711,7 @@ identity.
 Once a peer is authenticated, an application MAY use attributes in the peer's
 certificate as an input to authorization decisions; the granularity and policy
 of such authorization is out of scope for this document.
+
 ### Authorization Payloads {#sec-payloads}
 
 MOQT has functionality to carry Authorization payloads as message
