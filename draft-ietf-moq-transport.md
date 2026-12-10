@@ -957,8 +957,8 @@ A Location Filter on a subscription is always valid, even if it specifies a
 range entirely before Largest Object.
 
 Note that due to network reordering or prioritization, relays can receive
-Objects with Locations smaller than `Largest Object` after a Next Object
-filter is processed, but these Objects do not pass the filter.
+Objects with Locations smaller than `Largest Object` after a `Next Object`
+filter is processed, but these Objects do not pass that filter.
 
 A publisher MUST NOT send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
