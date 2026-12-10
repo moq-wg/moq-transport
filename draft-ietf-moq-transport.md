@@ -4410,6 +4410,8 @@ OK message sent in response includes Track Properties or whether the resulting P
 messages include Track Properties in the case of SUBSCRIBE_TRACKS. If INCLUDE_PROPERTIES
 is 0, the Track Properties are still present in the message, but they SHOULD be empty.
 A relay MUST NOT update cached Track Properties from that message.
+A subscriber MUST NOT send INCLUDE_PROPERTIES with a value of 0 until it has
+received the Track Properties for that Track.
 The allowed values are 0 (do not send Properties) or 1 (send Properties), and the
 default is 1. If an endpoint receives a value outside this range, it MUST close the
 session with `INVALID_PARAMETER`.
