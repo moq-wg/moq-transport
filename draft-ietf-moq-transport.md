@@ -2594,21 +2594,19 @@ are preceded by an explicit length field.
 Property types are registered in the IANA table 'MOQ Properties'.
 See {{iana}}.
 
-Certain Property type ranges are reserved for application-specific
-use and will never be allocated by IANA in future MOQT specifications:
+Certain Property type ranges are reserved and not available for IANA
+assignment:
 
-* 0x78 to 0x7F (1-byte encoding): 8 code points for applications with
-  tight space constraints
-* 0x3800 to 0x3FFF (2-byte encoding): 2048 code points (including grease
-  {{grease}}) for applications with moderate space constraints
+* Application-specific use: 0x58 to 0x77 (1-byte encoding) and 0x2800 to
+  0x37FF (2-byte encoding). The specification of the application using MOQT
+  defines their meaning, and different applications can assign different
+  meanings to the same code point.
+* Private Use: 0x78 to 0x7F (1-byte encoding) and 0x3800 to 0x3FFF (2-byte
+  encoding). Their meaning is defined locally and is not intended for
+  interoperability.
 
-Applications MAY use code points in these ranges without registration for
-format-specific metadata or other application-defined purposes. Relays that
-do not understand the application format MUST forward these properties
-unchanged but MUST NOT attempt to interpret their semantic meaning. Different
-applications using the same code point in these ranges may assign different
-meanings; the interpretation depends on the track or application
-context known to the publisher and subscriber.
+Endpoints determine the meaning of these properties through out-of-band
+information, such as the Track Namespace or a catalog.
 
 ## Reason Phrase Structure {#reason-phrase}
 
@@ -4419,9 +4417,8 @@ session with `INVALID_PARAMETER`.
 The following Properties are defined in MOQT. Each Property
 specifies whether it can be used with Tracks, Objects, or both.
 
-Property types in ranges reserved for application-specific use
-(0x78-0x7F, 0x3800-0x3FFF) are not defined by MOQT.
-See {{properties}} for usage guidance.
+Property types in ranges reserved for private or application-specific use
+({{properties}}) are not defined by MOQT.
 
 ## SUBGROUP_DELIVERY_TIMEOUT {#subgroup-delivery-timeout-ext}
 
@@ -6108,23 +6105,23 @@ to the Key-Value-Pair encoding; odd types use their length field, even
 types are skipped by parsing a variable-length integer value.
 
 * MOQ Properties - we wish to define the following registration policies:
-  - 0x00 to 0x77: Standards Action or IESG Approval (1-byte encoding)
-  - 0x78 to 0x7F: Reserved for application-specific use (1-byte encoding,
-    no registration permitted)
-  - 0x80 to 0x37FF: Specification Required (2-byte encoding)
-  - 0x3800 to 0x3FFF: Reserved for application-specific use (2-byte encoding,
-    no registration permitted)
+  - 0x00 to 0x57: Standards Action or IESG Approval (1-byte encoding)
+  - 0x58 to 0x77: Reserved for application-specific use (1-byte encoding)
+  - 0x78 to 0x7F: Private Use ({{!RFC8126, Section 4.1}}) (1-byte encoding)
+  - 0x80 to 0x27FF: Specification Required (2-byte encoding)
+  - 0x2800 to 0x37FF: Reserved for application-specific use (2-byte encoding)
+  - 0x3800 to 0x3FFF: Private Use (2-byte encoding)
   - 0x4000 to 0x7FFF: Reserved for Mandatory Track Properties
     (see {{mandatory-track-properties}}). Properties registered in this range
     MUST have Track scope; Object scope properties MUST NOT be registered in
     this range.
   - 0x8000 and above: First Come First Served
 
-  Code points reserved for application-specific use will never be allocated
-  by IANA. Applications using these values do not need to coordinate with
-  IANA.  Note that applications consuming tracks from uncoordinated sources may
-  encounter different semantics for the same code points, creating potential
-  collision risks.
+  IANA does not assign values in the Private Use or application-specific
+  ranges in this registry. An application can establish its own registry for
+  code points in the application-specific ranges. Applications consuming tracks
+  from uncoordinated sources can encounter different semantics for the same
+  code points.
 
 ## Object Status {#iana-object-status}
 
