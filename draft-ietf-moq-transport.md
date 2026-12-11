@@ -6147,7 +6147,11 @@ status permits a payload.
 This document establishes a registry for session-level track names
 under the `.session` namespace (see {{session-level-tracks}}). The
 registration policy is Specification Required (per {{!RFC8126,
-Section 4.6}}).
+Section 4.6}}).  Provisional registrations are permitted to allow
+experimentation and avoid name collisions between independent
+implementations.  There is no range of names reserved for private or
+experimental use; implementations that need a session-level track that
+is not yet registered SHOULD request a provisional registration.
 
 Each registration must include:
 
