@@ -1581,11 +1581,10 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       N when {N, 0} (or Group N's first available Object) is ready to
       send.
 
-   *  *With FILL_PARAMETERS:* N <= Largest Object.Group is also allowed
-      (e.g., down-switching behind live).  Select the smallest N in
-      range deliverable from {N, 0} through Largest Object (cache or
-      upstream), committing N only when Group N is ready to send; if
-      fetching Group N fails before delivery begins, try a later N or
+   *  *With FILL_PARAMETERS:* N <= Largest Object.Group is also allowed.
+      Select the smallest N in range deliverable from {N, 0} through
+      Largest Object, committing N only when Group N is ready to send;
+      if fetching Group N fails before delivery begins, try a later N or
       fail without modifying the old subscription.
 
 3.6.2.  Executing, Failing, and Canceling a Switch
@@ -1605,22 +1604,20 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       fill fetch stream) with CANCELLED.  Sends PUBLISH_STATE_NOTIFY on
       the old subscription.
 
-   Delivery order between remaining old Objects (<= N - 1) and new
-   Objects (>= N) follows SUBSCRIBER_PRIORITY (Section 5.1).
+   Delivery order between remaining old Objects and new Objects follows
+   SUBSCRIBER_PRIORITY (Section 5.1).
 
    Switch Timeout bounds the pending state.  If a pending switch fails
    (e.g., timeout, lagging track, End Location passed, superseded, or
    pending target), the publisher leaves the old subscription
    unmodified, resets any new streams with CANCELLED, and terminates the
-   new subscription with PUBLISH_DONE (Section 9.9) using SWITCH_FAILED
-   (or another applicable code, e.g., TRACK_ENDED or EXCESSIVE_LOAD).
+   new subscription with PUBLISH_DONE (Section 9.9) using SWITCH_FAILED.
 
    A REQUEST_UPDATE on the new subscription with PAUSED=1,
-   LOCATION_FILTER, or SWITCH_FROM (or canceling it) cancels a pending
-   switch without modifying the old subscription.  If the old
-   subscription ends or pauses while pending, the new subscription
-   proceeds normally.  Relays handle SWITCH_FROM locally (subscribing/
-   fetching upstream as needed) and do not forward it upstream.
+   LOCATION_FILTER, or SWITCH_FROM cancels a pending switch without
+   modifying the old subscription.  If the old subscription ends or
+   pauses while pending, the new subscription proceeds normally.  Relays
+   handle SWITCH_FROM locally and do not forward it upstream.
 
 3.7.  Subscribing to Tracks by Prefix
 

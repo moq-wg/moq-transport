@@ -3386,12 +3386,11 @@ such <code>N</code> exists, the switch fails.<a href="#section-3.6.1-1" class="p
 <code>{N, 0}</code> (or Group <code>N</code>'s first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.6.1-2.2">
-              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> <code>N &lt;= Largest Object.Group</code> is also allowed (e.g.,
-down-switching behind live). Select the smallest <code>N</code> in range deliverable
-from <code>{N, 0}</code> through <code>Largest Object</code> (cache or upstream), committing <code>N</code>
-only when Group <code>N</code> is ready to send; if fetching Group <code>N</code> fails before
-delivery begins, try a later <code>N</code> or fail without modifying the old
-subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> <code>N &lt;= Largest Object.Group</code> is also allowed.
+Select the smallest <code>N</code> in range deliverable from <code>{N, 0}</code> through <code>Largest
+Object</code>, committing <code>N</code> only when Group <code>N</code> is ready to send; if fetching
+Group <code>N</code> fails before delivery begins, try a later <code>N</code> or fail without
+modifying the old subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -3418,19 +3417,18 @@ and ends any open fill fetch stream after <code>N - 1</code>; otherwise, sets
 <code>CANCELLED</code>. Sends PUBLISH_STATE_NOTIFY on the old subscription.<a href="#section-3.6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.6.2-3">Delivery order between remaining old Objects (<code>&lt;= N - 1</code>) and new Objects
-(<code>&gt;= N</code>) follows SUBSCRIBER_PRIORITY (<a href="#priorities" class="auto internal xref">Section 5.1</a>).<a href="#section-3.6.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.6.2-4">Switch Timeout bounds the pending state. If a pending switch fails (e.g., timeout, lagging track, End
-Location passed, superseded, or pending target), the publisher leaves the old
-subscription unmodified, resets any new streams with <code>CANCELLED</code>, and
-terminates the new subscription with PUBLISH_DONE (<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>)
-using <code>SWITCH_FAILED</code> (or another applicable code, e.g., <code>TRACK_ENDED</code> or
-<code>EXCESSIVE_LOAD</code>).<a href="#section-3.6.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.6.2-3">Delivery order between remaining old Objects and new Objects follows
+SUBSCRIBER_PRIORITY (<a href="#priorities" class="auto internal xref">Section 5.1</a>).<a href="#section-3.6.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.6.2-4">Switch Timeout bounds the pending state. If a pending switch fails (e.g.,
+timeout, lagging track, End Location passed, superseded, or pending target),
+the publisher leaves the old subscription unmodified, resets any new streams
+with <code>CANCELLED</code>, and terminates the new subscription with PUBLISH_DONE
+(<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>) using <code>SWITCH_FAILED</code>.<a href="#section-3.6.2-4" class="pilcrow">¶</a></p>
 <p id="section-3.6.2-5">A REQUEST_UPDATE on the new subscription with <code>PAUSED=1</code>, LOCATION_FILTER, or
-SWITCH_FROM (or canceling it) cancels a pending switch without modifying the
-old subscription. If the old subscription ends or pauses while pending, the
-new subscription proceeds normally. Relays handle SWITCH_FROM locally
-(subscribing/fetching upstream as needed) and do not forward it upstream.<a href="#section-3.6.2-5" class="pilcrow">¶</a></p>
+SWITCH_FROM cancels a pending switch without modifying the old subscription.
+If the old subscription ends or pauses while pending, the new subscription
+proceeds normally. Relays handle SWITCH_FROM locally and do not forward it
+upstream.<a href="#section-3.6.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
