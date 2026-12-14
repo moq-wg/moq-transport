@@ -7405,14 +7405,14 @@ subscription state.<a href="#section-9.19.16-1" class="pilcrow">¶</a></p>
 <pre>
 SWITCH_FROM Parameter {
   Parameter Type (vi64) = 0x24,
-  Request ID (vi64),
+  Existing Request ID (vi64),
   Switch Timeout (vi64),
 }
 </pre><a href="#section-9.19.16-2" class="pilcrow">¶</a>
 </div>
 <ul class="normal">
 <li class="normal" id="section-9.19.16-3.1">
-              <p id="section-9.19.16-3.1.1">Request ID: Request ID of the old subscription to switch from.<a href="#section-9.19.16-3.1.1" class="pilcrow">¶</a></p>
+              <p id="section-9.19.16-3.1.1">Existing Request ID: Request ID of the old subscription to switch from.<a href="#section-9.19.16-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-9.19.16-3.2">
               <p id="section-9.19.16-3.2.1">Switch Timeout: Max time in milliseconds to wait in the pending state (<code>0</code> =
@@ -7420,9 +7420,10 @@ implementation-defined; the publisher <span class="bcp14">MAY</span> enforce a s
 </li>
           </ul>
 <p id="section-9.19.16-4">When REQUEST_UPDATEs are coalesced (<a href="#message-request-update" class="auto internal xref">Section 9.5</a>), only the last
-SWITCH_FROM applies unless canceled by a later coalesced message. If Request
-ID equals the new subscription's Request ID or SWITCH_FROM appears with
-<code>PAUSED=1</code>, the publisher <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.
+SWITCH_FROM applies unless canceled by a later coalesced message. If Existing
+Request ID equals the new subscription's Request ID or SWITCH_FROM appears
+with <code>PAUSED=1</code>, the publisher <span class="bcp14">MUST</span> close the session with
+<code>INVALID_PARAMETER</code>.
 SWITCH_FROM sets <code>PAUSED=0</code> on the new subscription and authorizes
 PUBLISH_STATE_NOTIFY updates to LOCATION_FILTER and PAUSED on both
 subscriptions.<a href="#section-9.19.16-4" class="pilcrow">¶</a></p>
