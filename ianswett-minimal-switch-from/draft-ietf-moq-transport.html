@@ -7413,8 +7413,9 @@ SWITCH_FROM Parameter {
               <p id="section-9.19.16-3.1.1">Existing Request ID: Request ID of the old subscription to switch from.<a href="#section-9.19.16-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-9.19.16-3.2">
-              <p id="section-9.19.16-3.2.1">Switch Timeout: Max time in milliseconds to wait in the pending state (<code>0</code> =
-implementation-defined; the publisher <span class="bcp14">MAY</span> enforce a shorter maximum).<a href="#section-9.19.16-3.2.1" class="pilcrow">¶</a></p>
+              <p id="section-9.19.16-3.2.1">Switch Timeout: Maximum time in milliseconds to wait in the pending state. A
+value of <code>0</code> indicates an implementation-defined timeout, and the publisher
+<span class="bcp14">MAY</span> enforce a shorter maximum.<a href="#section-9.19.16-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-9.19.16-4">When REQUEST_UPDATEs are coalesced (<a href="#message-request-update" class="auto internal xref">Section 9.5</a>), only the last
