@@ -4377,19 +4377,20 @@ subscription state.
 ~~~
 SWITCH_FROM Parameter {
   Parameter Type (vi64) = 0x24,
-  Request ID (vi64),
+  Existing Request ID (vi64),
   Switch Timeout (vi64),
 }
 ~~~
 
-* Request ID: Request ID of the old subscription to switch from.
+* Existing Request ID: Request ID of the old subscription to switch from.
 * Switch Timeout: Max time in milliseconds to wait in the pending state (`0` =
   implementation-defined; the publisher MAY enforce a shorter maximum).
 
 When REQUEST_UPDATEs are coalesced ({{message-request-update}}), only the last
-SWITCH_FROM applies unless canceled by a later coalesced message. If Request
-ID equals the new subscription's Request ID or SWITCH_FROM appears with
-`PAUSED=1`, the publisher MUST close the session with `INVALID_PARAMETER`.
+SWITCH_FROM applies unless canceled by a later coalesced message. If Existing
+Request ID equals the new subscription's Request ID or SWITCH_FROM appears
+with `PAUSED=1`, the publisher MUST close the session with
+`INVALID_PARAMETER`.
 SWITCH_FROM sets `PAUSED=0` on the new subscription and authorizes
 PUBLISH_STATE_NOTIFY updates to LOCATION_FILTER and PAUSED on both
 subscriptions.
