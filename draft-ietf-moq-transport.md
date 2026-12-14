@@ -4381,8 +4381,9 @@ SWITCH_FROM Parameter {
 ~~~
 
 * Existing Request ID: Request ID of the old subscription to switch from.
-* Switch Timeout: Max time in milliseconds to wait in the pending state (`0` =
-  implementation-defined; the publisher MAY enforce a shorter maximum).
+* Switch Timeout: Maximum time in milliseconds to wait in the pending state. A
+  value of `0` indicates an implementation-defined timeout, and the publisher
+  MAY enforce a shorter maximum.
 
 When REQUEST_UPDATEs are coalesced ({{message-request-update}}), only the last
 SWITCH_FROM applies unless canceled by a later coalesced message. If Existing
