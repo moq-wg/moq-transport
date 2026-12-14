@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 13 June 2027                                      I. Swett, Ed.
+Expires: 17 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        10 December 2026
+                                                        14 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 13 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -268,8 +268,9 @@ Table of Contents
      15.2.  Communication Security
      15.3.  Authorization
        15.3.1.  Mutual TLS
-       15.3.2.  Replay Attacks
-       15.3.3.  Preventing Impersonation
+       15.3.2.  Authorization Payloads
+       15.3.3.  Replay Attacks
+       15.3.4.  Preventing Impersonation
      15.4.  Media Security
      15.5.  Resource Exhaustion
      15.6.  Timeouts
@@ -6340,7 +6341,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    publisher.  Implementations use QUIC or WebTransport to fulfill the
    basic communication security requirements and these implementations
    SHOULD follow best practices for TLS 1.3 and QUIC.  Relays MUST use
-   authentication to prevent impersonation (Section 15.3.3).
+   authentication to prevent impersonation (Section 15.3.4).
 
    Note that the basic security protection offered by QUIC or TCP/TLS
    does not prevent traffic pattern analysis.  Object sizes, sizes of
@@ -6365,7 +6366,9 @@ EXT 1 and EXT N can be modified or removed by Relays
    Once a peer is authenticated, an application MAY use attributes in
    the peer's certificate as an input to authorization decisions; the
    granularity and policy of such authorization is out of scope for this
-   document. ### Authorization Payloads {#sec-payloads}
+   document.
+
+15.3.2.  Authorization Payloads
 
    MOQT has functionality to carry Authorization payloads as message
    parameters.  These payloads can vary based on the application
@@ -6380,14 +6383,14 @@ EXT 1 and EXT N can be modified or removed by Relays
    perform and access.  Relays will verify the token to ensure that the
    request is authorized.
 
-15.3.2.  Replay Attacks
+15.3.3.  Replay Attacks
 
    Replay protection for authorization payloads is the responsibility of
    the specific token scheme used.  Token schemes such as [CAT] and
    [PPA] include requirements for relays when processing tokens and
    requests.
 
-15.3.3.  Preventing Impersonation
+15.3.4.  Preventing Impersonation
 
    A relay MUST ensure that a client cannot publish to namespaces or
    tracks belonging to another identity.  Impersonation occurs when a
