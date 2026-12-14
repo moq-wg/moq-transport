@@ -1622,8 +1622,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    A REQUEST_UPDATE on the new subscription with PAUSED=1,
    LOCATION_FILTER, or SWITCH_FROM cancels a pending switch without
    modifying the old subscription.  If the old subscription ends or
-   pauses while pending, the new subscription proceeds normally.  Relays
-   handle SWITCH_FROM locally and do not forward it upstream.
+   pauses while pending, the new subscription proceeds normally.
 
 3.7.  Subscribing to Tracks by Prefix
 
