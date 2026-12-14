@@ -2419,8 +2419,25 @@ for how long it may be cached is determined by the `CACHE_TTL` Error Detail
   with a Retry Interval of `0` (do not retry) or `1` (retry immediately) MUST
   NOT be cached.
 
-When an error response is cached, the Relay MAY use it to respond to subsequent
-downstream requests for the same track without forwarding them upstream.
+Cached error responses are shared across downstream subscribers and keyed by
+request scope and target, without including request parameters (such as
+filters or ranges):
+
+* `SUBSCRIBE` and `TRACK_STATUS` share a cache keyed by Full Track Name
+  ({{track-name}}, matched by exact byte comparison).
+* `FETCH` uses a separate cache keyed by Full Track Name.
+* `SUBSCRIBE_NAMESPACE` uses a separate cache keyed by Track Namespace Prefix
+  (matched by exact byte-for-byte comparison of the Track Namespace Fields,
+  not prefix matching).
+* `SUBSCRIBE_TRACKS` uses a separate cache keyed by Track Namespace Prefix
+  (matched by exact byte-for-byte comparison of the Track Namespace Fields).
+
+When a matching error response is cached, the Relay MAY use it to respond to
+subsequent downstream requests without forwarding them upstream. Before serving
+a cached error response, the Relay MUST verify that the incoming request is
+valid and authorized, and MUST NOT serve a cached error when the request can be
+satisfied from local Relay state (such as an `Established` upstream subscription
+or cached Objects).
 
 Whenever a Relay sends a REQUEST_ERROR derived from an upstream response
 (either after waiting for other upstream publishers or when serving a cached
