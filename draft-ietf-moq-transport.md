@@ -1245,12 +1245,11 @@ subscription that is itself **pending**, fails the new subscription with
 ### Selecting the Transition Group
 
 The publisher selects a transition Group `N` on the new track and ends the old
-subscription at `N - 1`. At selection time, `N` MUST be at least the greater
-of: (1) one more than the highest Group ID started on the old subscription
-(including any fill fetch stream, or `0` if none), and (2) the new
-subscription's active LOCATION_FILTER resolved start Group (or `0` if none).
-`N` MUST NOT exceed the new subscription's active End Location Group (if any);
-if no such `N` exists, the switch fails.
+subscription at `N - 1`. At selection time, `N` MUST be greater than any Group
+ID already started on the old subscription (including any fill fetch stream)
+and within the Group range of the new subscription's active LOCATION_FILTER
+(using the resolved start Group if relative). If no such `N` exists, the
+switch fails.
 
 * **Without FILL_PARAMETERS:** Wait for the first newly arriving Group `N`
   (`N > Largest Object.Group`, if any, at request time) in range, and commit
