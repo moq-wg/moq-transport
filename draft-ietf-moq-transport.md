@@ -1218,10 +1218,18 @@ groups. A publisher that does will begin the next group as soon as practical.
 
 ## Track Switching {#track-switching}
 
-A subscriber requests a coordinated switch from an active subscription (the
-old subscription) to another (the new subscription) by including SWITCH_FROM
+Track switching lets a subscriber initiate a publisher- or relay-coordinated
+transition between two tracks with aligned Group IDs. It is intended for cases
+where the publisher or relay is better positioned to choose a clean transition
+point, and might not be ideal when the subscriber already knows the exact
+transition Location or wants to switch immediately with no coordination delay
+(in which case the subscriber can manage the two subscriptions directly via
+SUBSCRIBE and REQUEST_UPDATE).
+
+To initiate a switch from an active subscription (the old subscription) to
+another (the new subscription), the subscriber includes SWITCH_FROM
 ({{switch-from}}) in a SUBSCRIBE or REQUEST_UPDATE on the new subscription's
-request stream. Both tracks are assumed to have aligned Group IDs.
+request stream.
 
 If the request itself fails (e.g., track unavailable or unauthorized), the
 publisher replies with REQUEST_ERROR and leaves the old subscription
