@@ -1600,13 +1600,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       any fill fetch stream starting at {N, 0}; see Section 3.4), and
       sends PUBLISH_STATE_NOTIFY (Section 9.10).
 
-   *  If N > 0 and N - 1 does not precede the old subscription's Start
-      Group, updates old's LOCATION_FILTER to end at N - 1 (without
-      extending an earlier End Group), resets open streams for Groups >=
-      N with CANCELLED, and ends any open fill fetch stream after N - 1;
-      otherwise, sets PAUSED=1 and resets open streams (including any
-      fill fetch stream) with CANCELLED.  Sends PUBLISH_STATE_NOTIFY on
-      the old subscription.
+   *  Updates the old subscription's LOCATION_FILTER End Group to N - 1
+      without extending an earlier End Group, or sets PAUSED=1 if N == 0
+      or N - 1 precedes the old subscription's Start Group.  The
+      publisher sends PUBLISH_STATE_NOTIFY on the old subscription,
+      stops any open fill fetch stream after N - 1, and resets any open
+      streams for Groups >= N with CANCELLED.
 
    Delivery order between remaining old Objects and new Objects follows
    SUBSCRIBER_PRIORITY (Section 5.1).

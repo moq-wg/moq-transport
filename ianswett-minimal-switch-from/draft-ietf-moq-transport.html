@@ -3412,12 +3412,12 @@ stream starting at <code>{N, 0}</code>; see <a href="#fill-semantics" class="aut
 PUBLISH_STATE_NOTIFY (<a href="#ps-notify" class="auto internal xref">Section 9.10</a>).<a href="#section-3.6.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.6.2-2.2">
-              <p id="section-3.6.2-2.2.1">If <code>N &gt; 0</code> and <code>N - 1</code> does not precede the old subscription's Start Group,
-updates old's LOCATION_FILTER to end at <code>N - 1</code> (without extending an
-earlier End Group), resets open streams for Groups <code>&gt;= N</code> with <code>CANCELLED</code>,
-and ends any open fill fetch stream after <code>N - 1</code>; otherwise, sets
-<code>PAUSED=1</code> and resets open streams (including any fill fetch stream) with
-<code>CANCELLED</code>. Sends PUBLISH_STATE_NOTIFY on the old subscription.<a href="#section-3.6.2-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.2-2.2.1">Updates the old subscription's LOCATION_FILTER End Group to <code>N - 1</code> without
+extending an earlier End Group, or sets <code>PAUSED=1</code> if <code>N == 0</code> or <code>N - 1</code>
+precedes the old subscription's Start Group. The publisher sends
+PUBLISH_STATE_NOTIFY on the old subscription, stops any open fill fetch
+stream after <code>N - 1</code>, and resets any open streams for Groups <code>&gt;= N</code> with
+<code>CANCELLED</code>.<a href="#section-3.6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.6.2-3">Delivery order between remaining old Objects and new Objects follows
