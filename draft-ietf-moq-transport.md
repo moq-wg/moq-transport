@@ -2393,21 +2393,42 @@ the downstream request, such as `UNAUTHORIZED`, `MALFORMED_AUTH_PAYLOAD`,
 unauthorized upstream rather than the downstream subscriber).  In such cases,
 the Relay SHOULD use `INTERNAL_ERROR` or another applicable error code.
 
-When an upstream REQUEST_ERROR is propagated and has a Retry Interval greater
-than `1`, a Relay MAY cache the error response for up to `Retry Interval - 1`
-milliseconds and use it to respond to subsequent downstream requests for the
-same track without forwarding them upstream. A REQUEST_ERROR with a Retry
-Interval of `0` (do not retry) or `1` (retry immediately) MUST NOT be cached.
+Whether and for how long a propagated upstream REQUEST_ERROR may be cached is
+determined by the `CACHE_TTL` Error Detail ({{error-detail-cache-ttl}}) if
+present, and by the Retry Interval otherwise:
+
+* If the upstream REQUEST_ERROR includes a `CACHE_TTL` Error Detail with a
+  non-zero value, a Relay MAY cache the error response for up to `CACHE_TTL`
+  milliseconds (regardless of the Retry Interval value). If `CACHE_TTL` is
+  `0`, the REQUEST_ERROR MUST NOT be cached.
+* If `CACHE_TTL` is omitted and the upstream REQUEST_ERROR has a Retry Interval
+  greater than `1`, a Relay MAY cache the error response for up to
+  `Retry Interval - 1` milliseconds. A REQUEST_ERROR without `CACHE_TTL` and
+  with a Retry Interval of `0` (do not retry) or `1` (retry immediately) MUST
+  NOT be cached.
+
+When an error response is cached, the Relay MAY use it to respond to subsequent
+downstream requests for the same track without forwarding them upstream.
 
 Whenever a Relay sends a REQUEST_ERROR derived from an upstream response
 (either after waiting for other upstream publishers or when serving a cached
-error), it MUST reduce the Retry Interval by the time elapsed since the
-upstream REQUEST_ERROR was received; if that would lead to Retry Interval
-reaching the value of 1 or lower, the cached error MUST be evicted.  In
-addition to subtracting the time elapsed, it can apply randomization as
-described in {{message-request-error}}.  If a Relay receives a new authorized
-PUBLISH or PUBLISH_NAMESPACE that matches a cached REQUEST_ERROR (such as
-`DOES_NOT_EXIST`), it MUST evict the cached error.
+error):
+
+* If the upstream `Retry Interval` was greater than `1`, the Relay MUST reduce
+  the `Retry Interval` by at least the time elapsed since the upstream
+  REQUEST_ERROR was received (clamped to `1` if the elapsed time is greater than
+  or equal to `Retry Interval - 1`). If the upstream `Retry Interval` was `0` or
+  `1`, it MUST be preserved as-is. In addition to subtracting the time elapsed,
+  the Relay can apply randomization to a `Retry Interval` greater than `1` as
+  described in {{message-request-error}}.
+* If the upstream REQUEST_ERROR included `CACHE_TTL`, the Relay MUST propagate
+  it reduced by at least the time elapsed as specified in
+  {{error-detail-cache-ttl}}.
+* When the cache lifetime expires (when the remaining `CACHE_TTL` reaches `0`,
+  or, if `CACHE_TTL` was omitted, when `Retry Interval` reduced by elapsed time
+  reaches `1` or lower), the cached error MUST be evicted. If a Relay receives
+  a new authorized PUBLISH or PUBLISH_NAMESPACE that matches a cached
+  REQUEST_ERROR (such as `DOES_NOT_EXIST`), it MUST evict the cached error.
 
 ### Graceful Publisher Relay Switchover {#graceful-publisher-switchover}
 
@@ -3297,7 +3318,8 @@ the risk of synchronized retry storms, the sender can apply randomization to
 each retry interval so that retries are spread out over time.  A Retry Interval
 value of 1 indicates the request can be retried immediately. See
 {{relay-request-error}} for how Relays cache and propagate REQUEST_ERROR
-messages using the Retry Interval.
+messages using Retry Interval and the `CACHE_TTL` Error Detail
+({{error-detail-cache-ttl}}).
 
 The error codes used in REQUEST_ERROR are defined in {{request-error-codes}}.
 
@@ -3362,6 +3384,28 @@ Error Detail for each Mandatory Track Property it does not understand.  Multiple
 instances of this type are allowed.  A Relay that propagates
 `UNSUPPORTED_MANDATORY_TRACK_PROPERTY` downstream SHOULD include the
 UNSUPPORTED_PROPERTY Error Details it received.
+
+#### CACHE_TTL {#error-detail-cache-ttl}
+
+The CACHE_TTL Error Detail (Type 0x04) contains a variable-length integer
+(vi64) specifying the maximum duration, in milliseconds, for which a Relay MAY
+cache the REQUEST_ERROR response (see {{relay-request-error}}).  It can
+accompany any Error Code.  A value of 0 indicates that the REQUEST_ERROR MUST
+NOT be cached.
+
+When present, CACHE_TTL overrides Retry Interval for determining the cache
+lifetime, allowing cacheable responses to be bounded even when Retry Interval
+is 0 (such as permanent errors or REDIRECTs) or 1, or allowing caching to be
+shorter or forbidden (with a value of 0) even when Retry Interval is greater
+than 1.  When CACHE_TTL is omitted, caching behavior falls back to Retry
+Interval as described in {{relay-request-error}}.
+
+When propagating an upstream REQUEST_ERROR that included CACHE_TTL downstream,
+a Relay MUST include CACHE_TTL reduced by at least the time elapsed since the
+upstream REQUEST_ERROR was received (clamped to 0) and MUST NOT increase it
+beyond the remaining TTL; the Relay MAY reduce it further, including to 0 to
+prevent downstream caching.  If Retry Interval is 0 or 1 and the remaining TTL
+has reached 0, the Relay MAY omit CACHE_TTL instead of sending 0.
 
 ## REQUEST_UPDATE {#message-request-update}
 
@@ -6202,6 +6246,7 @@ the Type field of Error Details in REQUEST_ERROR ({{error-details}}).
 |-----:|:-----|:--------------|
 | 0x01 | REDIRECT | {{error-detail-redirect}} |
 | 0x02 | UNSUPPORTED_PROPERTY | {{error-detail-unsupported-property}} |
+| 0x04 | CACHE_TTL | {{error-detail-cache-ttl}} |
 | 0x7f * N + 0x9D | Reserved for greasing | {{grease}} |
 
 New Error Detail types are registered using the Specification Required
