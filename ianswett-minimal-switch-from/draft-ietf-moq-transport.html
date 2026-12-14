@@ -3375,12 +3375,11 @@ subscription that is itself <strong>pending</strong>, fails the new subscription
 <a href="#section-3.6.1" class="section-number selfRef">3.6.1. </a><a href="#name-selecting-the-transition-gr" class="section-name selfRef">Selecting the Transition Group</a>
           </h4>
 <p id="section-3.6.1-1">The publisher selects a transition Group <code>N</code> on the new track and ends the old
-subscription at <code>N - 1</code>. At selection time, <code>N</code> <span class="bcp14">MUST</span> be at least the greater
-of: (1) one more than the highest Group ID started on the old subscription
-(including any fill fetch stream, or <code>0</code> if none), and (2) the new
-subscription's active LOCATION_FILTER resolved start Group (or <code>0</code> if none).
-<code>N</code> <span class="bcp14">MUST NOT</span> exceed the new subscription's active End Location Group (if any);
-if no such <code>N</code> exists, the switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
+subscription at <code>N - 1</code>. At selection time, <code>N</code> <span class="bcp14">MUST</span> be greater than any Group
+ID already started on the old subscription (including any fill fetch stream)
+and within the Group range of the new subscription's active LOCATION_FILTER
+(using the resolved start Group if relative). If no such <code>N</code> exists, the
+switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.6.1-2.1">
               <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> Wait for the first newly arriving Group <code>N</code>
