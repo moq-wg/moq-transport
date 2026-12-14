@@ -1254,12 +1254,11 @@ such `N` exists, the switch fails.
 * **Without FILL_PARAMETERS:** Wait for the first newly arriving Group `N`
   (`N > Largest Object.Group` at request time) in range, and commit `N` when
   `{N, 0}` (or Group `N`'s first available Object) is ready to send.
-* **With FILL_PARAMETERS:** `N <= Largest Object.Group` is also allowed (e.g.,
-  down-switching behind live). Select the smallest `N` in range deliverable
-  from `{N, 0}` through `Largest Object` (cache or upstream), committing `N`
-  only when Group `N` is ready to send; if fetching Group `N` fails before
-  delivery begins, try a later `N` or fail without modifying the old
-  subscription.
+* **With FILL_PARAMETERS:** `N <= Largest Object.Group` is also allowed.
+  Select the smallest `N` in range deliverable from `{N, 0}` through `Largest
+  Object`, committing `N` only when Group `N` is ready to send; if fetching
+  Group `N` fails before delivery begins, try a later `N` or fail without
+  modifying the old subscription.
 
 ### Executing, Failing, and Canceling a Switch
 
@@ -1276,21 +1275,20 @@ Once `N` is committed, the publisher:
   `PAUSED=1` and resets open streams (including any fill fetch stream) with
   `CANCELLED`. Sends PUBLISH_STATE_NOTIFY on the old subscription.
 
-Delivery order between remaining old Objects (`<= N - 1`) and new Objects
-(`>= N`) follows SUBSCRIBER_PRIORITY ({{priorities}}).
+Delivery order between remaining old Objects and new Objects follows
+SUBSCRIBER_PRIORITY ({{priorities}}).
 
-Switch Timeout bounds the pending state. If a pending switch fails (e.g., timeout, lagging track, End
-Location passed, superseded, or pending target), the publisher leaves the old
-subscription unmodified, resets any new streams with `CANCELLED`, and
-terminates the new subscription with PUBLISH_DONE ({{message-publish-done}})
-using `SWITCH_FAILED` (or another applicable code, e.g., `TRACK_ENDED` or
-`EXCESSIVE_LOAD`).
+Switch Timeout bounds the pending state. If a pending switch fails (e.g.,
+timeout, lagging track, End Location passed, superseded, or pending target),
+the publisher leaves the old subscription unmodified, resets any new streams
+with `CANCELLED`, and terminates the new subscription with PUBLISH_DONE
+({{message-publish-done}}) using `SWITCH_FAILED`.
 
 A REQUEST_UPDATE on the new subscription with `PAUSED=1`, LOCATION_FILTER, or
-SWITCH_FROM (or canceling it) cancels a pending switch without modifying the
-old subscription. If the old subscription ends or pauses while pending, the
-new subscription proceeds normally. Relays handle SWITCH_FROM locally
-(subscribing/fetching upstream as needed) and do not forward it upstream.
+SWITCH_FROM cancels a pending switch without modifying the old subscription.
+If the old subscription ends or pauses while pending, the new subscription
+proceeds normally. Relays handle SWITCH_FROM locally and do not forward it
+upstream.
 
 ## Subscribing to Tracks by Prefix {#subscribe-tracks}
 
