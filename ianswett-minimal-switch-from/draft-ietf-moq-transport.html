@@ -3350,8 +3350,8 @@ groups. A publisher that does will begin the next group as soon as practical.<a 
         </h3>
 <p id="section-3.6-1">SWITCH_FROM (<a href="#switch-from" class="auto internal xref">Section 9.19.16</a>) lets a subscriber request a publisher- or
 relay-coordinated transition between two tracks with aligned Group IDs by
-including it in a SUBSCRIBE or REQUEST_UPDATE on the new subscription
-(referencing the old subscription). It is intended for cases where the
+including the Request ID of the old subscription in a SUBSCRIBE or REQUEST_UPDATE
+on the new subscription. It is intended for cases where the
 publisher or relay can better choose a clean transition point; subscribers
 that know the exact transition Location or want an immediate switch with no
 coordination delay can manage both subscriptions directly via SUBSCRIBE and
