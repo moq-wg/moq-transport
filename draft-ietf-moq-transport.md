@@ -1271,12 +1271,12 @@ Once `N` is committed, the publisher:
   any active End Location), delivers from `{N, 0}` (opening any fill fetch
   stream starting at `{N, 0}`; see {{fill-semantics}}), and sends
   PUBLISH_STATE_NOTIFY ({{ps-notify}}).
-* If `N > 0` and `N - 1` does not precede the old subscription's Start Group,
-  updates old's LOCATION_FILTER to end at `N - 1` (without extending an
-  earlier End Group), resets open streams for Groups `>= N` with `CANCELLED`,
-  and ends any open fill fetch stream after `N - 1`; otherwise, sets
-  `PAUSED=1` and resets open streams (including any fill fetch stream) with
-  `CANCELLED`. Sends PUBLISH_STATE_NOTIFY on the old subscription.
+* Updates the old subscription's LOCATION_FILTER End Group to `N - 1` without
+  extending an earlier End Group, or sets `PAUSED=1` if `N == 0` or `N - 1`
+  precedes the old subscription's Start Group. The publisher sends
+  PUBLISH_STATE_NOTIFY on the old subscription, stops any open fill fetch
+  stream after `N - 1`, and resets any open streams for Groups `>= N` with
+  `CANCELLED`.
 
 Delivery order between remaining old Objects and new Objects follows
 SUBSCRIBER_PRIORITY ({{priorities}}).
