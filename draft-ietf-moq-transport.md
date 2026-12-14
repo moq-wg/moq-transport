@@ -2462,10 +2462,14 @@ error):
   TTL; if the Relay increases `Retry Interval` via randomization when
   `CACHE_TTL` was omitted, it SHOULD include `CACHE_TTL` set to at most the
   remaining un-randomized TTL.
-* If the upstream REQUEST_ERROR included `CACHE_TTL`, the Relay MUST propagate
-  it reduced by at least the time elapsed as specified in
-  {{error-detail-cache-ttl}}. When sending a REQUEST_ERROR derived from multiple
-  upstream responses, the propagated cache lifetime (via `CACHE_TTL`, or
+* If the upstream REQUEST_ERROR included `CACHE_TTL`, the Relay MUST include
+  `CACHE_TTL` reduced by at least the time elapsed since the upstream
+  REQUEST_ERROR was received (clamped to `0`) and MUST NOT increase it beyond
+  the remaining TTL; the Relay MAY reduce it further, including to `0` to
+  prevent downstream caching. If `Retry Interval` is `0` or `1` and the
+  remaining TTL has reached `0`, the Relay MAY omit `CACHE_TTL` instead of
+  sending `0`. When sending a REQUEST_ERROR derived from multiple upstream
+  responses, the propagated cache lifetime (via `CACHE_TTL`, or
   `Retry Interval - 1` if `CACHE_TTL` is omitted) MUST NOT exceed the minimum
   remaining cache lifetime across all upstream responses (including
   `CACHE_TTL = 0` if `Retry Interval` is greater than `1` and that minimum is
@@ -3436,23 +3440,10 @@ UNSUPPORTED_PROPERTY Error Details it received.
 
 The CACHE_TTL Error Detail (Type 0x04) contains a variable-length integer
 (vi64) specifying the maximum duration, in milliseconds, for which a Relay MAY
-cache the REQUEST_ERROR response (see {{relay-request-error}}).  It can
-accompany any Error Code.  A value of 0 indicates that the REQUEST_ERROR MUST
-NOT be cached.
-
-When present, CACHE_TTL overrides Retry Interval for determining the cache
-lifetime, allowing cacheable responses to be bounded even when Retry Interval
-is 0 (such as permanent errors or REDIRECTs) or 1, or allowing caching to be
-shorter or forbidden (with a value of 0) even when Retry Interval is greater
-than 1.  When CACHE_TTL is omitted, caching behavior falls back to Retry
-Interval as described in {{relay-request-error}}.
-
-When propagating an upstream REQUEST_ERROR that included CACHE_TTL downstream,
-a Relay MUST include CACHE_TTL reduced by at least the time elapsed since the
-upstream REQUEST_ERROR was received (clamped to 0) and MUST NOT increase it
-beyond the remaining TTL; the Relay MAY reduce it further, including to 0 to
-prevent downstream caching.  If Retry Interval is 0 or 1 and the remaining TTL
-has reached 0, the Relay MAY omit CACHE_TTL instead of sending 0.
+cache the REQUEST_ERROR response.  It accompanies Error Codes `DOES_NOT_EXIST`
+and `REDIRECT`.  A value of 0 indicates that the REQUEST_ERROR MUST NOT be
+cached.  See {{relay-request-error}} for how Relays use and propagate
+CACHE_TTL.
 
 ## REQUEST_UPDATE {#message-request-update}
 
