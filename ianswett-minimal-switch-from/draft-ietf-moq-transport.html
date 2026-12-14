@@ -3420,8 +3420,7 @@ and ends any open fill fetch stream after <code>N - 1</code>; otherwise, sets
           </ul>
 <p id="section-3.6.2-3">Delivery order between remaining old Objects (<code>&lt;= N - 1</code>) and new Objects
 (<code>&gt;= N</code>) follows SUBSCRIBER_PRIORITY (<a href="#priorities" class="auto internal xref">Section 5.1</a>).<a href="#section-3.6.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.6.2-4">Switch Timeout bounds the pending state (FILL_TIMEOUT governs any fill stream
-once opened). If a pending switch fails (e.g., timeout, lagging track, End
+<p id="section-3.6.2-4">Switch Timeout bounds the pending state. If a pending switch fails (e.g., timeout, lagging track, End
 Location passed, superseded, or pending target), the publisher leaves the old
 subscription unmodified, resets any new streams with <code>CANCELLED</code>, and
 terminates the new subscription with PUBLISH_DONE (<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>)

@@ -1608,13 +1608,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Delivery order between remaining old Objects (<= N - 1) and new
    Objects (>= N) follows SUBSCRIBER_PRIORITY (Section 5.1).
 
-   Switch Timeout bounds the pending state (FILL_TIMEOUT governs any
-   fill stream once opened).  If a pending switch fails (e.g., timeout,
-   lagging track, End Location passed, superseded, or pending target),
-   the publisher leaves the old subscription unmodified, resets any new
-   streams with CANCELLED, and terminates the new subscription with
-   PUBLISH_DONE (Section 9.9) using SWITCH_FAILED (or another applicable
-   code, e.g., TRACK_ENDED or EXCESSIVE_LOAD).
+   Switch Timeout bounds the pending state.  If a pending switch fails
+   (e.g., timeout, lagging track, End Location passed, superseded, or
+   pending target), the publisher leaves the old subscription
+   unmodified, resets any new streams with CANCELLED, and terminates the
+   new subscription with PUBLISH_DONE (Section 9.9) using SWITCH_FAILED
+   (or another applicable code, e.g., TRACK_ENDED or EXCESSIVE_LOAD).
 
    A REQUEST_UPDATE on the new subscription with PAUSED=1,
    LOCATION_FILTER, or SWITCH_FROM (or canceling it) cancels a pending
