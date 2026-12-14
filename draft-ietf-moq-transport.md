@@ -973,134 +973,45 @@ advances past the end of the current Location Filter.
 ### Range Filters {#range-filters}
 
 Range Filters are carried in two Message Parameters, OBJECT_FILTERS
-({{object-filters}}) and TRACK_FILTERS ({{track-filters}}), in SUBSCRIBE,
-FETCH, SUBSCRIBE_TRACKS, or REQUEST_UPDATE messages to tell a publisher to
-filter Objects and Tracks according to subscriber-provided criteria.  Range
-Filters are specified as ranges of integer values in Track and Object Properties
-and other Object header fields (Subgroup ID, Object ID, and Publisher Priority).
-Both parameters use the FilterSet and Range Filter encoding specified in
-{{range-filter-structure}}.
+({{object-filters}}) and TRACK_FILTERS ({{track-filters}}), to filter Objects
+and Tracks by ranges of integer values in Track and Object Properties and
+Object header fields (Subgroup ID, Object ID, and Publisher Priority).  Both
+parameters use the Range Filter List encoding in {{range-filter-structure}}.
 
-A Track or Object matches a Range Filter if its value falls within any Range in
-that filter (i.e., Ranges are OR'd within a single Range Filter).
-
-One or more Range Filters are grouped into a FilterSet, and a Track or Object
-passes TRACK_FILTERS or OBJECT_FILTERS if it passes any FilterSet in that
-parameter.  For details on FilterSets and how Range Filters are updated, see
-{{filter-sets}} and {{updating-range-filters}}.
-
-TRACK_FILTERS (Parameter Type 0x26) MAY appear in a SUBSCRIBE_TRACKS message or
-a REQUEST_UPDATE for it (from the subscriber only).  OBJECT_FILTERS (Parameter
-Type 0x25) MAY appear in a FETCH, SUBSCRIBE, SUBSCRIBE_TRACKS, or REQUEST_UPDATE
-(for a subscription, from the subscriber only) message, or inside
-FILL_PARAMETERS ({{fill-parameters}}).  Each parameter MAY appear at most once
-in a message (and OBJECT_FILTERS at most once inside a FILL_PARAMETERS
-parameter), per {{message-params}}.
-
-If OBJECT_FILTERS is omitted from a SUBSCRIBE, FETCH, or SUBSCRIBE_TRACKS
-message, or has Number of FilterSets equal to 0, no Object Range Filtering is
-applied.  If TRACK_FILTERS is omitted from a SUBSCRIBE_TRACKS message, or has
-Number of FilterSets equal to 0, no Track Range Filtering is applied.
-
-Range Filters are only allowed if the setup option MAX_FILTER_RANGES
-({{max-filter-ranges}}) is non-zero, which limits the total number of Ranges
-allowed concurrently across all active Range Filters for a given subscription,
-fetch (including a fill fetch stream), or SUBSCRIBE_TRACKS request (combining
-TRACK_FILTERS and OBJECT_FILTERS for SUBSCRIBE_TRACKS).  If OBJECT_FILTERS or
-TRACK_FILTERS is received when MAX_FILTER_RANGES is 0, or if this limit is
-exceeded, an endpoint MUST reject the request with REQUEST_ERROR with error code
-INVALID_FILTER.
-
-The TRACK_PROPERTY Filter Type (in TRACK_FILTERS) can be used in
-SUBSCRIBE_TRACKS to filter PUBLISH messages with required Track Property types
-and values.  PUBLISH messages which pass the filter will be forwarded while
-those which do not pass it will not be forwarded nor will any Objects.
-
-The OBJECT_PROPERTY Filter Type (in OBJECT_FILTERS) can be used to filter
-Objects with required Object Property types and values.  It only filters Object
-Properties, and does not evaluate Track Properties in PUBLISH messages.
-
-#### FilterSets {#filter-sets}
-
-FilterSets group Range Filters into boolean combinations of Track filters
-(in TRACK_FILTERS) or of Object Properties and Object header fields (in
-OBJECT_FILTERS).  Because TRACK_FILTERS and OBJECT_FILTERS are separate
-parameters, Track FilterSets and Object FilterSets are always evaluated
-independently, even when both appear in the same SUBSCRIBE_TRACKS message.
-Multiple FilterSets express an OR of distinct conjunctions (for example, when a
-relay aggregates subscribers with different filters onto one upstream
-subscription).
-
-TRACK_FILTERS and OBJECT_FILTERS are each evaluated as follows:
+Each parameter contains zero or more FilterSets, evaluated independently (even
+when both appear in the same SUBSCRIBE_TRACKS message):
 
 * Ranges within a single Range Filter are OR'd.
 * Range Filters within the same FilterSet are AND'd.
-* FilterSets within the parameter are OR'd.
+* FilterSets within the parameter are OR'd (for example, when a relay
+  aggregates subscribers with different filters onto one upstream
+  subscription).
 
-Each FilterSet MUST contain at least one Range Filter; if a FilterSet has
-Number of Filters equal to 0, the endpoint MUST reject the request with
-REQUEST_ERROR with error code INVALID_FILTER.  Within a single FilterSet, a
-Filter Type MUST NOT appear more than once, except OBJECT_PROPERTY and
-TRACK_PROPERTY, for which the same combination of Filter Type and Property Type
-MUST NOT appear more than once; otherwise, the endpoint MUST reject the request
-with REQUEST_ERROR with error code INVALID_FILTER.
+For example, an OBJECT_FILTERS parameter containing
+`{ SUBGROUP_ID 1, OBJECT_PROPERTY 0x78 = 0 }` and
+`{ SUBGROUP_ID 4, PUBLISHER_PRIORITY 200..255 }` matches Objects with
+`(Subgroup 1 AND Property 0x78 = 0) OR (Subgroup 4 AND Priority 200..255)`.
 
-If there are no active FilterSets in TRACK_FILTERS, all Tracks pass; if there
-are no active FilterSets in OBJECT_FILTERS, all Objects pass.
+Within a single FilterSet, a Filter Type MUST NOT appear more than once, except
+OBJECT_PROPERTY and TRACK_PROPERTY, for which the same combination of Filter
+Type and Property Type MUST NOT appear more than once; otherwise, the endpoint
+MUST reject the request with REQUEST_ERROR with error code INVALID_FILTER.
 
-#### Updating Range Filters {#updating-range-filters}
+In SUBSCRIBE, FETCH, or SUBSCRIBE_TRACKS, omitting a Range Filter parameter or
+sending Number of FilterSets equal to 0 applies no Range Filtering for that
+parameter (all Objects or Tracks pass).  In REQUEST_UPDATE
+({{message-request-update}}), omitting OBJECT_FILTERS or TRACK_FILTERS leaves
+its existing filters unchanged, while including it replaces all existing
+filters of that parameter atomically (with Number of FilterSets equal to 0
+removing all of them).
 
-A subscriber can add, modify, or remove Range Filters on a subscription (using
-OBJECT_FILTERS) or a SUBSCRIBE_TRACKS request (using TRACK_FILTERS) via
-REQUEST_UPDATE ({{message-request-update}}).  Updates replace the entire
-parameter atomically:
-
-* Omitting OBJECT_FILTERS (or TRACK_FILTERS) leaves its existing filters
-  unchanged.
-* Including OBJECT_FILTERS (or TRACK_FILTERS) with one or more FilterSets
-  replaces all existing filters of that parameter.
-* Including OBJECT_FILTERS (or TRACK_FILTERS) with Number of FilterSets equal to
-  0 removes all existing filters of that parameter.
-
-MAX_FILTER_RANGES applies to the resulting active Ranges after the update.
-Because all active Object Range Filters are carried together in OBJECT_FILTERS
-(and all Track Range Filters in TRACK_FILTERS), every update carries the
-complete desired set of FilterSets for that parameter and cannot leave stale
-filters active from a previously removed FilterSet.
-
-For example, starting from one FilterSet (Subgroup 1 AND Object Property
-0x78=0):
-
-~~~
-OBJECT_FILTERS [
-  FilterSet { SUBGROUP_ID 1, OBJECT_PROPERTY 0x78 = 0 }
-]
-~~~
-
-Add a second FilterSet (Subgroup 4 AND Publisher Priority 200..255) by sending
-both FilterSets:
-
-~~~
-OBJECT_FILTERS [
-  FilterSet { SUBGROUP_ID 1, OBJECT_PROPERTY 0x78 = 0 },
-  FilterSet { SUBGROUP_ID 4, PUBLISHER_PRIORITY 200..255 }
-]
-~~~
-
-Update the first FilterSet's Property 0x78 filter to 0..1 and remove the second
-FilterSet:
-
-~~~
-OBJECT_FILTERS [
-  FilterSet { SUBGROUP_ID 1, OBJECT_PROPERTY 0x78 = 0..1 }
-]
-~~~
-
-Remove all Object Range Filters (Number of FilterSets = 0):
-
-~~~
-OBJECT_FILTERS []
-~~~
+Range Filters are only allowed if the setup option MAX_FILTER_RANGES
+({{max-filter-ranges}}) is non-zero, which limits the total number of active
+Ranges concurrently across all Range Filters on a subscription, fetch
+(including a fill fetch stream), or SUBSCRIBE_TRACKS request (including after a
+REQUEST_UPDATE).  If OBJECT_FILTERS or TRACK_FILTERS is received when
+MAX_FILTER_RANGES is 0, or if this limit is exceeded, an endpoint MUST reject
+the request with REQUEST_ERROR with error code INVALID_FILTER.
 
 ### Combining Filters
 
@@ -2646,10 +2557,14 @@ Reason Phrase {
 ## Range Filter Structure {#range-filter-structure}
 
 The OBJECT_FILTERS ({{object-filters}}) and TRACK_FILTERS ({{track-filters}})
-parameters each carry a sequence of FilterSets ({{filter-sets}}), encoded as
-follows:
+parameters each carry a Range Filter List, encoded as follows:
 
 ~~~
+Range Filter List {
+  Number of FilterSets (vi64),
+  FilterSet (..) ...
+}
+
 FilterSet {
   Number of Filters (vi64),
   Range Filter (..) ...
@@ -2668,49 +2583,33 @@ Range {
 }
 ~~~
 
-* Number of Filters: A variable-length integer specifying the number of Range
-  Filters in this FilterSet.  It MUST be at least 1; if 0, the endpoint MUST
-  reject the request with REQUEST_ERROR with error code INVALID_FILTER.
+* Number of Filters: Number of Range Filters in this FilterSet.  It MUST be at
+  least 1; if 0, the endpoint MUST reject the request with REQUEST_ERROR with
+  error code INVALID_FILTER.
 
-* Filter Type: A variable-length integer identifying the type of filter, as
-  defined in {{range-filter-types}} (and registered in
-  {{iana-range-filter-types}}).  If an endpoint receives an unknown Filter Type,
+* Filter Type: Identifies the filter type as registered in
+  {{iana-range-filter-types}}.  If an endpoint receives an unknown Filter Type,
   or a Filter Type whose scope does not match the enclosing parameter, it MUST
   reject the request with REQUEST_ERROR with error code INVALID_FILTER.
 
-* Length: A variable-length integer specifying the byte count of all fields
-  after Length in this Range Filter.
+* Length: Byte count of all fields after Length in this Range Filter.
 
 * Property Type: Present only for OBJECT_PROPERTY (0x03) and TRACK_PROPERTY
-  (0x04).  A variable-length integer identifying the Property Type, which MUST be
-  even (a single integer value, see {{moq-key-value-pair}}); otherwise, the
-  endpoint MUST reject the request with REQUEST_ERROR with error code
-  INVALID_FILTER.
-
-* Range: One or more inclusive Start/End pairs filling the remaining bytes of
-  Length.  At least one Range MUST be present (in particular, Length MUST be
-  non-zero, and for Property filters bytes MUST remain after Property Type);
+  (0x04).  MUST be even (a single integer value, see {{moq-key-value-pair}});
   otherwise, the endpoint MUST reject the request with REQUEST_ERROR with error
   code INVALID_FILTER.
 
-Each Range is an inclusive Start/End pair.  End is optional in the last
-pair; if omitted it indicates the last Range is open-ended.
+* Range: One or more inclusive Start/End pairs filling the remaining bytes of
+  Length.  At least one Range MUST be present (Length MUST be non-zero, and for
+  Property filters bytes MUST remain after Property Type); otherwise, the
+  endpoint MUST reject the request with REQUEST_ERROR with error code
+  INVALID_FILTER.
 
+End is optional in the last Range; if omitted, the last Range is open-ended.
 Each Start is delta encoded from the prior Range's End (or from 0 for the
 first Range), and End is delta encoded from its own Start.  If adding the delta
 would exceed 2^64-1, the request MUST be rejected with `INVALID_FILTER`.
 For example, ranges 3-5 and 10-15 encode as: Start=3, End=2, Start=5, End=5.
-
-The defined Filter Types are:
-
-| Filter Type | Name | Scope | Specification |
-|:------------|:-----|:------|:--------------|
-| 0x00 | SUBGROUP_ID | Object | {{object-filters}} |
-| 0x01 | OBJECT_ID | Object | {{object-filters}} |
-| 0x02 | PUBLISHER_PRIORITY | Object | {{object-filters}} |
-| 0x03 | OBJECT_PROPERTY | Object | {{object-filters}} |
-| 0x04 | TRACK_PROPERTY | Track | {{track-filters}} |
-{: #range-filter-types title="Range Filter Types"}
 
 ## Track Namespace Structure {#track-namespace-structure}
 
@@ -3129,16 +3028,15 @@ advertising or other nonessential information. Implementations SHOULD NOT use
 the identifiers of other implementations to declare compatibility, as this
 undermines the usefulness of implementation identification for debugging.
 
-### MAX FILTER RANGES {#max-filter-ranges}
+### MAX FILTER RANGES
 
 The MAX_FILTER_RANGES option (Type 0x06) limits the peer's total number of Ranges
-(Start/End pairs) allowed concurrently across OBJECT_FILTERS and TRACK_FILTERS
-({{range-filters}}) for a given subscription, fetch (including a fill fetch
-stream), or SUBSCRIBE_TRACKS request.  The default value is 0, so if not
-specified, the peer MUST NOT send OBJECT_FILTERS or TRACK_FILTERS.  If
-OBJECT_FILTERS or TRACK_FILTERS is received when MAX_FILTER_RANGES is 0, or if
-this limit is exceeded, an endpoint MUST reject the request with REQUEST_ERROR
-with error code INVALID_FILTER.
+(Start/End pairs) allowed concurrently in all Range Filter {{range-filters}}
+parameters for a given subscription, fetch, or SUBSCRIBE_TRACKS request.  The
+default value is 0, so if not specified, the peer MUST NOT send any such filter
+parameters.  If a Range Filter parameter is received when MAX_FILTER_RANGES is
+0, or if this limit is exceeded, an endpoint MUST reject the request with
+REQUEST_ERROR with error code INVALID_FILTER.
 
 ### MAX_REQUEST_UPDATES {#max-request-updates}
 
@@ -4209,62 +4107,36 @@ Location Filter now in effect at the publisher.
 
 ### OBJECT_FILTERS Parameter {#object-filters}
 
-The OBJECT_FILTERS parameter (Parameter Type 0x25) MAY appear in a SUBSCRIBE,
-FETCH, SUBSCRIBE_TRACKS, or REQUEST_UPDATE (for a subscription, from the
-subscriber only) message, or inside a FILL_PARAMETERS parameter (see
-{{fill-parameters}}).  It specifies the complete set of Object Range Filters
-(see {{range-filters}} and {{range-filter-structure}}).
+The OBJECT_FILTERS parameter (Parameter Type 0x25) uses the Range Filter List
+encoding ({{range-filter-structure}}) and specifies all Object Range Filters
+({{range-filters}}).  It MAY appear in SUBSCRIBE, FETCH, SUBSCRIBE_TRACKS,
+REQUEST_UPDATE (for a subscription, from the subscriber only), or inside
+FILL_PARAMETERS ({{fill-parameters}}).
 
-~~~
-OBJECT_FILTERS Parameter {
-  Parameter Type (vi64) = 0x25,
-  Number of FilterSets (vi64),
-  FilterSet (..) ...
-}
-~~~
+FilterSets inside OBJECT_FILTERS MAY contain the following Filter Types:
 
-When Number of FilterSets is 0, no FilterSets follow; in REQUEST_UPDATE (see
-{{updating-range-filters}}) and FILL_PARAMETERS (see {{fill-parameters}}), this
-removes all Object Range Filters, and in other messages it specifies no filter.
-
-The following Filter Types (see {{range-filter-structure}}) MAY appear in
-FilterSets inside OBJECT_FILTERS:
-
-* SUBGROUP_ID (0x00): Selects Objects with specified Ranges of Subgroup ID.
-* OBJECT_ID (0x01): Selects Objects with specified Ranges of Object ID.
-* PUBLISHER_PRIORITY (0x02): Selects Objects with specified Ranges of Publisher
-  Priority.  If a decoded Range value exceeds 255, the endpoint MUST reject the
-  request with REQUEST_ERROR with error code INVALID_FILTER since Publisher
-  Priority is an 8-bit field.
-* OBJECT_PROPERTY (0x03): Selects Objects with required Ranges of Property Value
-  for a specified Object Property Type (which MUST be even, see
-  {{range-filter-structure}}).
+* SUBGROUP_ID (0x00): Ranges of Subgroup ID.
+* OBJECT_ID (0x01): Ranges of Object ID.
+* PUBLISHER_PRIORITY (0x02): Ranges of Publisher Priority.  If a decoded value
+  exceeds 255, the endpoint MUST reject the request with REQUEST_ERROR with
+  error code INVALID_FILTER since Publisher Priority is an 8-bit field.
+* OBJECT_PROPERTY (0x03): Ranges of Property Value for a specified Object
+  Property Type.  It only filters Object Properties and does not evaluate Track
+  Properties in PUBLISH messages.
 
 ### TRACK_FILTERS Parameter {#track-filters}
 
-The TRACK_FILTERS parameter (Parameter Type 0x26) MAY appear in a
-SUBSCRIBE_TRACKS or REQUEST_UPDATE (for a SUBSCRIBE_TRACKS request, from the
-subscriber only) message.  It specifies the complete set of Track Range Filters
-(see {{range-filters}} and {{range-filter-structure}}).
+The TRACK_FILTERS parameter (Parameter Type 0x26) uses the Range Filter List
+encoding ({{range-filter-structure}}) and specifies all Track Range Filters
+({{range-filters}}).  It MAY appear in SUBSCRIBE_TRACKS or REQUEST_UPDATE (for
+a SUBSCRIBE_TRACKS request, from the subscriber only).
 
-~~~
-TRACK_FILTERS Parameter {
-  Parameter Type (vi64) = 0x26,
-  Number of FilterSets (vi64),
-  FilterSet (..) ...
-}
-~~~
+FilterSets inside TRACK_FILTERS MAY contain the following Filter Type:
 
-When Number of FilterSets is 0, no FilterSets follow; in REQUEST_UPDATE (see
-{{updating-range-filters}}), this removes all Track Range Filters, and in
-SUBSCRIBE_TRACKS it specifies no filter.
-
-The following Filter Type (see {{range-filter-structure}}) MAY appear in
-FilterSets inside TRACK_FILTERS:
-
-* TRACK_PROPERTY (0x04): Selects Tracks with required Ranges of Property Value
-  for a specified Track Property Type (which MUST be even, see
-  {{range-filter-structure}}).
+* TRACK_PROPERTY (0x04): Ranges of Property Value for a specified Track
+  Property Type, filtering PUBLISH messages in SUBSCRIBE_TRACKS.  PUBLISH
+  messages that pass are forwarded; those that do not are not forwarded, nor
+  are any Objects.
 
 ### FILL PARAMETERS Parameter {#fill-parameters}
 
@@ -4293,11 +4165,10 @@ A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
 subscription, except GROUP_ORDER (see {{group-order}}); FILL_PARAMETERS
 therefore carries only the settings that differ.  When OBJECT_FILTERS appears
 inside FILL_PARAMETERS, it replaces the subscription's OBJECT_FILTERS for the
-fill fetch stream (or removes all Object Range Filters for the fill fetch stream
-when Number of FilterSets is 0), following the same rules as REQUEST_UPDATE (see
-{{updating-range-filters}}), without modifying the subscription's own filters.
-An endpoint that receives a parameter inside FILL_PARAMETERS that is not listed
-above MUST close the session with `INVALID_PARAMETER`.
+fill fetch stream (removing all Object Range Filters when Number of FilterSets
+is 0), without modifying the subscription's own filters.  An endpoint that
+receives a parameter inside FILL_PARAMETERS that is not listed above MUST close
+the session with `INVALID_PARAMETER`.
 
 The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
 it are not considered to appear in the enclosing message for the purposes of
