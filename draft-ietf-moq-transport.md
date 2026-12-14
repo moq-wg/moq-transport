@@ -1279,8 +1279,7 @@ Once `N` is committed, the publisher:
 Delivery order between remaining old Objects (`<= N - 1`) and new Objects
 (`>= N`) follows SUBSCRIBER_PRIORITY ({{priorities}}).
 
-Switch Timeout bounds the pending state (FILL_TIMEOUT governs any fill stream
-once opened). If a pending switch fails (e.g., timeout, lagging track, End
+Switch Timeout bounds the pending state. If a pending switch fails (e.g., timeout, lagging track, End
 Location passed, superseded, or pending target), the publisher leaves the old
 subscription unmodified, resets any new streams with `CANCELLED`, and
 terminates the new subscription with PUBLISH_DONE ({{message-publish-done}})
