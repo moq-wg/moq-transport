@@ -1231,15 +1231,15 @@ combining SWITCH_FROM with FILL_PARAMETERS, subscribers SHOULD include a
 LOCATION_FILTER with a Start Location so that if SWITCH_FROM is ignored, the
 fill does not start at `{0, 0}`.
 
-Otherwise, the publisher replies with SUBSCRIBE_OK or REQUEST_UPDATE_OK
-without waiting for the transition point and the switch becomes **pending**:
-it keeps delivering the old subscription and withholds Objects and any fill
-fetch stream on the new subscription until the switch executes, fails, or is
-canceled. At most one pending switch may target an old subscription: a
-SWITCH_FROM with a smaller message Request ID than another pending or
-previously executed SWITCH_FROM for the same old subscription fails, while a
-larger message Request ID supersedes and fails an existing pending switch.
-Targeting a subscription that is itself **pending** fails the new switch.
+If the request succeeds, the publisher replies with SUBSCRIBE_OK or
+REQUEST_UPDATE_OK and the switch becomes **pending**. While pending, the
+publisher continues delivering the old subscription and withholds Objects and
+any fill fetch stream on the new subscription until the switch executes,
+fails, or is canceled. At most one pending switch may target an old
+subscription: a SWITCH_FROM with a larger message Request ID supersedes and
+fails an existing pending switch, while one with a smaller message Request ID
+than a pending or executed switch fails. Targeting a subscription that is
+itself **pending** fails the new switch.
 
 ### Selecting the Transition Group
 
