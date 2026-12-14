@@ -1218,14 +1218,11 @@ groups. A publisher that does will begin the next group as soon as practical.
 
 ## SWITCH_FROM {#track-switching}
 
-SWITCH_FROM ({{switch-from}}) lets a subscriber request a publisher- or
-relay-coordinated transition between two tracks with aligned Group IDs by
-including the Request ID of the old subscription in a SUBSCRIBE or REQUEST_UPDATE
-on the new subscription. It is intended for cases where the
-publisher or relay can better choose a clean transition point; subscribers
-that know the exact transition Location or want an immediate switch with no
-coordination delay can manage both subscriptions directly via SUBSCRIBE and
-REQUEST_UPDATE.
+SWITCH_FROM ({{switch-from}}) requests a publisher-coordinated switch between
+two Group-aligned tracks, sent in a SUBSCRIBE or REQUEST_UPDATE for the new
+subscription with the old subscription's Request ID. Subscribers that already
+know the exact transition Location or want an immediate switch can instead
+manage both subscriptions directly.
 
 If the request fails, the publisher replies with REQUEST_ERROR and leaves the
 old subscription unmodified. If SWITCH_FROM does not identify an active,
