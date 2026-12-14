@@ -1576,17 +1576,20 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    subscription's active LOCATION_FILTER (using the resolved start Group
    if relative).  If no such N exists, the switch fails.
 
-   *  *Without FILL_PARAMETERS:* Wait for the first newly arriving Group
-      N (N > Largest Object.Group, if any, at request time) in range,
-      and commit N when {N, 0} (or Group N's first available Object) is
-      ready to send.
+   *  *Without FILL_PARAMETERS:* If the new track already has Objects, N
+      MUST be greater than Largest Object.Group at request time.  The
+      publisher waits for the first matching Group N to arrive on the
+      new track.
 
-   *  *With FILL_PARAMETERS:* If the new track has Objects, N <= Largest
-      Object.Group is also allowed.  Select the smallest N in range
-      deliverable from {N, 0} through Largest Object (if any),
-      committing N only when Group N is ready to send; if fetching Group
-      N fails before delivery begins, try a later N or fail without
-      modifying the old subscription.
+   *  *With FILL_PARAMETERS:* N MAY be less than or equal to Largest
+      Object.Group.  The publisher selects the smallest matching N
+      deliverable from {N, 0} through Largest Object, or waits for a new
+      Group if none is available.
+
+   In either case, the publisher commits N only when {N, 0} (or Group
+   N's first available Object) is ready to send.  If fetching Group N
+   fails before delivery begins, the publisher MAY try a later N or fail
+   the switch.
 
 3.6.2.  Executing, Failing, and Canceling a Switch
 

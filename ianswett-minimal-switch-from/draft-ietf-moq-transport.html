@@ -3382,19 +3382,20 @@ and within the Group range of the new subscription's active LOCATION_FILTER
 switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.6.1-2.1">
-              <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> Wait for the first newly arriving Group <code>N</code>
-(<code>N &gt; Largest Object.Group</code>, if any, at request time) in range, and commit
-<code>N</code> when <code>{N, 0}</code> (or Group <code>N</code>'s first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> If the new track already has Objects, <code>N</code> <span class="bcp14">MUST</span>
+be greater than <code>Largest Object.Group</code> at request time. The publisher waits
+for the first matching Group <code>N</code> to arrive on the new track.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.6.1-2.2">
-              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> If the new track has Objects,
-<code>N &lt;= Largest Object.Group</code> is also allowed. Select the smallest <code>N</code> in
-range deliverable from <code>{N, 0}</code> through <code>Largest Object</code> (if any),
-committing <code>N</code> only when Group <code>N</code> is ready to send; if fetching Group <code>N</code>
-fails before delivery begins, try a later <code>N</code> or fail without modifying the
-old subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> <code>N</code> <span class="bcp14">MAY</span> be less than or equal to <code>Largest
+Object.Group</code>. The publisher selects the smallest matching <code>N</code> deliverable
+from <code>{N, 0}</code> through <code>Largest Object</code>, or waits for a new Group if none is
+available.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
+<p id="section-3.6.1-3">In either case, the publisher commits <code>N</code> only when <code>{N, 0}</code> (or Group <code>N</code>'s
+first available Object) is ready to send. If fetching Group <code>N</code> fails before
+delivery begins, the publisher <span class="bcp14">MAY</span> try a later <code>N</code> or fail the switch.<a href="#section-3.6.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="executing-failing-and-canceling-a-switch">
