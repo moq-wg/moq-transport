@@ -1566,7 +1566,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    most one pending switch may target an old subscription: if two
    SWITCH_FROM messages target the same old subscription, the one with
    the larger message Request ID wins and the other fails.  Targeting a
-   subscription that is itself pending fails the new switch.
+   subscription that is itself *pending* fails the new switch.
 
 3.6.1.  Selecting the Transition Group
 
