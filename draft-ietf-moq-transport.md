@@ -1216,9 +1216,9 @@ that starts at the Next Group and NEW_GROUP_REQUEST equal to 0.  The value of
 DYNAMIC_GROUPS in SUBSCRIBE_OK will indicate if the publisher supports dynamic
 groups. A publisher that does will begin the next group as soon as practical.
 
-## Track Switching {#track-switching}
+## SWITCH_FROM {#track-switching}
 
-Track switching lets a subscriber initiate a publisher- or relay-coordinated
+SWITCH_FROM lets a subscriber initiate a publisher- or relay-coordinated
 transition between two tracks with aligned Group IDs. It is intended for cases
 where the publisher or relay is better positioned to choose a clean transition
 point, and might not be ideal when the subscriber already knows the exact
@@ -1238,47 +1238,51 @@ the publisher ignores SWITCH_FROM and proceeds normally (subscribers combining
 SWITCH_FROM with FILL_PARAMETERS SHOULD include a bounded LOCATION_FILTER to
 avoid filling from `{0, 0}` on a race).
 
-At most one pending switch may target a given old subscription: a newer
-SWITCH_FROM supersedes an earlier pending one (failing the earlier switch),
-and targeting a subscription that itself has a pending switch fails.
-
 Otherwise, the publisher typically replies with SUBSCRIBE_OK or
 REQUEST_UPDATE_OK without waiting for the transition point, and the switch
 enters a **pending** state: the publisher continues delivering the old
 subscription and withholds Objects (and any fill fetch stream) on the new
-subscription until the switch executes, fails, or is canceled.
+subscription until the switch executes, fails, or is canceled. At most one
+pending switch may target a given old subscription: a newer SWITCH_FROM
+supersedes an earlier pending one (failing the earlier switch), and targeting
+a subscription that itself has a pending switch fails the new switch via
+PUBLISH_DONE as described below.
 
 ### Selecting the Transition Group
 
 The publisher selects a transition Group `N` on the new track and ends the old
 subscription at `N - 1`. At selection time, the minimum `N` is the greater of
-one more than the highest Group ID started on the old subscription (or `0` if
-none) and any LOCATION_FILTER start Group in the SWITCH_FROM message (or `0`
-if absent). If the message's End Location Group is less than this minimum, the
-switch fails.
+one more than the highest Group ID started on the old subscription (including
+any fill fetch stream, or `0` if none) and the start Group of the new
+subscription's active LOCATION_FILTER (from the SWITCH_FROM message or
+previously set, or `0` if none). If the new subscription's active End Location
+Group is less than this minimum, the switch fails.
 
 * **Without FILL_PARAMETERS:** Wait for the first newly arriving Group `N` on
   the new track (`N > Largest Object.Group` at request time, `N >= minimum`,
-  within any End Location), and commit `N` when `{N, 0}` (or Group `N`'s first
-  available Object) is ready to send.
+  within any active End Location), and commit `N` when `{N, 0}` (or Group `N`'s
+  first available Object) is ready to send.
 * **With FILL_PARAMETERS:** `N <= Largest Object.Group` is also allowed (e.g.,
   down-switching behind live). Select the smallest `N >= minimum` (within any
-  End Location) deliverable from `{N, 0}` through `Largest Object` (cache or
-  upstream); do not commit `N` until Group `N` is ready to send. If fetching
-  Group `N` fails before delivery begins, try a later `N` or fail the switch
-  without modifying the old subscription.
+  active End Location) deliverable from `{N, 0}` through `Largest Object`
+  (cache or upstream); do not commit `N` until Group `N` is ready to send. If
+  fetching Group `N` fails before delivery begins, try a later `N` or fail the
+  switch without modifying the old subscription.
 
 ### Executing, Failing, and Canceling a Switch
 
 Once `N` is committed, the publisher:
 
 * Updates the new subscription's LOCATION_FILTER to start at `{N, 0}` (keeping
-  any requested End Location), delivers from `{N, 0}` (opening any fill fetch
+  any active End Location), delivers from `{N, 0}` (opening any fill fetch
   stream starting at `{N, 0}`; see {{fill-semantics}}), and sends
   PUBLISH_STATE_NOTIFY ({{ps-notify}}).
-* If `N > 0`, updates the old subscription's LOCATION_FILTER to end at `N - 1`
-  and resets open streams for Groups `>= N`; if `N == 0`, sets `PAUSED=1` and
-  resets open streams. Sends PUBLISH_STATE_NOTIFY on the old subscription.
+* If `N > 0` and `N - 1` does not precede the old subscription's Start Group,
+  updates the old subscription's LOCATION_FILTER to end at `N - 1` (without
+  extending an earlier End Group), resets open streams for Groups `>= N` with
+  `CANCELLED`, and ends any open fill fetch stream after Group `N - 1`;
+  otherwise, sets `PAUSED=1` and resets open streams (including any fill fetch
+  stream) with `CANCELLED`. Sends PUBLISH_STATE_NOTIFY on the old subscription.
 
 Delivery order between remaining old Objects (`<= N - 1`) and new Objects
 (`>= N`) follows SUBSCRIBER_PRIORITY ({{priorities}}).
@@ -1287,9 +1291,9 @@ Switch Timeout bounds the pending state (with FILL_PARAMETERS, FILL_TIMEOUT
 governs the fill stream once opened). If a pending switch cannot complete
 (timeout, lagging track, End Location passed, superseded, or old subscription
 itself pending), the publisher leaves the old subscription unmodified, resets
-any streams opened for the new subscription, and terminates it with
-PUBLISH_DONE ({{message-publish-done}}) carrying `SWITCH_FAILED` (or another
-applicable code, such as `TRACK_ENDED` or `EXCESSIVE_LOAD`).
+any streams opened for the new subscription with `CANCELLED`, and terminates
+it with PUBLISH_DONE ({{message-publish-done}}) carrying `SWITCH_FAILED` (or
+another applicable code, such as `TRACK_ENDED` or `EXCESSIVE_LOAD`).
 
 A subsequent REQUEST_UPDATE on the new subscription with `PAUSED=1`,
 LOCATION_FILTER, or SWITCH_FROM (or canceling it) cancels a pending switch
