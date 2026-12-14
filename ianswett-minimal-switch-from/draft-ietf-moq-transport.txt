@@ -1565,7 +1565,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    subscription until the switch executes, fails, or is canceled.  At
    most one pending switch may target an old subscription (a newer
    SWITCH_FROM supersedes and fails the earlier one), and targeting a
-   subscription that is itself pending fails the new switch.
+   subscription that is itself *pending* fails the new switch.
 
 3.6.1.  Selecting the Transition Group
 
