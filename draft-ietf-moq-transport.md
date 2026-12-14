@@ -2392,15 +2392,22 @@ errors from other upstream requests.
 When rejecting a downstream request due to an upstream REQUEST_ERROR, a Relay
 MAY propagate the upstream Error Code, Error Reason, Retry Interval, and
 applicable Error Details ({{error-details}}) downstream. However, Relays SHOULD
-NOT propagate error codes that apply to the upstream hop or session rather than
-the downstream request, such as `UNAUTHORIZED`, `MALFORMED_AUTH_PAYLOAD`,
-`EXPIRED_AUTH_PAYLOAD`, or `GOING_AWAY` (for example, when the Relay itself is
-unauthorized upstream rather than the downstream subscriber).  In such cases,
-the Relay SHOULD use `INTERNAL_ERROR` or another applicable error code.
+NOT propagate `UNAUTHORIZED`, `MALFORMED_AUTH_PAYLOAD`,
+`EXPIRED_AUTH_PAYLOAD`, or `GOING_AWAY`, as those error codes apply to the
+upstream hop or session rather than the downstream request (for example, when
+the Relay itself is unauthorized upstream rather than the downstream
+subscriber).  In such cases, the Relay SHOULD use `INTERNAL_ERROR` or another
+applicable error code.
 
-Whether and for how long a propagated upstream REQUEST_ERROR may be cached is
-determined by the `CACHE_TTL` Error Detail ({{error-detail-cache-ttl}}) if
-present, and by the Retry Interval otherwise:
+Relays MAY cache propagated upstream `DOES_NOT_EXIST` and `REDIRECT` responses,
+and MUST NOT cache any other `REQUEST_ERROR` error code. When multiple upstream
+requests were sent, a Relay MUST NOT cache `DOES_NOT_EXIST` unless all upstream
+requests failed with `DOES_NOT_EXIST`, and MUST NOT cache `REDIRECT` unless all
+upstream requests failed with `REDIRECT` or `DOES_NOT_EXIST`.
+
+For a cacheable upstream `DOES_NOT_EXIST` or `REDIRECT` response, whether and
+for how long it may be cached is determined by the `CACHE_TTL` Error Detail
+({{error-detail-cache-ttl}}) if present, and by the Retry Interval otherwise:
 
 * If the upstream REQUEST_ERROR includes a `CACHE_TTL` Error Detail with a
   non-zero value, a Relay MAY cache the error response for up to `CACHE_TTL`
