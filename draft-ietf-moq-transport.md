@@ -2405,27 +2405,24 @@ requests were sent, a Relay MUST NOT cache `DOES_NOT_EXIST` unless all upstream
 requests failed with `DOES_NOT_EXIST`, and MUST NOT cache `REDIRECT` unless all
 upstream requests failed with `REDIRECT` or `DOES_NOT_EXIST`.
 
-For a cacheable upstream `DOES_NOT_EXIST` or `REDIRECT` response, whether and
-for how long it may be cached is determined by the `CACHE_TTL` Error Detail
-({{error-detail-cache-ttl}}) if present, and by the Retry Interval otherwise:
+The **cache lifetime** of a REQUEST_ERROR is determined as follows:
 
-* If the upstream REQUEST_ERROR includes a `CACHE_TTL` Error Detail with a
-  non-zero value, a Relay MAY cache the error response for up to `CACHE_TTL`
-  milliseconds (regardless of the Retry Interval value). If `CACHE_TTL` is
-  `0`, the REQUEST_ERROR MUST NOT be cached.
-* If `CACHE_TTL` is omitted and the upstream REQUEST_ERROR has a Retry Interval
-  greater than `1`, a Relay MAY cache the error response for up to
-  `Retry Interval - 1` milliseconds. A REQUEST_ERROR without `CACHE_TTL` and
-  with a Retry Interval of `0` (do not retry) or `1` (retry immediately) MUST
-  NOT be cached.
+* If the Error Code is neither `DOES_NOT_EXIST` nor `REDIRECT`, the cache
+  lifetime is `0` (not cacheable).
+* Otherwise, if the `CACHE_TTL` Error Detail ({{error-detail-cache-ttl}}) is
+  present, the cache lifetime is `CACHE_TTL` milliseconds (regardless of Retry
+  Interval; `0` means not cacheable).
+* Otherwise (`CACHE_TTL` is omitted), the cache lifetime is `Retry Interval - 1`
+  milliseconds if Retry Interval is greater than `1`, and `0` if Retry Interval
+  is `0` (do not retry) or `1` (retry immediately).
 
-When multiple upstream requests were sent, the Relay computes the remaining
-cache lifetime of each upstream response at the time the final upstream response
-arrives by subtracting the time elapsed since that response was received. If
-any upstream response has a remaining cache lifetime of `0` (including responses
-that prohibit caching), the Relay MUST NOT cache the error; otherwise, it MAY
-cache the error for up to the minimum remaining cache lifetime across all
-upstream responses.
+At any point after an upstream REQUEST_ERROR is received, its **remaining cache
+lifetime** is its cache lifetime minus the time elapsed since receipt, clamped
+to `0`. When multiple upstream requests were sent, the remaining cache lifetime
+of the combined result is the minimum remaining cache lifetime across all
+upstream responses. A Relay MAY cache a qualifying error response for up to its
+remaining cache lifetime, and MUST NOT cache a response whose remaining cache
+lifetime is `0`.
 
 Cached error responses are shared across downstream subscribers and keyed by
 request scope and target, without including request parameters (such as
@@ -2447,9 +2444,9 @@ valid and authorized, and MUST NOT serve a cached error when the request can be
 satisfied from local Relay state (such as an `Established` upstream subscription
 or cached Objects).
 
-Whenever a Relay sends a REQUEST_ERROR derived from an upstream response
-(either after waiting for other upstream publishers or when serving a cached
-error):
+Whenever a Relay sends a REQUEST_ERROR derived from one or more upstream
+responses (either after waiting for other upstream publishers or when serving a
+cached error):
 
 * If the upstream `Retry Interval` was greater than `1`, the Relay MUST reduce
   the `Retry Interval` by at least the time elapsed since the upstream
@@ -2457,29 +2454,25 @@ error):
   or equal to `Retry Interval - 1`). If the upstream `Retry Interval` was `0` or
   `1`, it MUST be preserved as-is. In addition to subtracting the time elapsed,
   the Relay can apply randomization to a `Retry Interval` greater than `1` as
-  described in {{message-request-error}}. Randomizing `Retry Interval` MUST NOT
-  extend the Relay's local cache lifetime beyond the remaining un-randomized
-  TTL; if the Relay increases `Retry Interval` via randomization when
-  `CACHE_TTL` was omitted, it SHOULD include `CACHE_TTL` set to at most the
-  remaining un-randomized TTL.
-* If the upstream REQUEST_ERROR included `CACHE_TTL`, the Relay MUST include
-  `CACHE_TTL` reduced by at least the time elapsed since the upstream
-  REQUEST_ERROR was received (clamped to `0`) and MUST NOT increase it beyond
-  the remaining TTL; the Relay MAY reduce it further, including to `0` to
-  prevent downstream caching. If `Retry Interval` is `0` or `1` and the
-  remaining TTL has reached `0`, the Relay MAY omit `CACHE_TTL` instead of
-  sending `0`. When sending a REQUEST_ERROR derived from multiple upstream
-  responses, the propagated cache lifetime (via `CACHE_TTL`, or
-  `Retry Interval - 1` if `CACHE_TTL` is omitted) MUST NOT exceed the minimum
-  remaining cache lifetime across all upstream responses (including
-  `CACHE_TTL = 0` if `Retry Interval` is greater than `1` and that minimum is
-  `0`).
-* When the cache lifetime expires (when the remaining `CACHE_TTL` reaches `0`,
-  or, if `CACHE_TTL` was omitted, when the un-randomized `Retry Interval`
-  reduced by elapsed time reaches `1` or lower), the cached error MUST be
-  evicted. If a Relay receives a new authorized `PUBLISH` or `PUBLISH_NAMESPACE`
-  that matches any cached `DOES_NOT_EXIST` or `REDIRECT` error, it MUST evict
-  the cached error.
+  described in {{message-request-error}}; doing so MUST NOT extend the Relay's
+  local cache lifetime.
+* The cache lifetime of the outgoing REQUEST_ERROR MUST NOT exceed the remaining
+  cache lifetime of the upstream response(s); the Relay MAY reduce it further,
+  including to `0` to prevent downstream caching. Whenever omitting `CACHE_TTL`
+  would imply a cache lifetime greater than the remaining cache lifetime (for
+  example, because an upstream `CACHE_TTL` was smaller than `Retry Interval - 1`,
+  because another upstream response had a smaller remaining cache lifetime, or
+  because `Retry Interval` was increased via randomization), the Relay MUST
+  include `CACHE_TTL` set to at most the remaining cache lifetime (including
+  `0` if the remaining cache lifetime is `0`). If omitting `CACHE_TTL` would
+  imply a shorter cache lifetime than the Relay wishes to advertise (for
+  example, when `Retry Interval` is `0` or `1`), the Relay MAY include
+  `CACHE_TTL` set to at most the remaining cache lifetime.
+
+When a cached error's remaining cache lifetime reaches `0`, the cached error
+MUST be evicted. If a Relay receives a new authorized `PUBLISH` or
+`PUBLISH_NAMESPACE` that matches any cached `DOES_NOT_EXIST` or `REDIRECT`
+error, it MUST evict the cached error.
 
 ### Graceful Publisher Relay Switchover {#graceful-publisher-switchover}
 
