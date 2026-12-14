@@ -3348,58 +3348,50 @@ groups. A publisher that does will begin the next group as soon as practical.<a 
         <h3 id="name-switch_from">
 <a href="#section-3.6" class="section-number selfRef">3.6. </a><a href="#name-switch_from" class="section-name selfRef">SWITCH_FROM</a>
         </h3>
-<p id="section-3.6-1">SWITCH_FROM lets a subscriber initiate a publisher- or relay-coordinated
-transition between two tracks with aligned Group IDs. It is intended for cases
-where the publisher or relay is better positioned to choose a clean transition
-point, and might not be ideal when the subscriber already knows the exact
-transition Location or wants to switch immediately with no coordination delay
-(in which case the subscriber can manage the two subscriptions directly via
-SUBSCRIBE and REQUEST_UPDATE).<a href="#section-3.6-1" class="pilcrow">¶</a></p>
-<p id="section-3.6-2">To initiate a switch from an active subscription (the old subscription) to
-another (the new subscription), the subscriber includes SWITCH_FROM
-(<a href="#switch-from" class="auto internal xref">Section 9.19.16</a>) in a SUBSCRIBE or REQUEST_UPDATE on the new subscription's
-request stream.<a href="#section-3.6-2" class="pilcrow">¶</a></p>
-<p id="section-3.6-3">If the request itself fails (e.g., track unavailable or unauthorized), the
-publisher replies with REQUEST_ERROR and leaves the old subscription
-unmodified. If SWITCH_FROM does not identify an active, unpaused subscription,
-the publisher ignores SWITCH_FROM and proceeds normally (subscribers combining
-SWITCH_FROM with FILL_PARAMETERS <span class="bcp14">SHOULD</span> include a bounded LOCATION_FILTER to
-avoid filling from <code>{0, 0}</code> on a race).<a href="#section-3.6-3" class="pilcrow">¶</a></p>
-<p id="section-3.6-4">Otherwise, the publisher typically replies with SUBSCRIBE_OK or
-REQUEST_UPDATE_OK without waiting for the transition point, and the switch
-enters a <strong>pending</strong> state: the publisher continues delivering the old
-subscription and withholds Objects (and any fill fetch stream) on the new
-subscription until the switch executes, fails, or is canceled. At most one
-pending switch may target a given old subscription: a newer SWITCH_FROM
-supersedes an earlier pending one (failing the earlier switch), and targeting
-a subscription that itself has a pending switch fails the new switch via
-PUBLISH_DONE as described below.<a href="#section-3.6-4" class="pilcrow">¶</a></p>
+<p id="section-3.6-1">SWITCH_FROM (<a href="#switch-from" class="auto internal xref">Section 9.19.16</a>) lets a subscriber request a publisher- or
+relay-coordinated transition between two tracks with aligned Group IDs by
+including it in a SUBSCRIBE or REQUEST_UPDATE on the new subscription
+(referencing the old subscription). It is intended for cases where the
+publisher or relay can better choose a clean transition point; subscribers
+that know the exact transition Location or want an immediate switch with no
+coordination delay can manage both subscriptions directly via SUBSCRIBE and
+REQUEST_UPDATE.<a href="#section-3.6-1" class="pilcrow">¶</a></p>
+<p id="section-3.6-2">If the request fails, the publisher replies with REQUEST_ERROR and leaves the
+old subscription unmodified. If SWITCH_FROM does not identify an active,
+unpaused subscription, it is ignored and the request proceeds normally (with
+FILL_PARAMETERS, subscribers <span class="bcp14">SHOULD</span> include a bounded LOCATION_FILTER to avoid
+filling from <code>{0, 0}</code> on a race).<a href="#section-3.6-2" class="pilcrow">¶</a></p>
+<p id="section-3.6-3">Otherwise, the publisher typically replies with SUBSCRIBE_OK or
+REQUEST_UPDATE_OK without waiting for the transition point and the switch
+becomes <strong>pending</strong>: it keeps delivering the old subscription and withholds
+Objects and any fill fetch stream on the new subscription until the switch
+executes, fails, or is canceled. At most one pending switch may target an old
+subscription (a newer SWITCH_FROM supersedes and fails the earlier one), and
+targeting a subscription that is itself pending fails the new switch.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
 <div id="selecting-the-transition-group">
 <section id="section-3.6.1">
           <h4 id="name-selecting-the-transition-gr">
 <a href="#section-3.6.1" class="section-number selfRef">3.6.1. </a><a href="#name-selecting-the-transition-gr" class="section-name selfRef">Selecting the Transition Group</a>
           </h4>
 <p id="section-3.6.1-1">The publisher selects a transition Group <code>N</code> on the new track and ends the old
-subscription at <code>N - 1</code>. At selection time, the minimum <code>N</code> is the greater of
-one more than the highest Group ID started on the old subscription (including
-any fill fetch stream, or <code>0</code> if none) and the start Group of the new
-subscription's active LOCATION_FILTER (from the SWITCH_FROM message or
-previously set, or <code>0</code> if none). If the new subscription's active End Location
-Group is less than this minimum, the switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
+subscription at <code>N - 1</code>. At selection time, <code>N</code> <span class="bcp14">MUST</span> be at least the greater
+of: (1) one more than the highest Group ID started on the old subscription
+(including any fill fetch stream, or <code>0</code> if none), and (2) the new
+subscription's active LOCATION_FILTER start Group (or <code>0</code> if none). <code>N</code> <span class="bcp14">MUST NOT</span> exceed the new subscription's active End Location Group (if any); if no
+such <code>N</code> exists, the switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.6.1-2.1">
-              <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> Wait for the first newly arriving Group <code>N</code> on
-the new track (<code>N &gt; Largest Object.Group</code> at request time, <code>N &gt;= minimum</code>,
-within any active End Location), and commit <code>N</code> when <code>{N, 0}</code> (or Group <code>N</code>'s
-first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> Wait for the first newly arriving Group <code>N</code>
+(<code>N &gt; Largest Object.Group</code> at request time) in range, and commit <code>N</code> when
+<code>{N, 0}</code> (or Group <code>N</code>'s first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.6.1-2.2">
               <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> <code>N &lt;= Largest Object.Group</code> is also allowed (e.g.,
-down-switching behind live). Select the smallest <code>N &gt;= minimum</code> (within any
-active End Location) deliverable from <code>{N, 0}</code> through <code>Largest Object</code>
-(cache or upstream); do not commit <code>N</code> until Group <code>N</code> is ready to send. If
-fetching Group <code>N</code> fails before delivery begins, try a later <code>N</code> or fail the
-switch without modifying the old subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
+down-switching behind live). Select the smallest <code>N</code> in range deliverable
+from <code>{N, 0}</code> through <code>Largest Object</code> (cache or upstream), committing <code>N</code>
+only when Group <code>N</code> is ready to send; if fetching Group <code>N</code> fails before
+delivery begins, try a later <code>N</code> or fail without modifying the old
+subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -3419,29 +3411,27 @@ PUBLISH_STATE_NOTIFY (<a href="#ps-notify" class="auto internal xref">Section 9.
 </li>
             <li class="normal" id="section-3.6.2-2.2">
               <p id="section-3.6.2-2.2.1">If <code>N &gt; 0</code> and <code>N - 1</code> does not precede the old subscription's Start Group,
-updates the old subscription's LOCATION_FILTER to end at <code>N - 1</code> (without
-extending an earlier End Group), resets open streams for Groups <code>&gt;= N</code> with
-<code>CANCELLED</code>, and ends any open fill fetch stream after Group <code>N - 1</code>;
-otherwise, sets <code>PAUSED=1</code> and resets open streams (including any fill fetch
-stream) with <code>CANCELLED</code>. Sends PUBLISH_STATE_NOTIFY on the old subscription.<a href="#section-3.6.2-2.2.1" class="pilcrow">¶</a></p>
+updates old's LOCATION_FILTER to end at <code>N - 1</code> (without extending an
+earlier End Group), resets open streams for Groups <code>&gt;= N</code> with <code>CANCELLED</code>,
+and ends any open fill fetch stream after <code>N - 1</code>; otherwise, sets
+<code>PAUSED=1</code> and resets open streams (including any fill fetch stream) with
+<code>CANCELLED</code>. Sends PUBLISH_STATE_NOTIFY on the old subscription.<a href="#section-3.6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.6.2-3">Delivery order between remaining old Objects (<code>&lt;= N - 1</code>) and new Objects
 (<code>&gt;= N</code>) follows SUBSCRIBER_PRIORITY (<a href="#priorities" class="auto internal xref">Section 5.1</a>).<a href="#section-3.6.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.6.2-4">Switch Timeout bounds the pending state (with FILL_PARAMETERS, FILL_TIMEOUT
-governs the fill stream once opened). If a pending switch cannot complete
-(timeout, lagging track, End Location passed, superseded, or old subscription
-itself pending), the publisher leaves the old subscription unmodified, resets
-any streams opened for the new subscription with <code>CANCELLED</code>, and terminates
-it with PUBLISH_DONE (<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>) carrying <code>SWITCH_FAILED</code> (or
-another applicable code, such as <code>TRACK_ENDED</code> or <code>EXCESSIVE_LOAD</code>).<a href="#section-3.6.2-4" class="pilcrow">¶</a></p>
-<p id="section-3.6.2-5">A subsequent REQUEST_UPDATE on the new subscription with <code>PAUSED=1</code>,
-LOCATION_FILTER, or SWITCH_FROM (or canceling it) cancels a pending switch
-without modifying the old subscription. If the old subscription terminates or
-pauses while pending, the publisher ends the pending state and proceeds
-normally on the new subscription. Relays handle SWITCH_FROM locally across
-downstream subscriptions (subscribing/fetching upstream as needed) and do not
-forward it upstream.<a href="#section-3.6.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.6.2-4">Switch Timeout bounds the pending state (FILL_TIMEOUT governs any fill stream
+once opened). If a pending switch fails (e.g., timeout, lagging track, End
+Location passed, superseded, or pending target), the publisher leaves the old
+subscription unmodified, resets any new streams with <code>CANCELLED</code>, and
+terminates the new subscription with PUBLISH_DONE (<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>)
+using <code>SWITCH_FAILED</code> (or another applicable code, e.g., <code>TRACK_ENDED</code> or
+<code>EXCESSIVE_LOAD</code>).<a href="#section-3.6.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.6.2-5">A REQUEST_UPDATE on the new subscription with <code>PAUSED=1</code>, LOCATION_FILTER, or
+SWITCH_FROM (or canceling it) cancels a pending switch without modifying the
+old subscription. If the old subscription ends or pauses while pending, the
+new subscription proceeds normally. Relays handle SWITCH_FROM locally
+(subscribing/fetching upstream as needed) and do not forward it upstream.<a href="#section-3.6.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
