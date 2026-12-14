@@ -3362,14 +3362,15 @@ unpaused subscription, it is ignored and the request proceeds normally. When
 combining SWITCH_FROM with FILL_PARAMETERS, subscribers <span class="bcp14">SHOULD</span> include a
 LOCATION_FILTER with a Start Location so that if SWITCH_FROM is ignored, the
 fill does not start at <code>{0, 0}</code>.<a href="#section-3.6-2" class="pilcrow">¶</a></p>
-<p id="section-3.6-3">Otherwise, the publisher typically replies with SUBSCRIBE_OK or
-REQUEST_UPDATE_OK without waiting for the transition point and the switch
-becomes <strong>pending</strong>: it keeps delivering the old subscription and withholds
-Objects and any fill fetch stream on the new subscription until the switch
-executes, fails, or is canceled. At most one pending switch may target an old
-subscription: if two SWITCH_FROM messages target the same old subscription,
-the one with the larger message Request ID wins and the other fails. Targeting
-a subscription that is itself <strong>pending</strong> fails the new switch.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
+<p id="section-3.6-3">Otherwise, the publisher replies with SUBSCRIBE_OK or REQUEST_UPDATE_OK
+without waiting for the transition point and the switch becomes <strong>pending</strong>:
+it keeps delivering the old subscription and withholds Objects and any fill
+fetch stream on the new subscription until the switch executes, fails, or is
+canceled. At most one pending switch may target an old subscription: a
+SWITCH_FROM with a smaller message Request ID than another pending or
+previously executed SWITCH_FROM for the same old subscription fails, while a
+larger message Request ID supersedes and fails an existing pending switch.
+Targeting a subscription that is itself <strong>pending</strong> fails the new switch.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
 <div id="selecting-the-transition-group">
 <section id="section-3.6.1">
           <h4 id="name-selecting-the-transition-gr">
@@ -3379,20 +3380,22 @@ a subscription that is itself <strong>pending</strong> fails the new switch.<a h
 subscription at <code>N - 1</code>. At selection time, <code>N</code> <span class="bcp14">MUST</span> be at least the greater
 of: (1) one more than the highest Group ID started on the old subscription
 (including any fill fetch stream, or <code>0</code> if none), and (2) the new
-subscription's active LOCATION_FILTER start Group (or <code>0</code> if none). <code>N</code> <span class="bcp14">MUST NOT</span> exceed the new subscription's active End Location Group (if any); if no
-such <code>N</code> exists, the switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
+subscription's active LOCATION_FILTER resolved start Group (or <code>0</code> if none).
+<code>N</code> <span class="bcp14">MUST NOT</span> exceed the new subscription's active End Location Group (if any);
+if no such <code>N</code> exists, the switch fails.<a href="#section-3.6.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.6.1-2.1">
               <p id="section-3.6.1-2.1.1"><strong>Without FILL_PARAMETERS:</strong> Wait for the first newly arriving Group <code>N</code>
-(<code>N &gt; Largest Object.Group</code> at request time) in range, and commit <code>N</code> when
-<code>{N, 0}</code> (or Group <code>N</code>'s first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
+(<code>N &gt; Largest Object.Group</code>, if any, at request time) in range, and commit
+<code>N</code> when <code>{N, 0}</code> (or Group <code>N</code>'s first available Object) is ready to send.<a href="#section-3.6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.6.1-2.2">
-              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> <code>N &lt;= Largest Object.Group</code> is also allowed.
-Select the smallest <code>N</code> in range deliverable from <code>{N, 0}</code> through <code>Largest
-Object</code>, committing <code>N</code> only when Group <code>N</code> is ready to send; if fetching
-Group <code>N</code> fails before delivery begins, try a later <code>N</code> or fail without
-modifying the old subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.6.1-2.2.1"><strong>With FILL_PARAMETERS:</strong> If the new track has Objects,
+<code>N &lt;= Largest Object.Group</code> is also allowed. Select the smallest <code>N</code> in
+range deliverable from <code>{N, 0}</code> through <code>Largest Object</code> (if any),
+committing <code>N</code> only when Group <code>N</code> is ready to send; if fetching Group <code>N</code>
+fails before delivery begins, try a later <code>N</code> or fail without modifying the
+old subscription.<a href="#section-3.6.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -7411,7 +7414,8 @@ SWITCH_FROM Parameter {
 </div>
 <ul class="normal">
 <li class="normal" id="section-9.19.16-3.1">
-              <p id="section-9.19.16-3.1.1">Existing Request ID: Request ID of the old subscription to switch from.<a href="#section-9.19.16-3.1.1" class="pilcrow">¶</a></p>
+              <p id="section-9.19.16-3.1.1">Existing Request ID: Initial Request ID of the old subscription to switch
+from.<a href="#section-9.19.16-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-9.19.16-3.2">
               <p id="section-9.19.16-3.2.1">Switch Timeout: Maximum time in milliseconds to wait in the pending state. A

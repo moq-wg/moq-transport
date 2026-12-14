@@ -1558,15 +1558,17 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Start Location so that if SWITCH_FROM is ignored, the fill does not
    start at {0, 0}.
 
-   Otherwise, the publisher typically replies with SUBSCRIBE_OK or
+   Otherwise, the publisher replies with SUBSCRIBE_OK or
    REQUEST_UPDATE_OK without waiting for the transition point and the
    switch becomes *pending*: it keeps delivering the old subscription
    and withholds Objects and any fill fetch stream on the new
    subscription until the switch executes, fails, or is canceled.  At
-   most one pending switch may target an old subscription: if two
-   SWITCH_FROM messages target the same old subscription, the one with
-   the larger message Request ID wins and the other fails.  Targeting a
-   subscription that is itself *pending* fails the new switch.
+   most one pending switch may target an old subscription: a SWITCH_FROM
+   with a smaller message Request ID than another pending or previously
+   executed SWITCH_FROM for the same old subscription fails, while a
+   larger message Request ID supersedes and fails an existing pending
+   switch.  Targeting a subscription that is itself *pending* fails the
+   new switch.
 
 3.6.1.  Selecting the Transition Group
 
@@ -1574,20 +1576,22 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    the old subscription at N - 1.  At selection time, N MUST be at least
    the greater of: (1) one more than the highest Group ID started on the
    old subscription (including any fill fetch stream, or 0 if none), and
-   (2) the new subscription's active LOCATION_FILTER start Group (or 0
-   if none).  N MUST NOT exceed the new subscription's active End
-   Location Group (if any); if no such N exists, the switch fails.
+   (2) the new subscription's active LOCATION_FILTER resolved start
+   Group (or 0 if none).  N MUST NOT exceed the new subscription's
+   active End Location Group (if any); if no such N exists, the switch
+   fails.
 
    *  *Without FILL_PARAMETERS:* Wait for the first newly arriving Group
-      N (N > Largest Object.Group at request time) in range, and commit
-      N when {N, 0} (or Group N's first available Object) is ready to
-      send.
+      N (N > Largest Object.Group, if any, at request time) in range,
+      and commit N when {N, 0} (or Group N's first available Object) is
+      ready to send.
 
-   *  *With FILL_PARAMETERS:* N <= Largest Object.Group is also allowed.
-      Select the smallest N in range deliverable from {N, 0} through
-      Largest Object, committing N only when Group N is ready to send;
-      if fetching Group N fails before delivery begins, try a later N or
-      fail without modifying the old subscription.
+   *  *With FILL_PARAMETERS:* If the new track has Objects, N <= Largest
+      Object.Group is also allowed.  Select the smallest N in range
+      deliverable from {N, 0} through Largest Object (if any),
+      committing N only when Group N is ready to send; if fetching Group
+      N fails before delivery begins, try a later N or fail without
+      modifying the old subscription.
 
 3.6.2.  Executing, Failing, and Canceling a Switch
 
@@ -4942,8 +4946,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
      Switch Timeout (vi64),
    }
 
-   *  Existing Request ID: Request ID of the old subscription to switch
-      from.
+   *  Existing Request ID: Initial Request ID of the old subscription to
+      switch from.
 
    *  Switch Timeout: Maximum time in milliseconds to wait in the
       pending state.  A value of 0 indicates an implementation-defined
