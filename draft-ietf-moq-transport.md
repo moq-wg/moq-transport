@@ -1229,9 +1229,10 @@ REQUEST_UPDATE.
 
 If the request fails, the publisher replies with REQUEST_ERROR and leaves the
 old subscription unmodified. If SWITCH_FROM does not identify an active,
-unpaused subscription, it is ignored and the request proceeds normally (with
-FILL_PARAMETERS, subscribers SHOULD include a bounded LOCATION_FILTER to avoid
-filling from `{0, 0}` on a race).
+unpaused subscription, it is ignored and the request proceeds normally. When
+combining SWITCH_FROM with FILL_PARAMETERS, subscribers SHOULD include a
+LOCATION_FILTER with a Start Location so that if SWITCH_FROM is ignored, the
+fill does not start at `{0, 0}`.
 
 Otherwise, the publisher typically replies with SUBSCRIBE_OK or
 REQUEST_UPDATE_OK without waiting for the transition point and the switch
