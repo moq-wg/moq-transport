@@ -1239,7 +1239,7 @@ fails, or is canceled. At most one pending switch may target an old
 subscription: a SWITCH_FROM with a larger message Request ID supersedes an
 existing pending switch, failing it with `SWITCH_FAILED`. A SWITCH_FROM with a
 smaller message Request ID than a pending or executed switch, or targeting a
-subscription that is itself **pending**, fails the new switch with
+subscription that is itself **pending**, fails the new subscription with
 `SWITCH_FAILED`.
 
 ### Selecting the Transition Group
