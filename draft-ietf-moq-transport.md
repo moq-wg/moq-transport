@@ -2379,10 +2379,15 @@ might be handling other subscriptions, to be closed.
 
 ### Caching and Propagation of Request Errors {#relay-request-error}
 
-When all of the upstream requests have failed with a REQUEST_ERROR
-({{message-request-error}}), the Relay rejects the downstream request with its
-own REQUEST_ERROR message.  If at least one of the upstream requests succeeds,
-the Relay uses that and ignores the errors from other upstream requests.
+This section applies to subscriber-initiated requests (`SUBSCRIBE`, `FETCH`,
+`TRACK_STATUS`, `SUBSCRIBE_NAMESPACE`, and `SUBSCRIBE_TRACKS`). Relays MUST NOT
+cache REQUEST_ERROR ({{message-request-error}}) responses to `PUBLISH`,
+`PUBLISH_NAMESPACE`, or `REQUEST_UPDATE`.
+
+When all of the upstream requests have failed with a REQUEST_ERROR, the Relay
+rejects the downstream request with its own REQUEST_ERROR message.  If at least
+one of the upstream requests succeeds, the Relay uses that and ignores the
+errors from other upstream requests.
 
 When rejecting a downstream request due to an upstream REQUEST_ERROR, a Relay
 MAY propagate the upstream Error Code, Error Reason, Retry Interval, and
