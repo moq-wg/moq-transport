@@ -1291,8 +1291,7 @@ with `CANCELLED`, and terminates the new subscription with PUBLISH_DONE
 A REQUEST_UPDATE on the new subscription with `PAUSED=1`, LOCATION_FILTER, or
 SWITCH_FROM cancels a pending switch without modifying the old subscription.
 If the old subscription ends or pauses while pending, the new subscription
-proceeds normally. Relays handle SWITCH_FROM locally and do not forward it
-upstream.
+proceeds normally.
 
 ## Subscribing to Tracks by Prefix {#subscribe-tracks}
 
