@@ -1239,8 +1239,9 @@ REQUEST_UPDATE_OK without waiting for the transition point and the switch
 becomes **pending**: it keeps delivering the old subscription and withholds
 Objects and any fill fetch stream on the new subscription until the switch
 executes, fails, or is canceled. At most one pending switch may target an old
-subscription (a newer SWITCH_FROM supersedes and fails the earlier one), and
-targeting a subscription that is itself **pending** fails the new switch.
+subscription: if two SWITCH_FROM messages target the same old subscription,
+the one with the larger message Request ID wins and the other fails. Targeting
+a subscription that is itself pending fails the new switch.
 
 ### Selecting the Transition Group
 
