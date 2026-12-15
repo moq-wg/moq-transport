@@ -1435,8 +1435,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Because the fill range is specified independently of the
    subscription's Location filter, a subscriber can retrieve a range of
    Groups prior to Largest Object while the subscription itself starts
-   at the Next Group.  If the fill range is empty, or starts after
-   Largest Object, the publisher does not open a fill fetch stream.
+   at the Next Group.  If the fill range starts after Largest Object,
+   the publisher does not open a fill fetch stream.
 
    The fill fetch stream inherits the subscription's parameters,
    including subscriber priority, range filters and authorization;
@@ -1479,11 +1479,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Because there is no REQUEST_ERROR associated with a fill fetch
    stream, the publisher signals a fill failure by resetting the stream;
    it MUST open a fill fetch stream and reset it immediately after the
-   FETCH_HEADER if necessary.  A subscriber can cancel a fill fetch
-   stream independently using STOP_SENDING.  Resetting or cancelling a
-   fill fetch stream, by either endpoint, does not affect the
-   subscription, which continues to deliver objects using subscribe
-   subgroups and datagrams.
+   FETCH_HEADER if necessary, unless the error is INVALID_RANGE (see
+   Section 3.4).  A subscriber can cancel a fill fetch stream
+   independently using STOP_SENDING.  Resetting or cancelling a fill
+   fetch stream, by either endpoint, does not affect the subscription,
+   which continues to deliver objects using subscribe subgroups and
+   datagrams.
 
 3.5.  Joining an Ongoing Track
 
