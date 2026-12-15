@@ -1248,16 +1248,16 @@ The publisher selects a transition Group `N` on the new track and ends the old
 subscription at `N - 1`. At selection time, `N` MUST be greater than any Group
 ID already started on the old subscription (including any fill fetch stream)
 and within the Group range of the new subscription's active LOCATION_FILTER
-(using the resolved start Group if relative). If no such `N` exists, the
+(using the resolved Start Group if relative). If no such `N` exists, the
 switch fails.
 
 * **Without FILL_PARAMETERS:** If the new track already has Objects, `N` MUST
   be greater than `Largest Object.Group` at request time. The publisher waits
   for the first matching Group `N` to arrive on the new track.
-* **With FILL_PARAMETERS:** `N` MAY be less than or equal to `Largest
-  Object.Group`. The publisher selects the smallest matching `N` deliverable
-  from `{N, 0}` through `Largest Object`, or waits for a new Group if none is
-  available.
+* **With FILL_PARAMETERS:** If the new track has Objects, `N` MAY be less
+  than or equal to `Largest Object.Group`. The publisher selects the smallest
+  matching `N` deliverable from `{N, 0}` through `Largest Object`, or waits
+  for a new Group if none is available.
 
 In either case, the publisher does not execute the switch at Group `N` until
 `{N, 0}` (or Group `N`'s first available Object) is ready to send. If
@@ -1268,10 +1268,10 @@ fail the switch.
 
 To execute the switch at Group `N`, the publisher:
 
-* Updates the new subscription's LOCATION_FILTER to start at `{N, 0}` (keeping
-  any active End Location), delivers from `{N, 0}` (opening any fill fetch
-  stream starting at `{N, 0}`; see {{fill-semantics}}), and sends
-  PUBLISH_STATE_NOTIFY ({{ps-notify}}).
+* Updates the new subscription's LOCATION_FILTER Start Location to `{N, 0}`
+  while preserving any active End Location, sends PUBLISH_STATE_NOTIFY
+  ({{ps-notify}}), and begins delivering from `{N, 0}`, opening any fill fetch
+  stream at `{N, 0}` ({{fill-semantics}}).
 * Updates the old subscription's LOCATION_FILTER End Group to `N - 1` without
   extending an earlier End Group, or sets `PAUSED=1` if `N == 0` or `N - 1`
   precedes the old subscription's Start Group. The publisher sends
@@ -4370,8 +4370,8 @@ it has too many active fill fetch streams.
 
 The SWITCH_FROM parameter (Parameter Type 0x24) requests a coordinated switch
 from an existing subscription ({{track-switching}}). It MAY appear in a
-SUBSCRIBE or REQUEST_UPDATE (for a subscription) and is not retained as
-subscription state.
+SUBSCRIBE or REQUEST_UPDATE (for a subscription). It applies only to the
+message that carries it and is not sticky across REQUEST_UPDATEs.
 
 ~~~
 SWITCH_FROM Parameter {
