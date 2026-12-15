@@ -4950,10 +4950,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       timeout, and the publisher MAY enforce a shorter maximum.
 
    When REQUEST_UPDATEs are coalesced (Section 9.5), only the last
-   SWITCH_FROM applies unless canceled by a later coalesced message.  If
-   Existing Request ID equals the new subscription's Request ID or
-   SWITCH_FROM appears with PAUSED=1, the publisher MUST close the
-   session with INVALID_PARAMETER.  SWITCH_FROM sets PAUSED=0 on the new
+   SWITCH_FROM applies, unless a later coalesced message cancels it with
+   PAUSED=1 or LOCATION_FILTER (Section 3.6).  If Existing Request ID
+   equals the new subscription's Request ID or SWITCH_FROM appears with
+   PAUSED=1, the publisher MUST close the session with
+   INVALID_PARAMETER.  SWITCH_FROM sets PAUSED=0 on the new
    subscription.
 
 9.19.17.  EXPIRES Parameter
