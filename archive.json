@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T12:24:29.028487+00:00",
+  "timestamp": "2026-12-15T18:57:30.086295+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -43454,7 +43454,7 @@
       ],
       "body": "To date, numerous discussions have been held to understand and devise meaningful solutions for track switching in MOQT. The following is the list of open issues tagged with the ABR label.\n\n- #259 \nThe challenge involves a publisher providing multiple quality versions of the same content (e.g., 360p and 720p video), where the subscriber needs to receive only the best quality version they can handle. The argument is that the publisher knows what it can send and should decide what to send.\n\n- #370 \nPreviously, we implemented this through a probing track and whenever the subscriber needed a probing test, it would subscribe to this track.\n\n- #471 \nIn client-side ABR streaming, the decision to switch to a higher quality stream can lead to excessive bandwidth usage, potentially causing network congestion and degrading the overall user experience. To address this, the proposed solution introduces a \"Less than Best Effort\" (LBE) mechanism. With LBE, higher-quality (but lower-priority) content is transmitted only if the congestion window (CWND) remains below a specified threshold, such as 1.5 times the Bandwidth-Delay Product (BDP). This approach ensures that LBE data does not compete with or crowd out higher-priority traffic, thereby maintaining network stability and prioritizing essential data delivery.\n\n- #475 \nThere's no effective way to keep two subscriptions with identical priority in sync, which becomes problematic when one subscription experiences delays (such as during transcoding), potentially causing them to drift out of sync and impact the quality of experience, especially for low-latency use cases.\n\n- #534 \nThe author proposes allowing for at least padding unidirectional streams, which can then be used for probing.\n\n- #1101 \nThe issue raises concerns about how to achieve a smooth, gapless switch between two synchronized media tracks in MOQT, such as switching video quality (ABR) or audio languages, using the existing SUBSCRIBE and SUBSCRIBE_UPDATE methods, possibly with track priorities. The goal is to avoid both interruptions and duplicate delivery of the same content during the switch, particularly for live streaming. Previous attempts to address this issue with track priorities have led to conflicting approaches, highlighting ambiguities and limitations in the current protocol. The discussion aims to identify and address these shortcomings and initiate work on protocol improvements to enable reliable and seamless track switching.\n\n**What we have now:**\n\nAs advocates of client-side ABR and server-assisted ABR techniques, we implemented the following:\n- The first ABR demo that used client-side information, such as client bandwidth measured on the client side and some congestion signals, such as late-arriving MOQ groups. \n- Bandwidth probing from the relay to assist the client in doing ABR.\n\nWe also proposed a [solution](https://datatracker.ietf.org/doc/draft-gurel-moq-track-switching/) to merge subscribe and unsubscribe operations and do an atomic track switch on the relay and published our results [here](https://ieeexplore.ieee.org/document/11152184) ([Stockholm interim slides](https://datatracker.ietf.org/meeting/interim-2025-moq-09/materials/slides-interim-2025-moq-09-sessa-track-switching-made-easy-in-media-over-quic-transport-00)). Our results showed advantages of letting the (edge) relay control the switching process.\n\nWe believe that a SWITCH message in MOQT is necessary to address the track switching problem properly and pave the way for developing robust ABR implementations. \n\nThis message ensures smooth transitions between alternative tracks, eliminating any gaps or overlaps in content download and transmission during the switch. It also handles cases where the groups/objects are not necessarily arriving at the relay at the same time.\n\nA demo showing ABR with the current messages and parameters is available [here](https://abr.moqtail.dev/). The same demo, featuring a SWITCH message, will be available soon.",
       "createdAt": "2025-11-04T21:28:11Z",
-      "updatedAt": "2026-10-08T00:25:04Z",
+      "updatedAt": "2026-12-14T19:34:50Z",
       "closedAt": null,
       "comments": [
         {
@@ -49970,7 +49970,7 @@
       ],
       "body": "Is is hop by hop or can an end subscriber send an auth token to an original publisher? What is the overal architecture for authorization. What things can be authorized. When are tokens, re-evaluated. Note tokens can have time and geo ranges. ",
       "createdAt": "2026-06-12T12:52:39Z",
-      "updatedAt": "2026-06-15T02:04:40Z",
+      "updatedAt": "2026-12-14T16:40:31Z",
       "closedAt": null,
       "comments": [
         {
@@ -49986,6 +49986,13 @@
           "body": "Text from 1736:\n\n--\n\nDraft has the text\n\n> Relays that aggregate subscriptions from multiple downstream subscribers MUST ensure each subscriber is independently authorized.\n\nNeed to define way(s) to do that. Currently not implementable.\n\n--\n\nI don't think \"not implementable\" is the correct characterization here, but perhaps \"there are use cases we have for which this model is insufficient\".",
           "createdAt": "2026-06-15T02:04:40Z",
           "updatedAt": "2026-06-15T02:04:40Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Since we have a generic \"how does auth work\" issue, I'll leave this here:\n\nToday an endpoint can provide a token in a \"parent\" request that causes the peer to open \"child\" requests underneath it:\n\n->PUB_NS\n<- SUBSCRIBE\n<- FETCH\n\n-> SUB_TRACKS\n<- PUBLISH\n\nWhat are the requirements on the authorizing peer when:\n\n1) the auth on the parent request expires\n2) the parent request ends for another reason (peer finished it o canceled)\n\nToday the draft says that ending a PUB_NS or SUB_TRACKS does not implicitly terminate \"child\" requests, but once you throw auth in the picture, that doesn't seem as solid.\n\nIn my implementation, I tie the expiration of child requests to the validity of the parent token.  I allow the parent to be terminated and continue the children, but keep the expiration timer running.",
+          "createdAt": "2026-12-14T16:40:31Z",
+          "updatedAt": "2026-12-14T16:40:31Z"
         }
       ]
     },
@@ -50408,12 +50415,11 @@
         "afrind"
       ],
       "labels": [
-        "Extensibility",
-        "BLOCKED"
+        "Extensibility"
       ],
       "body": "Draft say\n\n> New versions of MOQT MUST specify which existing extensions can be\n> used with that version. New extensions MUST specify the existing\n> versions with which they can be used.\n\nneed an IANA table to do this. ",
       "createdAt": "2026-06-14T14:30:26Z",
-      "updatedAt": "2026-12-08T20:12:09Z",
+      "updatedAt": "2026-12-14T16:13:49Z",
       "closedAt": null,
       "comments": [
         {
@@ -50492,6 +50498,13 @@
           "body": "As an individual: version negotiation happens via ALPN, so it's just the existing ALPN IANA table, no?",
           "createdAt": "2026-12-08T20:12:09Z",
           "updatedAt": "2026-12-08T20:12:09Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Ian has a PR that clarifies this - #2072",
+          "createdAt": "2026-12-14T16:13:49Z",
+          "updatedAt": "2026-12-14T16:13:49Z"
         }
       ]
     },
@@ -54352,7 +54365,7 @@
       ],
       "body": "Since we originally discussed using Subscribe ID or Track Alias, Parameters and Track Properties were created.\n\nThere are some known problems with using Track Alias in SUBSCRIBE:\n1) It delays Object delivery if the SUBSCRIBE_OK arrives after the first Object.\n2) In cases when a Track Alias might be reused, it creates complexity, see PR #1856 \n3) It makes resource management of unknown tracks more complex, see https://github.com/englishm/moq-relay-dos/issues/29\n\nMaking Track Alias a Parameter is a fairly straightforward change.",
       "createdAt": "2026-09-01T02:13:17Z",
-      "updatedAt": "2026-12-01T23:49:34Z",
+      "updatedAt": "2026-12-15T18:04:41Z",
       "closedAt": null,
       "comments": [
         {
@@ -54382,6 +54395,13 @@
           "body": "I do think this is an improvement from a latency perspective, since you can immediately use Objects if they use the Request ID, but the new flow control draft (https://datatracker.ietf.org/doc/draft-frindell-moq-subscription-flow-control/) mitigates the buffering issues I was quite concerned about.",
           "createdAt": "2026-10-10T00:09:05Z",
           "updatedAt": "2026-10-10T00:09:05Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Another problem with shared Track Aliases, from #2091: Section 3.1 has the subscriber re-apply filters to work out which subscription an Object belongs to. That fails for a stream that's reset right after its SUBGROUP_HEADER, because there are no Objects to check. If two subscriptions share an alias and their filters meet partway through a group (say A ends at {60, 10} and B starts at {60, 11}), the subscriber can't tell which subscription a reset Group 60 stream belongs to. That breaks PUBLISH_DONE Stream Count accounting, even though the filters don't overlap.\n",
+          "createdAt": "2026-12-15T18:04:41Z",
+          "updatedAt": "2026-12-15T18:04:41Z"
         }
       ]
     },
@@ -56227,11 +56247,11 @@
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [
-        "Needs Discussion"
+        "NotTransport"
       ],
       "body": "The current draft says, in [Section 12.1 (Malformed Tracks)](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#section-12.1-4) of draft-22:\n\n> When a subscriber detects a Malformed Track, it MUST cancel any\n> corresponding subscription or fetches for that Track from that\n> publisher\n\nand\n\n> If a relay detects a Malformed Track, it MUST immediately terminate\n> downstream subscriptions with PUBLISH_DONE and reset any fetch streams\n> with Status Code MALFORMED_TRACK.\n\nI am interested in redundant publishers (two encoders publishing the same Track, see #1037). A relay MUST subscribe to both encoders. If the encoders assign the same IDs but produce one Object differently, the relay MUST treat the Track as Malformed and terminate every downstream subscription. In short, a second encoder makes the Track less available than a single encoder.\n\n#1084 raised the same problem and closed because a relay cannot tell a faulty publisher from a correct one. In my view, both encoders are legitimate. Any consistent choice between them keeps the Track running.\n\nA relay (or an end subscriber) can survive a temporary divergence between publishers. 1/ it can take each Group from the publisher whose copy arrives first and, if the two publishers diverge, ignore the other one until the next Group. Because Groups are join points, the conflict stays within one Group. 2/ cancel only the upstream subscription that delivered the conflicting Object. 3/ each publisher declares its role (for example Main or Backup) as a parameter on PUBLISH or PUBLISH_NAMESPACE, so that every receiver keeps the same copy and knows which publisher to cancel/ignore.\n\nThe subscriber rule is already scoped to \"that publisher\", so a subscriber can cancel the publisher that delivered the conflicting Object and keep the other one. The relay rule removes that option, because the relay must still terminate every downstream subscription. I propose we replace the relay MUST with a SHOULD. If the WG also wants to allow ignoring a diverging publisher until the next Group, the same MUST -> SHOULD should apply to the subscriber.",
       "createdAt": "2026-10-16T11:53:11Z",
-      "updatedAt": "2026-12-08T20:10:21Z",
+      "updatedAt": "2026-12-14T16:17:01Z",
       "closedAt": null,
       "comments": [
         {
@@ -56387,6 +56407,13 @@
           "body": "We discussed the proposal here somewhat briefly on 11/30, in the context of MTI.  I asked if we are planning to close this issue in favor of progressing this as an extension, but @gwendalsimon deferred to Michal, citing an unnamed alternative.  @michalhosna ?",
           "createdAt": "2026-12-08T20:10:21Z",
           "updatedAt": "2026-12-08T20:10:21Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@michalhosna - we plan to close this in favor of the extension on 12/18.  Please +1 or propose an alternate action before then.",
+          "createdAt": "2026-12-14T16:16:47Z",
+          "updatedAt": "2026-12-14T16:16:47Z"
         }
       ]
     },
@@ -56895,7 +56922,7 @@
       "id": "I_kwDOG2Ho4M8AAAABccjMKQ",
       "title": "How does INCLUDE_PROPERTIES interact with Mandatory Track Properties?",
       "url": "https://github.com/moq-wg/moq-transport/issues/2059",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "vasilvv",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -56904,8 +56931,8 @@
       ],
       "body": "The current definition implies that they are not sent, which feels somewhat against the spirit of Mandatory Track Properties.  I don't have an opinion either way, someone who understands the motivation behind both of those features should probably chime in here.\n\n(regardless of what we decide, there should be at least an editorial PR telling you which way it goes)",
       "createdAt": "2026-11-04T13:43:26Z",
-      "updatedAt": "2026-12-09T08:56:34Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-15T17:04:56Z",
+      "closedAt": "2026-12-15T17:04:56Z",
       "comments": [
         {
           "author": "afrind",
@@ -56998,7 +57025,7 @@
       ],
       "body": "If a Fill FETCH would have resulted in REQUEST_ERROR, 3.4.1 says it's supposed to open, and immediately reset the stream. That would require an error code, but none of the codes in the registry seem to fit (as I imagine INVALID_RANGE is the dominant error).\n\nI would actually suggest that it fin the stream with no objects. That is a more robust way to make sure the signal gets there reliably than depending on RESET_STREAM_AT.",
       "createdAt": "2026-11-07T00:22:45Z",
-      "updatedAt": "2026-11-07T01:36:50Z",
+      "updatedAt": "2026-12-15T17:47:27Z",
       "closedAt": null,
       "comments": [
         {
@@ -57055,7 +57082,7 @@
       ],
       "body": "I wrote #2071 to try to clarify how Filter Sets work today, and I find it fairly confusing to do simple things like if you have two FilterSets, removing one of them.\n\nFrom the wire format in `{{subgroup-filter}}`\u2013`{{track-property-filter}}` (lines 4151\u20134228):\n```\nSUBGROUP_FILTER        { Type=0x25, Length, [SetID (8)], [Range ...] }\nOBJECT_PROPERTY_FILTER { Type=0x28, Length, [SetID (8)], [Property Type], [Range ...] }\n```\nBecause `Length` precedes `SetID` and `Property Type`, **`Length = 0` carries neither `SetID` nor `Property Type`**., so you can't remove a SetID or single Property filter.\n\nI've heard from people that most people haven't implemented Filters yet (which seems like a problem as well), and so they haven't hit this yet.\n\nIf we were to change the encoding some options might be:\n---\n\n#### Concrete design options\nDepending on whether you want to keep wire-format changes out of scope for this PR:\n\n| Option | Wire change? | How to remove Set `i` | Tradeoffs |\n|---|---|---|---|\n| **A. Keep Parameter-Type-wide replacement (#1765)** | None | Resend all remaining sets for shared types; `Length=0` for types exclusive to Set `i` | Zero framing churn; clean `REQUEST_UPDATE` coalescing; matches #1765 intent \u2014 but O(N) on relay unsubscribe and asymmetric/error-prone. Needs line 994 restored (*\"including all FilterSets and Property Types\"*) and `### Updating Range Filters` rewritten to match. |\n| **B. Per-entry removal via 0 Ranges** | None (`[Range ...]` is already optional) | Send `Length > 0` with `SetID` (+ `Property Type`) and **0 Ranges** for *each* filter in Set `i` | Fixes `Length=0` contradiction and makes single-filter edits O(1), **but** removing a whole Set still takes one empty parameter per `(Type, Property Type)` in that Set (still not atomic/single-op, still risks accidental widening, and needs per-key coalescing rules). |\n| **C. Container `FILTER_SET` parameter** (like `FILL_PARAMETERS`) | Restructures `0x25\u20130x29` | **1 parameter** (`FILTER_SET { Length=1, SetID=i }`, 3 bytes) | Cleanest semantics overall: atomic set replacement/removal, trivial per-`SetID` coalescing, no repeated `SetID` bytes, and structurally prevents mixing Track and Object filters in one SetID. Higher wire-format churn (which #1801 previously had low appetite for, though that was before writing out update semantics). |\n\n\n---",
       "createdAt": "2026-11-21T00:08:14Z",
-      "updatedAt": "2026-12-01T23:41:18Z",
+      "updatedAt": "2026-12-14T19:22:33Z",
       "closedAt": null,
       "comments": [
         {
@@ -57125,7 +57152,7 @@
       ],
       "body": "According to Sec 3.3.1, \n\n> A publisher MUST NOT send objects from outside the requested range. Because updating filters is asynchronous, subscribers can receive objects outside the current filter.\n\nBut since filters can't be updated on a FETCH, this is in fact an error. Is it a PROTOCOL_VIOLATION or something else?",
       "createdAt": "2026-12-08T19:26:52Z",
-      "updatedAt": "2026-12-08T19:44:34Z",
+      "updatedAt": "2026-12-15T17:47:27Z",
       "closedAt": null,
       "comments": [
         {
@@ -57149,9 +57176,55 @@
       "labels": [],
       "body": "MOQT sessions are long-lived, and a live broadcast can run for hours. Over that time, the connection between a publisher and its relay will occasionally break: a Wi-Fi drop, a mobile handover where QUIC connection migration is not possible, or a short network outage. The draft handles *planned* disconnections well. The publisher can move to a new session make-before-break, ideally without downstream subscribers noticing.\n\nThere is no equivalent for *unplanned* disconnections. When the connection fails without warning, the relay cannot tell a publisher that is about to reconnect from one that has ended its broadcast. So the broadcast is torn down for everyone downstream. This issue proposes a small mechanism that lets a publisher declare that it will try to reconnect. It also describes how the publisher and relay behave while that is happening.\n\n### Problem\n\nSuppose the connection between a publisher and a relay breaks before the publisher has sent PUBLISH\\_DONE, withdrawn its PUBLISH\\_NAMESPACE, or sent GOAWAY. Nothing in the draft tells the relay to wait for the publisher to come back. Section 7.5 lists three ways a downstream subscription ends: the subscriber unsubscribes, the upstream publisher terminates it, or it expires. Loss of the upstream session is not covered. As a result, relays clean up immediately:\n\n- subscribers to the publisher's tracks receive PUBLISH\\_DONE, and\n- subscribers to its namespaces (via SUBSCRIBE\\_NAMESPACE) receive NAMESPACE\\_DONE,\n\neven though the publisher never intended to end the broadcast. If the publisher reconnects a few seconds later, every downstream subscriber has to notice and re-subscribe. Any SUBSCRIBE that arrives during the gap fails with DOES\\_NOT\\_EXIST unless it carries a RENDEZVOUS\\_TIMEOUT.\n\n### Existing mechanisms\n\n- **GOAWAY** (Section 9.2; see also Sections 6.6.1 and 7.7.1): signals a *planned* disconnection. It can only be sent over a working session, so it does not help when the connection fails unexpectedly.\n- **RENDEZVOUS\\_TIMEOUT** (Section 9.19.6): a SUBSCRIBE parameter. It asks the relay to hold a *new* subscription for up to the given number of milliseconds until a publisher appears. The subscriber chooses it, and it does not apply to subscriptions that are already Established.\n- **Idle Connection Handling** (Section 15.6.1): ways to keep a session from hitting the transport idle timeout when no Objects are flowing. Options include QUIC PING frames, periodic REQUEST\\_UPDATE with no modified parameters, or reconnection logic.\n- **PUBLISH\\_STATE\\_NOTIFY** (Section 9.10): a one-way, informative message that a publisher sends on a subscription's stream when the subscription's state changes. It is a natural way to tell subscribers that the upstream publisher is temporarily gone, without ending the subscription.\n\nRelated: #1447 (the RENDEZVOUS\\_TIMEOUT PR, which also discussed reconnection) and #1489 (\"Should there be a Reconnect Timeout?\"). Those discussions considered a wait chosen by the *subscriber*. This proposal lets the *publisher* declare the window instead. Only the publisher knows whether it intends to come back, and for how long it will try.\n\n### Proposal\n\n#### New parameters\n\nA publisher advertises its reconnection policy with two new Message Parameters in PUBLISH and PUBLISH\\_NAMESPACE:\n\n| Parameter | Encoding | Default | Meaning |\n| --- | --- | --- | --- |\n| RECONNECT\\_ATTEMPTS (TBD) | varint, \u2265 0 | 0 | Maximum number of attempts the publisher makes to re-establish the session after an unplanned disconnection |\n| RECONNECT\\_INTERVAL (TBD) | varint, \u2265 1 | 1 | Time in milliseconds between two consecutive attempts |\n\nFrom these, the relay derives a *reconnection window* of at least RECONNECT\\_ATTEMPTS \u00d7 RECONNECT\\_INTERVAL milliseconds. With the default of RECONNECT\\_ATTEMPTS = 0 there is no window, which matches today's behavior.\n\n#### Detecting the disconnection\n\nEither side can detect the loss, for example through a transport error. The two sides usually won't detect it at the same moment. The relay may notice only when the idle timeout expires, and by then the publisher may already have reconnected. In that case the relay briefly sees two sessions publishing the same tracks. It handles them as multiple publishers (Section 7.3) until the old session times out. The relay starts the reconnection window when it detects the loss.\n\n#### Publisher behavior\n\nAfter an unplanned disconnection, a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 tries to establish a new session to the relay. It waits RECONNECT\\_INTERVAL milliseconds before each attempt.\n\n- **While reconnecting:** the publisher keeps trying until it succeeds or has made RECONNECT\\_ATTEMPTS attempts.\n- **Reconnection succeeds:** the publisher sets up publishing as it would on a fresh session (SETUP, then PUBLISH\\_NAMESPACE and/or PUBLISH with authorization), as in Section 7.7.1. PUBLISH carries LARGEST\\_OBJECT as usual.\n    - The first new Object MUST be in a Group whose ID is greater than the Group of the publisher's own Largest Object (Section 3.1.4). That means publishing resumes at or after the Next Group, {Largest Object.Group + 1, 0}.\n    - This rule ensures the publisher never reuses a Location for different content. The relay may already have cached part of the interrupted Group, and a duplicate Object with a different payload makes the track Malformed (Section 7.1).\n    - A publisher with time-based Group IDs can skip ahead and signal the skipped Groups with Prior Group ID Gap (Section 10.8).\n- **All attempts fail:** the publisher stops trying and reports the failure.\n\n#### Relay behavior\n\nSuppose the session to a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 closes unexpectedly. Instead of cleaning up, the relay keeps the publisher's tracks and namespaces alive for the reconnection window.\n\n**During the window:**\n\n- Existing subscriptions stay Established, and the relay does not send PUBLISH\\_DONE. It sends PUBLISH\\_STATE\\_NOTIFY with a new parameter (e.g., UPSTREAM\\_UNAVAILABLE = 1) so subscribers know the publisher is temporarily unreachable. No Objects flow, because none arrive.\n- Namespace subscribers do not receive NAMESPACE\\_DONE for the publisher's namespaces.\n- The relay does not evict cached Objects for the affected tracks because of the disconnection. It can still serve FETCHes from cache, subject to MAX\\_CACHE\\_DURATION (Section 10.3).\n- New SUBSCRIBEs are handled as for a track with no current publisher. This is necessary because a relay must have an Established upstream subscription before it sends SUBSCRIBE\\_OK (Section 7.5).\n    - If the SUBSCRIBE carries RENDEZVOUS\\_TIMEOUT, the relay holds it until the publisher returns or the timeout expires.\n    - Otherwise the relay responds with DOES\\_NOT\\_EXIST.\n- The relay keeps its sessions to downstream subscribers and relays from idling out (Section 15.6.1).\n\n**Publisher reconnects within the window:**\n\n- The relay attaches the new session to the existing state instead of treating it as a new broadcast.\n- For PUBLISH, an existing rule already applies: the relay MUST respond with PUBLISH\\_OK for a Track with Established downstream subscriptions (Section 7.7).\n- For PUBLISH\\_NAMESPACE, the relay sends a SUBSCRIBE to the publisher for each track that still has downstream subscriptions.\n- The relay then sends PUBLISH\\_STATE\\_NOTIFY downstream with UPSTREAM\\_UNAVAILABLE = 0 and LARGEST\\_OBJECT.\n- Downstream Track Aliases do not change, because the relay chose them.\n\n**Window expires:**\n\n- The relay sends PUBLISH\\_DONE to downstream subscribers. It uses a new status code, PUBLISHER\\_UNREACHABLE, or an existing one such as TRACK\\_ENDED.\n- It sends NAMESPACE\\_DONE to namespace subscribers and cleans up as it does today.\n\n### Open questions\n\n1. **One duration instead of two parameters?** The relay cannot see failed attempts, only elapsed time. Each attempt also takes time to fail, for example a handshake timeout, so attempts \u00d7 interval can underestimate how long the publisher actually keeps trying. A single RECONNECT\\_TIMEOUT in milliseconds might be simpler, like RENDEZVOUS\\_TIMEOUT and the GOAWAY Timeout. The publisher would then choose its own retry schedule.\n",
       "createdAt": "2026-12-10T13:02:50Z",
-      "updatedAt": "2026-12-10T13:02:50Z",
+      "updatedAt": "2026-12-14T07:06:46Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@aakashrathee-bbm please go a easy on the AI heavy formatting.  This repo is maintained by humans.  Please see recent issues filed by myself or ianswett for examples.  Please be brief and state only the core problem in the main issue, and save solution proposals for a comment, or a draft PR.\n\nAs for the core issue, I think you are over-reading the specification here:\n\n>  So the broadcast is torn down for everyone downstream. \n\nThis is currently a relay policy choice.\n\nI do think a new error code relays can send downstream when the publisher is lost might be helpful, previously SUBSCRIPTION_ENDED could be used for this but it was removed, and something like PUBLISHER_LOST might be more direct.\n\nThere was also briefly an earlier proposal for a \"reconnect timeout\" (it was in the original #1447 PR, then removed), and forked into https://github.com/moq-wg/moq-transport/issues/1489, which was discussed last year and closed with no action.\n\nIn that proposal,  a subscriber could inform the relay of the amount of time they are willing to be attached to the relay awaiting the publisher to reconnect.",
+          "createdAt": "2026-12-14T07:06:46Z",
+          "updatedAt": "2026-12-14T07:06:46Z"
+        }
+      ]
+    },
+    {
+      "number": 2091,
+      "id": "I_kwDOG2Ho4M8AAAABokCZFQ",
+      "title": "Ambiguous association of Subgroup streams with concurrent subscriptions sharing the same Track Alias",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2091",
+      "state": "CLOSED",
+      "author": "yangfurong",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "## Description\n\n[Section 3.1](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-3.1) of draft-ietf-moq-transport-23 allows multiple concurrent subscriptions to the same Track within a session. The publisher may assign either the same or different Track Aliases to these subscriptions.\n\nHowever, [Section 11.3.1](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-11.3.1) defines the `SUBGROUP_HEADER` without a subscription-specific identifier.\n\nWhen multiple subscriptions share the same Track Alias, a subscriber can determine which Track a Subgroup stream belongs to, but may be unable to determine which subscription caused the publisher to open that stream.\n\nWhile Section 3.1 discusses re-applying subscription filters and deduplicating Objects, several aspects of subscription lifecycle management appear to require an unambiguous association between data streams and subscriptions.\n\n## Example\n\nConsider two concurrent subscriptions to the same Track.\n\n| | Subscription A | Subscription B |\n|---|---|---|\n| Request ID | 0 | 2 |\n| Track Alias | 100 | 100 |\n| Group range | 0\u2013100 | 50\u2013150 |\n| Object Delivery Timeout | 100 ms | 3000 ms |\n\nAn Object in Group 60 matches both subscriptions. According to Section 3.1, the publisher must send the Object once for each matching subscription.\n\nThe publisher opens two separate Subgroup streams.\n\n```text\nPublisher                              Subscriber\n\nSubscription A\n  \u2514\u2500\u2500 Stream 3 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25ba Stream 3\n      Track Alias = 100                Track Alias = 100\n      Group ID = 60                    Group ID = 60\n      Subgroup ID = 0                  Subgroup ID = 0\n\nSubscription B\n  \u2514\u2500\u2500 Stream 7 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25ba Stream 7\n      Track Alias = 100                Track Alias = 100\n      Group ID = 60                    Group ID = 60\n      Subgroup ID = 0                  Subgroup ID = 0\n```\n\nBoth streams can carry identical headers and Objects. The publisher knows which subscription each stream belongs to, but the subscriber has insufficient information to recover that association.\n\nThis raises several questions.\n\n### 1. PUBLISH_DONE Stream Count accounting\n\n[Section 9.9](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-9.9) defines Stream Count on a per-subscription basis and allows the subscriber to remove subscription state once the corresponding number of streams has been processed.\n\nSuppose the publisher opens three streams for Subscription A and five streams for Subscription B.\n\nThe subscriber receives `PUBLISH_DONE` for Subscription A with a Stream Count of 3. Due to network reordering, the first three completed streams all belong to Subscription B and contain Objects matching both subscriptions.\n\nHow can the subscriber determine whether all streams belonging to Subscription A have been processed?\n\nAdditionally, Section 9.9 permits a subscriber to close the session with `PROTOCOL_VIOLATION` if it receives more streams than indicated by Stream Count. How can the subscriber reliably detect this condition when Track Aliases are shared?\n\n### 2. Subscription cancellation and stream cleanup\n\nSection 9.9 recommends that a subscriber send `STOP_SENDING` on streams associated with a subscription when deleting its state.\n\nSuppose Subscription A is cancelled while Subscription B remains active.\n\nHow can the subscriber determine which Subgroup streams should receive `STOP_SENDING` without inadvertently interrupting delivery for Subscription B?\n\nAlthough the publisher knows which streams belong to each subscription and can reset them accordingly, the subscriber does not have equivalent information.\n\n### 3. Reset streams containing only a Subgroup Header\n\n[Section 11.3.2](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-11.3.2) recommends including the stream header in the reliable portion of `RESET_STREAM_AT` so that the receiver can identify the corresponding subscription and account for reset streams when processing `PUBLISH_DONE`.\n\nHowever, when multiple subscriptions share a Track Alias, the Subgroup Header alone might be insufficient to identify the corresponding subscription.\n\nThis ambiguity can arise even with non-overlapping Object ID filters, since a stream reset immediately after its header contains no Object ID against which those filters can be evaluated.\n\nHow should such a stream be accounted for?\n\n### 4. Object delivery and deduplication\n\nSuppose an Object matches both subscriptions, but only one of its two transmitted copies reaches the subscriber because the other stream is reset.\n\nCan the subscriber consider that Object successfully delivered for both subscriptions?\n\nIf so, how does this logical delivery relate to per-subscription stream accounting, particularly when the subscriptions have different delivery timeout parameters?\n\n## Questions for the WG\n\nI understand that Section 3.1 recommends avoiding overlapping subscription filters and that Section 3.1.3 acknowledges ambiguity when Track Aliases are shared.\n\nHowever, sharing Track Aliases and overlapping filters are both permitted by the protocol.\n\n- Is the subscriber expected to maintain an unambiguous association between each Subgroup stream and its originating subscription?\n- If that association cannot be determined, how should the subscriber perform per-subscription stream accounting, cancellation, and cleanup?\n- How should the requirements in Sections 3.1, 9.9, and 11.3.2 be interpreted together in these scenarios?\n\nI'd appreciate clarification from the WG on the intended behavior and whether these ambiguities have been considered in the current design.\n\nRelated discussions: [#1633](https://github.com/moq-wg/moq-transport/issues/1633), [#1775](https://github.com/moq-wg/moq-transport/pull/1775), [#1875](https://github.com/moq-wg/moq-transport/issues/1875).",
+      "createdAt": "2026-12-15T03:16:20Z",
+      "updatedAt": "2026-12-15T18:04:49Z",
+      "closedAt": "2026-12-15T18:04:49Z",
+      "comments": [
+        {
+          "author": "yangfurong",
+          "authorAssociation": "NONE",
+          "body": "After looking through the previous discussions on Track Alias, particularly #350, #1633, and #1875, I'd like to raise a possible direction for discussion.\n\nIt seems to me that there are two distinct concepts involved here:\n\n- **Track identity**, which identifies the content being delivered. A publisher-chosen Track Alias can be useful for application-specific purposes, such as routing, logging, and maintaining consistent track identifiers across sessions.\n- **Subscription identity**, which identifies the delivery relationship between a publisher and a subscriber. This relationship has its own lifecycle, filters, priorities, delivery timeouts, and stream accounting.\n\nWould it make sense to separate these two concepts explicitly in the data plane?\n\nOne possibility would be to make the **Subscription ID mandatory and the Track Alias optional**, using the Request ID of the initial SUBSCRIBE or PUBLISH as the Subscription ID.\n\nFor example, the Subgroup Header could conceptually look like this:\n\n```\nSUBGROUP_HEADER {\n    Type Flags (vi64),\n    Subscription ID (vi64),\n    [Track Alias (vi64),]\n    Group ID (vi64),\n    [Subgroup ID (vi64),]\n    [Publisher Priority (8),]\n}\n```\n\nA similar approach could apply to Object Datagrams.\n\nThis would allow both endpoints to unambiguously associate each transmission with its subscription, while preserving the flexibility for publishers to assign application-specific Track Aliases when useful.\n\nI understand from previous discussions that one motivation for Track Alias is to allow relays to reuse serialized MOQT headers across downstream sessions, avoiding per-subscriber header rewriting.\n\nI'm curious about the practical implications of this optimization. A relay could potentially share the same Object payload buffer across multiple downstream sessions while generating subscription-specific headers. For Subgroup streams, this cost would be incurred only once per stream, although the overhead could be more significant for small datagrams.\n\nAre there deployment scenarios where reusing the entire serialized MOQT header, in addition to the payload, is particularly important? Have there been any performance evaluations of this trade-off?\n\nI'd also be interested in hearing whether the WG has previously considered retaining both identifiers with these distinct semantics, and what concerns or constraints might have led away from such a design.\n\nThanks for any insights!",
+          "createdAt": "2026-12-15T06:29:44Z",
+          "updatedAt": "2026-12-15T06:29:44Z"
+        },
+        {
+          "author": "yangfurong",
+          "authorAssociation": "NONE",
+          "body": "Another perspective worth considering is the consistency of data-plane identification across subscriptions, fetches, and fills.\n\nBoth subscription and fetch represent delivery relationships associated with a Track. For FETCH, the data plane unambiguously identifies the originating request through its Request ID. FILL follows the same model, even allowing multiple concurrent fills within a single subscription to be individually identified.\n\nRegular subscription delivery, however, relies on a Track Alias that may be shared across multiple subscriptions.\n\nCarrying the originating SUBSCRIBE or PUBLISH Request ID on the data plane would provide a consistent identification model across all three delivery mechanisms, while keeping Track identity and delivery context conceptually separate.",
+          "createdAt": "2026-12-15T07:56:27Z",
+          "updatedAt": "2026-12-15T07:56:27Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Closing as a duplicate of #1875, which covers the same underlying problem: a Track Alias doesn't always identify a subscription. Let's continue the discussion there, including whether and how the data plane should carry a subscription identifier. afrind/moq-transport#25 sketches one possible approach.\n",
+          "createdAt": "2026-12-15T18:04:48Z",
+          "updatedAt": "2026-12-15T18:04:48Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -229407,12 +229480,11 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
-        "Editorial",
-        "Parked"
+        "Editorial"
       ],
       "body": "",
       "createdAt": "2026-10-07T16:19:36Z",
-      "updatedAt": "2026-10-26T16:22:18Z",
+      "updatedAt": "2026-12-14T06:41:29Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "564ec7a21a1d2e06911ab15e612f2e4ce510d986",
@@ -229437,6 +229509,13 @@
           "body": "Parked pending the adoption of the URI draft (hopefully soon!)",
           "createdAt": "2026-10-26T16:21:59Z",
           "updatedAt": "2026-10-26T16:21:59Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "moq-uri has been adopted, we should update this to the latest main and merge",
+          "createdAt": "2026-12-14T06:41:29Z",
+          "updatedAt": "2026-12-14T06:41:29Z"
         }
       ],
       "reviews": [
@@ -231008,13 +231087,13 @@
       ],
       "body": "Fixes #1582\n\nOpen questions:\n* Do we want to cache permanent errors and redirects? On one hand, those are the cases where the caching is most efficient; on the other hand, permanently caching those means an incorrect redirect is stuck forever.\n* What is the cache key?  Track makes sense for 99%, but FETCH requests may theoretically vary on other parameters.\n* Does PUBLISH need a different treatment?",
       "createdAt": "2026-10-15T06:43:36Z",
-      "updatedAt": "2026-11-21T20:32:03Z",
+      "updatedAt": "2026-12-14T16:35:33Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "1e8472a201c624c485d70eadf4d3e03f836e4a4e",
+      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
       "headRepository": "vasilvv/warp-draft",
       "headRefName": "redirect-caching",
-      "headRefOid": "7bdcf22f9480164d85bcb19d5e07797189c5d855",
+      "headRefOid": "d7f5fc42d4f5f804a7dbabf9149051ff00057434",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -237083,13 +237162,13 @@
       ],
       "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling a subscription, or sending a `REQUEST_UPDATE` containing `LOCATION_FILTER` or `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening a new one. Leaves `PAUSED=1` fill semantics unchanged per the Nov 30 interim discussion (deferred to a separate PR). Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream inherits the subscription's parameters as updated by the message that triggers the fill (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages that contain `FILL_PARAMETERS`, opening at most one fill fetch stream for the last surviving `FILL_PARAMETERS` (unless superseded by a `LOCATION_FILTER` update without `FILL_PARAMETERS`). Explicitly notes that a subscriber MUST tolerate receiving an in-flight fill fetch stream for a superseded Request ID and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066",
       "createdAt": "2026-11-15T02:44:52Z",
-      "updatedAt": "2026-12-10T19:26:27Z",
+      "updatedAt": "2026-12-14T15:15:14Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "9ea1ec42d70f447a6f5c38326b085fdd0d4bdf7c",
+      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-single-fill-location",
-      "headRefOid": "cbf9cc792441becff732dd2439da51621d3b1e49",
+      "headRefOid": "71d30eeb2a19455f8024d7c8d7952749bc8e233d",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -237503,7 +237582,7 @@
     {
       "number": 2070,
       "id": "PR_kwDOG2Ho4M8AAAABPRdTow",
-      "title": "Best-effort SWITCH_FROM for aligned tracks",
+      "title": "Deterministic SWITCH_FROM for Group-aligned tracks",
       "url": "https://github.com/moq-wg/moq-transport/pull/2070",
       "state": "OPEN",
       "author": "ianswett",
@@ -237513,15 +237592,15 @@
         "Needs Discussion",
         "Design"
       ],
-      "body": "Stacked on #2069 (base branch `ianswett-single-fill-location`); this diff shows only the `SWITCH_FROM` changes.\r\n\r\nAlternative to / simplification of #1674 that scopes `SWITCH_FROM` (`0x24`) to a best-effort hand-off between aligned tracks:\r\n\r\n* **Single-varint wire format:** `SWITCH_FROM` (`0x24`) is a single `varint` containing the Request ID of the old subscription to switch from (dropping the `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`).\r\n* **Publisher/Relay selects the aligned transition Group:** Instead of deriving the switch point mechanically from a subscriber-specified `LOCATION_FILTER` on the new track, the publisher/relay selects the aligned transition Group `N` on the new track (and ends the old subscription at Group `M = N - 1`, or the preceding aligned Group) based on its local view of both tracks and bandwidth, reporting the updated `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\r\n* **Fill:** If the message also carries `FILL_PARAMETERS`, the publisher may pick a transition Group at or before the new track's Largest Object Group; the fill fetch stream opens when the switch executes, with a fill range starting at `{N, 0}`. Without `FILL_PARAMETERS`, `N` is a later Group.\r\n* **Unified failure handling via `PUBLISH_STATE_NOTIFY` (`PAUSED=1`):** Whenever a switch cannot be completed cleanly (whether immediately or after `SUBSCRIBE_OK` / `REQUEST_UPDATE_OK` while evaluating upstream/downstream bandwidth or alignment), the publisher leaves the old subscription unmodified, resets any streams opened for the new subscription, and pauses the new subscription via `PUBLISH_STATE_NOTIFY` with `PAUSED=1`.\r\n\r\nFixes #1354\r\nCloses #1674 ",
+      "body": "Alternative to / simplification of #1674 defining deterministic coordinated track switching via `SWITCH_FROM` (`0x24`) for Group-aligned tracks:\n\n* **Two-varint wire format:** `SWITCH_FROM` (`0x24`) carries `{ Existing Request ID (vi64), Switch Timeout (vi64) }` in milliseconds (`0` = implementation-defined publisher timeout), dropping #1674's `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`.\n* **Group-ID alignment (`N` and `N - 1`) & deterministic selection:** Specifies non-fill switching first, then `FILL_PARAMETERS` (supporting behind-live down-switching while ensuring `N` is greater than any Group already started on the old subscription and within the active `LOCATION_FILTER` Group range). The publisher executes the switch at Group `N` only once `{N, 0}` (or Group `N`'s first available Object) is ready to send, updating both `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\n* **Explicit pending state, timeout, and failure handling:** `Switch Timeout` bounds the pending state; at most one pending switch may target a given old subscription, using the larger message Request ID as a deterministic tiebreaker across streams. Switch failures leave the old subscription unmodified and terminate the new subscription with `PUBLISH_DONE` carrying `SWITCH_FAILED` (`0xA`).\n\nFixes #1354\nCloses #1674",
       "createdAt": "2026-11-15T05:42:48Z",
-      "updatedAt": "2026-12-10T07:09:27Z",
+      "updatedAt": "2026-12-15T01:57:14Z",
       "baseRepository": "moq-wg/moq-transport",
-      "baseRefName": "ianswett-single-fill-location",
-      "baseRefOid": "725fb9ecf4d7b92342712c29e51ee7955d9e4ef8",
+      "baseRefName": "main",
+      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-minimal-switch-from",
-      "headRefOid": "9e6556e764c3cd039133bba694a072ce281f4373",
+      "headRefOid": "d8dd38e886a1cebb42cbc5f8ca1ac651b5b2efe9",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -238033,6 +238112,139 @@
               "updatedAt": "2026-12-10T07:34:48Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeSlGiA",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "yuyou",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T09:26:46Z",
+          "updatedAt": "2026-12-14T09:26:46Z",
+          "comments": [
+            {
+              "originalPosition": 36,
+              "body": "Instead using the SUBSCRIBER_PRIORITY only for switching, would it be more practically useful to define a temporary \"`switch_priority`\" dedicated for the switching period? And it valids only for the switching. It wont affect the the default `SUBSCRIBER_PRIORITY`.\r\n   ",
+              "createdAt": "2026-12-14T09:26:46Z",
+              "updatedAt": "2026-12-14T09:40:16Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeW5vGw",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "fluffy",
+          "authorAssociation": "COLLABORATOR",
+          "state": "CHANGES_REQUESTED",
+          "body": "Appreciate work people are putting into this because I think this is one of the critical use cases that needs to be in.\n\nLet me hit the big problems:\n\n1. This is pretty hard to understand. I think we need to find a much clearer way to describe it\n\n2. It is not deterministic enough that I can write an client applications that uses it and I will know what the relay will do. \n\n3. (related to 2) It not defined what a relays needs to do. \n\n4. It does not deal with any of the error cases or other edge cases \n\nConceptually, the basic approach here seems OK, we just need a bunch of work and rewrite. \n\nThoughts on way forward:\n\nA. Simplify to just group aligned \n\nB. Think hard about Gwendal's use case where relay has received everything but downstream is far behind on on high bandwidth stream and need to switch down to low bandwidth. \n\nC. Figure out a simple way to specify this. Perhaps first with no Fill fetch, then follow with a description of how it works with fill fetch. \n\nD. clean sheet rewrite to make clearer and well specified what relay needs to do. (not best effort)\n\nE. Enumerate and cover edge and error conditions ",
+          "createdAt": "2026-12-14T14:13:50Z",
+          "updatedAt": "2026-12-14T14:13:50Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeZSIVA",
+          "commit": {
+            "abbreviatedOid": "9e6556e"
+          },
+          "author": "zafergurel",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T16:24:21Z",
+          "updatedAt": "2026-12-14T16:24:21Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "+1\r\nIMO, timeout is the missing piece in this PR. ",
+              "createdAt": "2026-12-14T16:24:21Z",
+              "updatedAt": "2026-12-14T16:24:21Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABee5iVg",
+          "commit": {
+            "abbreviatedOid": "3fc58a5"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T22:18:05Z",
+          "updatedAt": "2026-12-14T22:18:05Z",
+          "comments": [
+            {
+              "originalPosition": 9,
+              "body": "```suggestion\nincluding the Request ID of the old subscription in a SUBSCRIBE or REQUEST_UPDATE\non the new subscription. It is intended for cases where the\n```",
+              "createdAt": "2026-12-14T22:18:05Z",
+              "updatedAt": "2026-12-14T22:18:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABee9bZg",
+          "commit": {
+            "abbreviatedOid": "fd32ef2"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T22:22:30Z",
+          "updatedAt": "2026-12-14T22:22:30Z",
+          "comments": [
+            {
+              "originalPosition": 28,
+              "body": "```suggestion\ntargeting a subscription that is itself **pending** fails the new switch.\n```",
+              "createdAt": "2026-12-14T22:22:30Z",
+              "updatedAt": "2026-12-14T22:22:30Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABefpAZw",
+          "commit": {
+            "abbreviatedOid": "9a0b7c9"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-14T23:18:47Z",
+          "updatedAt": "2026-12-14T23:18:47Z",
+          "comments": [
+            {
+              "originalPosition": 27,
+              "body": "```suggestion\nsubscription that is itself **pending**, fails the new subscription with\n```",
+              "createdAt": "2026-12-14T23:18:47Z",
+              "updatedAt": "2026-12-14T23:18:47Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeg-f3A",
+          "commit": {
+            "abbreviatedOid": "dd4098f"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T01:37:15Z",
+          "updatedAt": "2026-12-15T01:37:15Z",
+          "comments": [
+            {
+              "originalPosition": 70,
+              "body": "```suggestion\nIf a switch cannot execute before the Switch Timeout expires or otherwise fails,\n```",
+              "createdAt": "2026-12-15T01:37:15Z",
+              "updatedAt": "2026-12-15T01:37:15Z"
+            }
+          ]
         }
       ]
     },
@@ -238207,7 +238419,7 @@
       ],
       "body": "Promotes `Extension Negotiation` to an `Extensibility` section under `Sessions` and clarifies how extensions and MOQT versions interact:\n\n* **Unnegotiated vs. negotiated extensions:** Distinguishes unnegotiated extension points (Setup Options, Error Detail types, non-mandatory Properties, error codes treated as equivalent to `INTERNAL_ERROR` for that context, `.session` tracks, Reserved Namespaces, and Authorization Payload Types \u2014 which `MAY` still define a Setup Option to signal their use) from hop-by-hop `SETUP`-signaled/negotiated extensions (new Control Message types, Message Parameters including filters, Parameter values, Stream/Datagram types, Object flags, Object Status values, Mandatory Track Properties per #2078, and protocol semantic changes), and notes that extensions cannot change the `SETUP` message format.\n* **Pre-`SETUP` usage and Relay scope:** Preserves `SHOULD NOT` for using negotiated extensions before receiving the peer's `SETUP` (allowing extensions that permit pre-`SETUP` use or cached/out-of-band peer capability knowledge, with the caveat that unsupported use can fail the request or Session), aligns the pipelining note in `SETUP`, and notes that negotiated extensions need to define Relay behavior when adjacent sessions differ in support.\n* **Versions and extensions:** Clarifies that an MOQT version is identified by its negotiated protocol identifier (QUIC ALPN token or WebTransport `WT-Available-Protocols` value, not merely a new specification), explains in plain prose that a new version can build on an earlier version plus required extensions without restating the full protocol, and uses non-normative wording for how extensions and future versions describe compatibility (avoiding an enumeration requirement).\n\nFixes #1681",
       "createdAt": "2026-11-18T23:57:51Z",
-      "updatedAt": "2026-12-03T19:56:06Z",
+      "updatedAt": "2026-12-14T06:53:51Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "2e953e9a6b0c664ec2ffc2d09ff6afad4959d666",
@@ -238282,6 +238494,38 @@
               "body": "I can live with this but I think it would be *much* better to have a separate IANA table for extension that have an ID for the extension and a pointer to the spec that defines it and then we use numbers from that table in the setup to signal/negotiate support.  If values were needed, they could be carried as they are today. ",
               "createdAt": "2026-11-19T19:44:10Z",
               "updatedAt": "2026-11-19T19:46:43Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeQzeBg",
+          "commit": {
+            "abbreviatedOid": "8ba74ec"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Some nits, and there's a heavy AI voice here that we could probably scrub, but I'm conceptually ok with it.",
+          "createdAt": "2026-12-14T06:49:11Z",
+          "updatedAt": "2026-12-14T06:53:51Z",
+          "comments": [
+            {
+              "originalPosition": 58,
+              "body": "I think what you are proposing is a core MOQT SETUP Option \"SUPPORTED_EXTENSIONS = [EXT1, EXT2, ...]\".\r\n\r\nI don't think it's strictly required, but I'm not opposed either.  What we have is similar to e.g. QUIC.",
+              "createdAt": "2026-12-14T06:49:11Z",
+              "updatedAt": "2026-12-14T06:53:51Z"
+            },
+            {
+              "originalPosition": 75,
+              "body": "not merely reads awkwardly",
+              "createdAt": "2026-12-14T06:51:07Z",
+              "updatedAt": "2026-12-14T06:53:51Z"
+            },
+            {
+              "originalPosition": 80,
+              "body": "I question if we need to state this here.  I feel like nothing bad happens if we don't.  Someone will write MOQT v2 and say \"we're using section 1-3, with the following modifications\" or whatever.",
+              "createdAt": "2026-12-14T06:52:48Z",
+              "updatedAt": "2026-12-14T06:53:51Z"
             }
           ]
         }
@@ -238767,7 +239011,7 @@
       "id": "PR_kwDOG2Ho4M8AAAABVPpDcQ",
       "title": "Require Track Properties before INCLUDE_PROPERTIES=0",
       "url": "https://github.com/moq-wg/moq-transport/pull/2085",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -238776,17 +239020,19 @@
       ],
       "body": "Fixes: #2059",
       "createdAt": "2026-12-08T20:22:27Z",
-      "updatedAt": "2026-12-10T20:15:24Z",
+      "updatedAt": "2026-12-15T17:04:59Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "9ea1ec42d70f447a6f5c38326b085fdd0d4bdf7c",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "include-properties-after-receipt",
       "headRefOid": "7806cbce4b50ee4df67eb7576dd95cd2a13d5a03",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-15T17:04:55Z",
+      "mergedAt": "2026-12-15T17:04:55Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "c7cf7aa8cee8716921c80950959e02b254a3f861"
+      },
       "comments": [],
       "reviews": [
         {
@@ -238800,6 +239046,45 @@
           "body": "I can imagine this being a SHOULD NOT, but I'm fine either way",
           "createdAt": "2026-12-10T20:15:15Z",
           "updatedAt": "2026-12-10T20:15:23Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeXdt5Q",
+          "commit": {
+            "abbreviatedOid": "7806cbc"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-14T14:45:23Z",
+          "updatedAt": "2026-12-14T14:45:23Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeZv9xQ",
+          "commit": {
+            "abbreviatedOid": "7806cbc"
+          },
+          "author": "sharmafb",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-14T16:51:04Z",
+          "updatedAt": "2026-12-14T16:51:04Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABea9-Sg",
+          "commit": {
+            "abbreviatedOid": "7806cbc"
+          },
+          "author": "sandarsh",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-14T18:00:05Z",
+          "updatedAt": "2026-12-14T18:00:05Z",
           "comments": []
         }
       ]
@@ -238835,26 +239120,42 @@
       "id": "PR_kwDOG2Ho4M8AAAABVz_IHA",
       "title": "Fix Authorization Payloads heading rendering",
       "url": "https://github.com/moq-wg/moq-transport/pull/2088",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "manugupt1",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Add a blank line before the Authorization Payloads heading. This separates the heading from the preceding Mutual TLS paragraph so the draft renderer can recognize it as a subsection.\n\nValidation: `git diff --check` passed.\n",
       "createdAt": "2026-12-10T16:37:04Z",
-      "updatedAt": "2026-12-10T16:37:05Z",
+      "updatedAt": "2026-12-14T14:14:21Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
       "headRepository": "manugupt1/mike-moq-transport",
       "headRefName": "fix-authorization-payloads-heading",
       "headRefOid": "edc0d48337e87594682ac07e58c5e6bc3095f9a5",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-14T06:43:09Z",
+      "mergedAt": "2026-12-14T06:43:09Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "8082c9a0cecf288f19da0da5efda3cceefddcb27"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABeQvY6Q",
+          "commit": {
+            "abbreviatedOid": "edc0d48"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-14T06:41:56Z",
+          "updatedAt": "2026-12-14T06:41:56Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 2089,
@@ -238924,6 +239225,62 @@
           ]
         }
       ]
+    },
+    {
+      "number": 2090,
+      "id": "PR_kwDOG2Ho4M8AAAABW240EA",
+      "title": "Fold Range Filters into OBJECT_FILTERS and TRACK_FILTERS",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2090",
+      "state": "OPEN",
+      "author": "ianswett",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Filters"
+      ],
+      "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Number of Filters (vi64)` `>= 1` and `Range Filter` entries). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, `Length (vi64)`, optional `Property Type (vi64)`, and one or more `Range`s:\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075",
+      "createdAt": "2026-12-14T19:22:31Z",
+      "updatedAt": "2026-12-14T19:38:21Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "fold-range-filters",
+      "headRefOid": "5caf0a79b562a34e80d53a061ffb958d77f9f38f",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 2092,
+      "id": "PR_kwDOG2Ho4M8AAAABXKIq6Q",
+      "title": "Specify error codes for fill failures and out-of-range FETCH objects",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2092",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
+      "body": "Add an INVALID_RANGE stream reset code.  A publisher uses it to reset a fill fetch stream whose range cannot be satisfied, and a subscriber uses it with STOP_SENDING when it receives an object outside the requested range on a fetch stream.\n\nFixes: #2063\nFixes: #2084",
+      "createdAt": "2026-12-15T17:47:25Z",
+      "updatedAt": "2026-12-15T17:47:37Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "fetch-error-codes",
+      "headRefOid": "a6886107be069ac58eb484a015e9aca7511f6257",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
