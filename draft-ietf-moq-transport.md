@@ -1259,13 +1259,14 @@ switch fails.
   from `{N, 0}` through `Largest Object`, or waits for a new Group if none is
   available.
 
-In either case, the publisher commits `N` only when `{N, 0}` (or Group `N`'s
-first available Object) is ready to send. If fetching Group `N` fails before
-delivery begins, the publisher MAY try a later `N` or fail the switch.
+In either case, the publisher does not execute the switch at Group `N` until
+`{N, 0}` (or Group `N`'s first available Object) is ready to send. If
+fetching Group `N` fails before then, the publisher MAY select a later `N` or
+fail the switch.
 
 ### Executing, Failing, and Canceling a Switch
 
-Once `N` is committed, the publisher:
+To execute the switch at Group `N`, the publisher:
 
 * Updates the new subscription's LOCATION_FILTER to start at `{N, 0}` (keeping
   any active End Location), delivers from `{N, 0}` (opening any fill fetch
