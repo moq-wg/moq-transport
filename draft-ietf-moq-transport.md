@@ -363,25 +363,55 @@ Object Payload: A possibly empty sequence of bytes.
 
 ### Object States
 
-From the perspective of a subscriber or a cache, an Object can be in three
+From the perspective of a subscriber or a cache, an Object can be in four
 possible states:
 
 1. The Object is known to not exist. This state is permanent.  All signals
    that an Object does not exist are authoritative.
-2. The Object is known to exist. From this state, it can transition to not
-   existing, but not vice versa.
-3. The state of the Object is unknown, either because it has not yet been
+2. The Object is known to exist.
+3. The Object is Gone.  The original publisher cannot deliver the Object and
+   will not be able to, but does not know whether it exists.
+4. The state of the Object is Unknown, either because it has not yet been
    received, or it has not yet been produced.
 
+An Object moves to a state when the endpoint receives the Object or a signal of
+that state.  When a cached Object or state expires (see {{max-cache-duration}}),
+the Object returns to Unknown.
+
+~~~
+                   +---------+
+                   | Unknown |
+                   +---------+
+                    |   |   |
+        +-----------+   |   +-----------+
+        |               v               |
+        |           +-------+           |
+        |           | Gone  |           |
+        |           +-------+           |
+        |            |     |            |
+        |      +-----+     +-----+      |
+        v      v                 v      v
+    +----------------+     +----------------+
+    |     Exists     |     | Does Not Exist |
+    +----------------+     +----------------+
+
+Transitions to Unknown after cache expiry are not shown
+~~~
+{: #object-state-diagram title="Object States as observed by the receiver"}
+
 A gap in the observed Object IDs does not by itself convey any information about
-the skipped Objects. Skipped Objects remain in the unknown state until they are
+the skipped Objects. Skipped Objects remain in the Unknown state until they are
 received or their non-existence is signalled, for example in a FETCH stream (see
 {{fetch-header}}) or via a Prior Object ID Gap (see {{prior-object-id-gap}}).
 
-Since Objects can be delivered out of order, an endpoint can receive an Object
-after it has already recorded that the Object does not exist (e.g., via a FETCH
-gap from one source and delayed delivery via a subscription).  This is not a
-protocol error and the Track is not malformed.
+A publisher MUST NOT signal that an Object does not exist unless it knows the
+Object has never existed and never will; otherwise it signals that the Object is
+Gone or Unknown.  For example, a publisher that restarts without state and
+resumes a Track at a new Group, or that retains only recent history, signals
+earlier Objects as Gone in FETCH responses.  Only the original publisher
+originates Gone (see {{relay-fetch-handling}}).  Because another source can
+still hold a Gone Object, receiving an Object that was recorded as Gone or
+Unknown is not an error.
 
 Whenever the publisher communicates that certain objects do not exist, this
 fact is expressed as a contiguous range of non-existent objects and
@@ -429,11 +459,11 @@ When assigning Objects to different Subgroups, the Original Publisher makes a
 reasonable tradeoff between having an optimal mapping of Object relationships in
 a Group and minimizing the number of streams used.
 
-When the Original Publisher opens a new subgroup, it MUST set the FIRST_OBJECT
-bit ({{subgroup-header}}) to indicate that the first object in the subgroup
-stream is the first object ever published in that subgroup. A relay forwarding a
-subgroup that begins with the first object ever published in that subgroup MUST
-set the FIRST_OBJECT bit.
+When the Original Publisher publishes the first object in a new subgroup, it
+MUST set the FIRST_OBJECT bit ({{subgroup-header}}) to indicate that the object
+is the first object ever published in that subgroup. A relay forwarding the
+first object ever published in a subgroup MUST set the FIRST_OBJECT bit on that
+object.
 
 ## Groups {#model-group}
 
@@ -528,7 +558,10 @@ namespaces without breaking older implementations.
 A Track Namespace whose first field is exactly `.` (a single period, 0x2e)
 is reserved and MUST NOT be used for any purpose; endpoints MUST NOT publish
 tracks or namespaces under it and MUST reject requests referencing it with
-DOES_NOT_EXIST.
+REQUEST_ERROR, using error code UNINTERESTED for PUBLISH and PUBLISH_NAMESPACE
+and DOES_NOT_EXIST otherwise.  An endpoint MUST ignore a NAMESPACE or
+NAMESPACE_DONE whose full Track Namespace (prefix and suffix) has `.` as its
+first field.
 
 ## Scope {#track-scope}
 
@@ -647,8 +680,8 @@ Either endpoint can initiate a subscription to a track without exchanging any
 prior messages other than SETUP.  Relays MUST NOT send any PUBLISH messages
 without knowing the client is interested in and authorized to receive the
 content. The communication of intent and authorization can be accomplished by
-the client sending SUBSCRIBE_NAMESPACE, or conveyed in other mechanisms out of
-band.
+the client sending SUBSCRIBE_TRACKS ({{subscribe-tracks}}), or conveyed in
+other mechanisms out of band.
 
 An endpoint MAY SUBSCRIBE to a Track it is publishing, though only Relays are
 required to handle such a SUBSCRIBE.  Such self-subscriptions are identical to
@@ -795,7 +828,10 @@ The publisher MUST send exactly one FETCH_OK or FETCH_ERROR in response to a
 FETCH.  The FETCH_OK or FETCH_ERROR can come at any time relative to object
 delivery.  The publisher MAY send Objects in response to a FETCH before the
 FETCH_OK message is sent, but the FETCH_OK MUST NOT be sent until the publisher
-knows whether `Largest Object` is within the requested range.
+knows whether `Largest Object` is within the requested range.  A subscriber can
+parse Objects on the FETCH data stream before receiving FETCH_OK, but cannot
+interpret Object Properties
+that can depend upon Track Properties until it has received the Track Properties.
 
 If no Objects have been published for the track or Start Location is greater
 than the `Largest Object` ({{largest-object}}) the publisher MUST return
@@ -827,7 +863,7 @@ not have the Object in cache).
 Unless the request included Range Filters (see {{range-filters}}), any gaps in
 the Group and Object IDs in the response stream that are not otherwise marked
 indicate objects that do not exist (see {{object-states}}).  When one or more
-Range Filters are present, unmarked gaps indicate objects in the unknown state.
+Range Filters are present, unmarked gaps indicate objects in the Unknown state.
 
 In this section, End Location refers to the LARGEST_OBJECT in FETCH_OK if
 present, and the requested End Location otherwise (see {{fetch}}).
@@ -849,33 +885,37 @@ by a FIN.
 
 When the cause of the gap differs from the default, the publisher marks the range
 of Objects it will not serialize with an End of Range indicator (see
-{{end-of-range}}), identifying those Objects as non-existent, unknown, or timed
-out.  A publisher SHOULD NOT use `End of Non-Existent Range` in a FETCH response
+{{end-of-range}}), identifying those Objects as non-existent, Unknown, Gone, or
+timed out.  A publisher SHOULD NOT use `End of Non-Existent Range` in a FETCH response
 except to split a range of Objects that will not be serialized into those that are
-known not to exist and those with unknown or timed out status.  The publisher
-MUST follow an Object known to end the Track with `End of Track`, and MUST
-follow the last Object in the response with `End of Group` if it is known to
-end its Group (see {{end-of-range}}).
+known not to exist and those with Unknown, Gone or timed out status.  The
+publisher MUST follow an Object known to end the Track with `End of Track`, and
+MUST follow the last Object in the response with `End of Group` if it is known
+to end its Group (see {{end-of-range}}).
 
 If a Publisher receives a FETCH with a range that includes one or more Objects
-with unknown state, it indicates the range of unknown Objects (`End of Unknown
+with Unknown state, it indicates the range of Unknown Objects (`End of Unknown
 Range`, see {{end-of-range}}) and continues serving other known Objects.
 
-### Relay Fetch Handling
+### Relay Fetch Handling {#relay-fetch-handling}
 
 A relay that has cached objects from the beginning of the range MAY start
 sending objects immediately in response to a FETCH.  When a relay encounters
 Objects within the requested range that are not immediately available and have
-unknown status, it issues one or more upstream FETCHes to retrieve them.
+Unknown status, it issues one or more upstream FETCHes to retrieve them.  It
+does not issue upstream FETCHes for Objects it has cached as Gone or as not
+existing.
 
-If an upstream FETCH fails, the relay indicates the range of unknown Objects,
+If an upstream FETCH fails, the relay indicates the range of Unknown Objects,
 as described above, unless the Track is malformed (see {{malformed-tracks}}).
+A relay MUST NOT signal Objects as Gone unless it received that signal from
+upstream.
 
-The Fill Timeout (see {{fill-timeout}}) represents a total budget
-for all upstream FETCHes generated by a single request. If the budget is
-exhausted, the relay reports any remaining unavailable Objects as Timed-Out gaps
-(`End of Timed-Out Range`, see {{end-of-range}}) and continues delivering
-available Objects in the range.
+The Fill Timeout (see {{fill-timeout}}) bounds the total time spent on all
+upstream FETCHes generated by a single request. If it is exhausted, the relay
+reports any remaining unavailable Objects as Timed-Out gaps (`End of Timed-Out
+Range`, see {{end-of-range}}) and continues delivering available Objects in the
+range.
 
 ### Fetch State Management
 
@@ -920,9 +960,8 @@ A Location Filter on a subscription is always valid, even if it specifies a
 range entirely before Largest Object.
 
 Note that due to network reordering or prioritization, relays can receive
-Objects with Locations smaller than `Largest Object` after the filter is
-processed, but these Objects do not pass a filter that starts at the Next
-Object.
+Objects with Locations smaller than `Largest Object` after a `Next Object`
+filter is processed, but these Objects do not pass that filter.
 
 A publisher MUST NOT send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
@@ -934,39 +973,42 @@ advances past the end of the current Location Filter.
 ### Range Filters {#range-filters}
 
 Range Filters are parameters in SUBSCRIBE, FETCH, or SUBSCRIBE_TRACKS that
-tell a publisher to filter tracks (via TRACK PROPERTY FILTER) and objects
-according to subscriber-provided criteria.  Range filters are specified as
+tell a publisher to filter tracks (via TRACK_PROPERTY_FILTER) and objects
+according to subscriber-provided criteria.  Range Filters are specified as
 ranges of integer values in Track and Object Properties and other
 Object header fields (Subgroup ID, Object ID, and Publisher Priority).
 There are five Range Filter parameter types, 0x25-0x29.  They share the
 encoding specified in {{range-filter-structure}}.
 
-An object matches the filter if its value falls within any Range (i.e., Ranges
-are OR'd within a filter parameter).
+A Track or Object matches a Range Filter parameter if its value falls within
+any Range in that parameter (i.e., Ranges are OR'd within a single filter
+parameter).
 
-Each Range Filter parameter carries a SetID, which identifies the set of
-filters it belongs to.  Filter parameters with the same SetID are AND'd;
-distinct SetIDs are OR'd.  The final result is SetID=0 OR SetID=1 OR
-... SetID=255, where each SetID=i is the AND of all filter parameters
-carrying that SetID.
+One or more Range Filters can be grouped into a FilterSet, and a Track or
+Object passes the Range Filters if it passes any FilterSet.  For details on
+FilterSets and how Range Filters are updated, see {{filter-sets}} and
+{{updating-range-filters}}.
 
-The Track Property filter parameter MAY appear multiple times in a
-SUBSCRIBE_TRACKS message or REQUEST_UPDATE for it.
-All other filter parameters MAY appear multiple times in a FETCH, SUBSCRIBE,
-SUBSCRIBE_TRACKS, or REQUEST_UPDATE (on a subscription, from the subscriber only)
-message.  If the same combination of Parameter Type, SetID, and Property Type
-(only in the Track and Object Property Filters) repeat in any message,
-an endpoint MUST reject this with REQUEST_ERROR with error code INVALID_FILTER.
+The Track Property Filter parameter MAY appear multiple times in a
+SUBSCRIBE_TRACKS message or a REQUEST_UPDATE for it.
+All other Range Filter parameters MAY appear multiple times in a FETCH,
+SUBSCRIBE, SUBSCRIBE_TRACKS, or REQUEST_UPDATE (on a subscription, from the
+subscriber only) message.  If a Range Filter parameter has a Length of 0 and
+another instance of the same Parameter Type appears in the same message (or
+within the same FILL_PARAMETERS), or if the same combination of Parameter Type,
+SetID, and Property Type (for Track and Object Property Filters) appears more
+than once in the same message (or within the same FILL_PARAMETERS), an endpoint
+MUST reject the request with REQUEST_ERROR with error code INVALID_FILTER.
 
-In REQUEST_UPDATE, Length of 0 removes the filter; non-zero replaces it
-entirely.  If a filter parameter is omitted from REQUEST_UPDATE, it is
-unchanged.  If omitted from other messages, the default is no filter.
+If a Range Filter parameter is omitted from a SUBSCRIBE, FETCH, or
+SUBSCRIBE_TRACKS message, the default is no filter for that Parameter Type.
 
 Range Filters are only allowed if the setup option MAX_FILTER_RANGES
-is non-zero, which limits the total number of Ranges allowed
-in all Range Filter parameters for a given subscription or fetch.
-If this limit is exceeded, an endpoint MUST reject this with REQUEST_ERROR
-with error code INVALID_FILTER.
+is non-zero, which limits the total number of Ranges allowed concurrently
+across all active Range Filter parameters for a given subscription, fetch, or
+SUBSCRIBE_TRACKS request.  If a Range Filter parameter is received when
+MAX_FILTER_RANGES is 0, or if this limit is exceeded, an endpoint MUST reject
+the request with REQUEST_ERROR with error code INVALID_FILTER.
 
 The Track Property Filter can be used in SUBSCRIBE_TRACKS to filter PUBLISH
 messages with required Track Property types and values.  PUBLISH messages
@@ -976,6 +1018,79 @@ will not be forwarded nor will any Objects.
 The Object Property Filter can be used to filter Objects with required
 Object Property types and values.  It only filters Object Properties,
 and does not evaluate Track Properties in PUBLISH messages.
+
+#### FilterSets {#filter-sets}
+
+FilterSets group Range Filters into boolean combinations of Track Properties
+(via TRACK_PROPERTY_FILTER) or of Object Properties and Object header fields.
+
+Each Range Filter parameter with a non-zero Length carries an 8-bit SetID
+(0-255) identifying its FilterSet.  Track Property FilterSets and Object Range
+FilterSets are numbered independently; carrying the same SetID in a
+SUBSCRIBE_TRACKS message does not combine them.  Multiple SetIDs express an OR
+of distinct conjunctions (for example, when a relay aggregates subscribers with
+different filters onto one upstream subscription).
+
+Track Property FilterSets and Object Range FilterSets are each evaluated as
+follows:
+
+* Ranges within a single Range Filter parameter are OR'd.
+* Active Range Filter parameters with the same SetID are AND'd to form a
+  FilterSet.
+* Active FilterSets (SetIDs with at least one active Range Filter) are OR'd.
+
+A SetID with no active Range Filters has no active FilterSet and does not match.
+If there are no active Track Property Filters, all Tracks pass; if there are no
+active Object Range Filters, all Objects pass.
+
+#### Updating Range Filters {#updating-range-filters}
+
+A subscriber can add, modify, or remove Range Filters on a subscription or
+SUBSCRIBE_TRACKS request via REQUEST_UPDATE ({{message-request-update}}).
+Updates apply per Parameter Type across all FilterSets and Property Types:
+
+* Omitting a Parameter Type leaves its existing filters unchanged.
+* Including one or more non-zero Length instances replaces all existing
+  filters of that Parameter Type; omitted SetIDs and Property Types are
+  removed.
+* Including a Length of 0 removes all filters of that Parameter Type.
+
+MAX_FILTER_RANGES applies to the resulting active Ranges after the update.
+To remove a FilterSet, the subscriber must update every Parameter Type it used
+(resending remaining FilterSets for shared types and sending Length=0 for types
+used only by that FilterSet); otherwise, the omitted Parameter Types leave that
+SetID active with a wider match.
+
+For example, starting from FilterSet 0 (Subgroup 1 AND Object Property 0x78=0):
+
+~~~
+SUBGROUP_FILTER         SetID=0  Range=1
+OBJECT_PROPERTY_FILTER  SetID=0  Property=0x78  Range=0
+~~~
+
+Add FilterSet 1 (Subgroup 4 AND Priority 200..255), retaining SetID=0's
+SUBGROUP_FILTER and leaving OBJECT_PROPERTY_FILTER unchanged:
+
+~~~
+SUBGROUP_FILTER  SetID=0  Range=1
+SUBGROUP_FILTER  SetID=1  Range=4
+PRIORITY_FILTER  SetID=1  Range=200..255
+~~~
+
+Update SetID=0's Property 0x78 filter to 0..1 (any other active
+OBJECT_PROPERTY_FILTER would also need to be re-included):
+
+~~~
+OBJECT_PROPERTY_FILTER  SetID=0  Property=0x78  Range=0..1
+~~~
+
+Remove FilterSet 1 by resending SUBGROUP_FILTER without SetID=1 and clearing
+PRIORITY_FILTER:
+
+~~~
+SUBGROUP_FILTER  SetID=0  Range=1
+PRIORITY_FILTER  Length=0
+~~~
 
 ### Combining Filters
 
@@ -1010,8 +1125,8 @@ REQUEST_UPDATE_OK.
 Because the fill range is specified independently of the subscription's
 Location filter, a subscriber can retrieve a range of Groups prior to
 `Largest Object` while the subscription itself starts at the Next Group.  If
-the fill range is empty, or starts after Largest Object, the publisher does not
-open a fill fetch stream.
+the fill range starts after Largest Object, the publisher does not open a fill
+fetch stream.
 
 The fill fetch stream inherits the subscription's parameters, including
 subscriber priority, range filters and authorization; parameters carried inside
@@ -1049,7 +1164,8 @@ The publisher signals that the fill is complete by closing the stream with a
 FIN once all objects in the fill range have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it MUST open a fill fetch stream and reset
-it immediately after the FETCH_HEADER if necessary.  A subscriber can cancel a
+it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
+(see {{fill-semantics}}).  A subscriber can cancel a
 fill fetch stream independently using STOP_SENDING.  Resetting or
 cancelling a fill fetch stream, by either endpoint, does not affect the
 subscription, which continues to deliver objects using subscribe subgroups and
@@ -1110,10 +1226,9 @@ by the subscriber.
 A SUBSCRIBE_TRACKS with zero Track Namespace fields indicates the subscriber
 is requesting a Subscription for all Tracks from the publisher.
 
-SUBSCRIBE_TRACKS is not required for a publisher to send PUBLISH messages to
-a subscriber.  It is useful, for example, when the subscriber does not know
-the exact names of the tracks it wants, or when those tracks will be
-published.
+SUBSCRIBE_TRACKS allows a subscriber to request PUBLISH messages.  It is
+useful, for example, when the subscriber does not know the exact names of the
+tracks it wants, or when those tracks will be published.
 
 The publisher will respond with SUBSCRIBE_TRACKS_OK or SUBSCRIBE_TRACKS_ERROR
 on the response half of the stream. If the subscriber receives any message
@@ -1148,7 +1263,7 @@ the resulting Subscriptions can be filtered by any Range Filter.
 ### Parameters on SUBSCRIBE_TRACKS {#parameters-on-subscribe-tracks}
 
 The parameters that can appear in SUBSCRIBE_TRACKS are listed in
-{{message-subscribe-tracks}}.  AUTHORIZATION_TOKEN and TRACK_PROPERTY_FILTER
+{{message-subscribe-tracks}}.  AUTHORIZATION_PAYLOAD and TRACK_PROPERTY_FILTER
 apply to the SUBSCRIBE_TRACKS itself.  The publisher uses the others as the
 initial Subscription parameters when a PUBLISH is sent as a result of
 SUBSCRIBE_TRACKS, and includes those in the PUBLISH.
@@ -1191,35 +1306,46 @@ SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
 understand, it MUST NOT process or forward that track:
 
 * For PUBLISH messages: the subscriber MUST respond with PUBLISH_ERROR with
-  error code UNSUPPORTED_EXTENSION.
+  error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For SUBSCRIBE_OK messages: the subscriber MUST cancel the subscription
   (see {{request-cancellation}}).  If the subscriber is a relay with pending
   downstream subscribers, it MUST send SUBSCRIBE_ERROR with error code
-  UNSUPPORTED_EXTENSION to the downstream subscribers.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream subscribers.
 
 * For FETCH_OK messages: the subscriber MUST cancel the fetch
   (see {{request-cancellation}}).  If the subscriber is a relay and has not yet
   sent a FETCH_OK or FETCH_ERROR downstream, it MUST send FETCH_ERROR with
-  error code UNSUPPORTED_EXTENSION to the downstream fetch requester.  If the
-  relay has already forwarded data on a fetch stream, it MUST reset the stream.
+  error code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream fetch
+  requester.  If the relay has already forwarded data on a fetch stream, it MUST
+  reset the stream.
 
 * For TRACK_STATUS_OK messages: if the subscriber is a relay with pending
   downstream TRACK_STATUS requests, it MUST send TRACK_STATUS_ERROR with error
-  code UNSUPPORTED_EXTENSION to the downstream requesters.
+  code UNSUPPORTED_MANDATORY_TRACK_PROPERTY to the downstream requesters.
 
-A publisher that knows a subscriber does not support a Mandatory Track Property
-SHOULD take the following action:
+A specification that defines a Mandatory Track Property MUST also define a
+Setup Option ({{extension-negotiation}}) that an endpoint sends to declare
+support for that property.
+
+If a track has a Mandatory Track Property and the publisher has not received
+a Setup Option indicating support for that property, the publisher MUST take
+the following action:
 
 * For SUBSCRIBE: respond with SUBSCRIBE_ERROR with error code
-  UNSUPPORTED_EXTENSION.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
-* For FETCH: respond with FETCH_ERROR with error code UNSUPPORTED_EXTENSION.
+* For FETCH: respond with FETCH_ERROR with error code
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For TRACK_STATUS: respond with TRACK_STATUS_ERROR with error code
-  UNSUPPORTED_EXTENSION.
+  UNSUPPORTED_MANDATORY_TRACK_PROPERTY.
 
 * For PUBLISH: do not publish the track to that subscriber.
+
+If a publisher violates this requirement, the subscriber might deliver or
+forward Objects received before FETCH_OK ({{fetch}}) before learning that the
+track has a Mandatory Track Property it does not understand.
 
 # Publisher and Namespace Discovery {#track-discovery}
 
@@ -1322,7 +1448,7 @@ namespace that falls within an active SUBSCRIBE_NAMESPACE prefix. This
 occurs when SUBSCRIBE_NAMESPACE or its response is in flight at the same time
 as a PUBLISH_NAMESPACE, or when an original publisher sends PUBLISH_NAMESPACE
 to advertise namespaces within the prefix being discovered. Such a
-PUBLISH_NAMESPACE is valid and MAY carry an AUTHORIZATION TOKEN parameter.
+PUBLISH_NAMESPACE is valid and MAY carry an AUTHORIZATION_PAYLOAD parameter.
 Its lifetime is independent of the SUBSCRIBE_NAMESPACE stream.
 
 A SUBSCRIBE_NAMESPACE is cancelled as described in
@@ -1845,7 +1971,7 @@ the type of the stream.
 |------------:|:------------------------------------------------|
 | 0x05        | FETCH_HEADER  ({{fetch-header}})                |
 |-------------|-------------------------------------------------|
-| 0b0XX1XXXX  | SUBGROUP_HEADER  ({{subgroup-header}})          |
+| 0b00X1XXXX  | SUBGROUP_HEADER  ({{subgroup-header}})          |
 |-------------|-------------------------------------------------|
 | 0x2F00      | SETUP ({{message-setup}})                       |
 |-------------|-------------------------------------------------|
@@ -1935,13 +2061,12 @@ The Application MUST NOT publish tracks or namespaces whose first
 field is `.session`. Relays MUST NOT forward requests for session-level
 tracks and namespaces to other sessions.
 
-The empty track name in the `.session` namespace is defined to not exist.
-A request with a Track Namespace whose first field is `.session` and an
-empty Track Name MUST be rejected with DOES_NOT_EXIST.
-
-An endpoint that receives a request for an unrecognized session-level track
-or namespace MUST reject it with REQUEST_ERROR using error code
-DOES_NOT_EXIST rather than passing it to the Application.
+An endpoint that receives a request other than PUBLISH or PUBLISH_NAMESPACE
+for an unrecognized session-level track or namespace MUST reject it with
+REQUEST_ERROR using error code DOES_NOT_EXIST rather than passing it to the
+Application.  A PUBLISH, PUBLISH_NAMESPACE, NAMESPACE or NAMESPACE_DONE for an
+unrecognized session-level track or namespace is passed to the Application,
+which can handle it as it sees fit.
 
 The track names and namespaces available under the `.session` namespace are
 defined by extensions to this specification and registered with IANA (see
@@ -2011,34 +2136,29 @@ For the purposes of this specification, a coordinated set of relays are treated
 as a single MOQT relay.  How relays within such a set interconnect, and use
 cases built on relay to relay communication, are out of scope.
 
-## Caching Relays
+## Caching Relays {#caching-relays}
 
 Relays MAY cache Objects, but are not required to.
 
 A caching relay saves Objects to its cache identified by the Object's Full Track
-Name, Group ID and Object ID. If multiple objects are received with the same
-Full Track Name, Group ID and Object ID, Relays MAY ignore subsequently received
-Objects or MAY use them to update certain cached fields. Implementations that
-update the cache need to protect against cache poisoning.  The only Object
-fields that can be updated are the following:
-
-1. Object can transition from existing to not existing in cases where the
-   object is no longer available.
-2. Object Properties can be added, removed or updated, subject
-   to the constraints of the specific property.
+Name, Group ID and Object ID. When a relay receives a duplicate Object or Track
+Properties for a cached Track, it MAY update the cached Properties, in which
+case it MUST replace all cached Properties with the newly received set and MUST
+NOT merge sets of Properties.
 
 An endpoint that receives a duplicate Object with a different Delivery
-Mode, Subgroup ID, Priority or Payload MUST treat the track as Malformed.
+Mode, Subgroup ID, Priority, Immutable Properties or Payload MUST treat the
+track as Malformed.
 
 For ranges of objects that do not exist, relays MAY change the representation
 of a missing range to a semantically equivalent one.  For instance, a relay may
-change an End-of-Group="Y" Subgroup Header to an equivalent object with an End
-of Group status, or a Prior Group ID Gap property could be removed in FETCH,
+replace the `END_OF_GROUP` bit on an Object with an End of Group status on the
+following Object ID, or a Prior Group ID Gap property could be removed in FETCH,
 where it's redundant.
 
-As described in {{model-object}}, an endpoint can receive an Object after it has
-already recorded that the Object does not exist.  A caching relay SHOULD NOT
-cache or forward the Object in this case.
+A relay MAY cache that a range of Objects is Gone (see {{object-states}}).  If
+it later receives one of those Objects, it can cache and forward the Object.  A
+relay does not cache Unknown or timed out ranges.
 
 A cache MUST store all fields of an Object defined in {{object-header}},
 with the exception of any Object Properties ({{object-properties}})
@@ -2078,6 +2198,17 @@ publisher to reject or disconnect.
 Relays MUST handle Objects for the same Track from multiple publishers and
 forward them to matching `Established` subscriptions. The Relay SHOULD attempt to
 deduplicate Objects before forwarding, subject to implementation constraints.
+
+## Request Stream Credit {#request-stream-credit}
+
+Each request opens a new bidirectional stream, and the peer limits how many can
+be opened (e.g., with QUIC MAX_STREAMS).  A single FETCH can generate several
+upstream FETCHes, each needing its own stream (see {{relay-fetch-handling}}).  A
+relay that lacks stream credit to forward a request can fail it immediately with
+`UNAVAILABLE`, or wait for credit and fail it with `TIMEOUT` if none arrives.
+Either response can include a Retry Interval.  Other requests from the same peer
+can still succeed, since they might be served from cache or by a different
+upstream.
 
 ## Subscriber Interactions
 
@@ -2438,11 +2569,8 @@ Property as described in {{mandatory-track-properties}}, the Relay:
 * MUST cache the Property with the Track or Object.
 * MUST allow multiple instances of the Property.
 
-If a Track or Object
-arrives with a different set of unknown properties than previously cached,
-the most recent set SHOULD replace any cached values, removing any unknown
-values not present in the new set.  Relays MUST NOT attempt to merge sets
-of unknown properties received in different messages.
+Applications MUST NOT rely on Track or Object Properties being updated, as
+caching relays are not required to update cached Properties ({{caching-relays}}).
 
 If a Relay supports a Property, it MUST follow the processing rules in the
 Property's definition.  Unless those rules permit otherwise:
@@ -2520,8 +2648,13 @@ Range {
 ~~~
 
 Length (vi64) is the byte count of all fields after itself.  When Length
-is 0, there is no filter and no further fields are present.  This can be
-used in REQUEST_UPDATE to remove a filter.
+is 0, no further fields are present; in REQUEST_UPDATE (see
+{{updating-range-filters}}) and FILL_PARAMETERS (see {{fill-parameters}}),
+this removes all filters of that Parameter Type, and in other messages it
+specifies no filter.  When Length is non-zero, SetID, Property Type (for Track
+and Object Property Filters), and at least one Range MUST be present;
+otherwise, the endpoint MUST reject the request with REQUEST_ERROR with error
+code INVALID_FILTER.
 
 Each Range is an inclusive Start/End pair.  End is optional in the last
 pair; if omitted it indicates the last Range is open-ended.
@@ -2615,120 +2748,120 @@ example.2enet-team2-project_x--report
   Track name: report
 ~~~
 
-## Authorization Token Compression {#auth-token-compression}
+## Authorization Payload Compression {#auth-payload-compression}
 
-Authorization tokens are carried in the AUTHORIZATION TOKEN message parameter
-(see {{authorization-token}}) and the AUTHORIZATION TOKEN Setup Option (see
-{{setup-auth-token}}).  Both use the wire format and semantics defined in this
+Authorization payloads are carried in the AUTHORIZATION_PAYLOAD message parameter
+(see {{authorization-payload}}) and the AUTHORIZATION_PAYLOAD Setup Option (see
+{{setup-auth-payload}}).  Both use the wire format and semantics defined in this
 section.
 
-The value is a Token structure containing an optional Session-specific
-Alias. The Alias allows the sender to reference a previously transmitted Token
-Type and Token Value in future messages. The Token structure is serialized as
+The value is an Authorization Payload structure containing an optional Session-specific
+Alias. The Alias allows the sender to reference a previously transmitted Payload
+Type and Payload Value in future messages. The Authorization Payload structure is serialized as
 follows:
 
 ~~~
-Token {
+Authorization Payload {
   Alias Type (vi64),
-  [Token Alias (vi64),]
-  [Token Type (vi64),]
-  [Token Value (..)]
+  [Payload Alias (vi64),]
+  [Payload Type (vi64),]
+  [Payload Value (..)]
 }
 ~~~
-{: #moq-token format title="Token structure"}
+{: #moq-payload format title="Authorization Payload structure"}
 
 * Alias Type - an integer defining both the serialization and the processing
   behavior of the receiver. This Alias type has the following code points:
 
 DELETE (0x0):
-: There is an Alias but no Type or Value. This Alias and the Token Value it was
+: There is an Alias but no Type or Value. This Alias and the Payload Value it was
 previously associated with MUST be retired. Retiring removes them from the pool
-of actively registered tokens.
+of actively registered payloads.
 
 REGISTER (0x1):
 : There is an Alias, a Type and a Value. This Alias MUST be associated with the
-Token Value for the duration of the Session or it is deleted. This action is
-termed "registering" the Token.
+Payload Value for the duration of the Session or it is deleted. This action is
+termed "registering" the Authorization Payload.
 
 USE_ALIAS (0x2):
-: There is an Alias but no Type or Value. Use the Token Type and Value
+: There is an Alias but no Type or Value. Use the Payload Type and Value
 previously registered with this Alias.
 
 USE_VALUE (0x3):
-: There is no Alias and there is a Type and Value. Use the Token Value as
-provided. The Token Value MAY be discarded after processing.
+: There is no Alias and there is a Type and Value. Use the Payload Value as
+provided. The Payload Value MAY be discarded after processing.
 
-* Token Alias - a Session-specific integer identifier that references a Token
-  Type and Token Value. There are separate Alias spaces for the client and server (e.g.: they
-  can each register Alias=1). Once a Token Alias has been registered, it cannot
+* Payload Alias - a Session-specific integer identifier that references a Payload
+  Type and Payload Value. There are separate Alias spaces for the client and server (e.g.: they
+  can each register Alias=1). Once a Payload Alias has been registered, it cannot
   be re-registered by the same endpoint in the Session without first being
-  deleted. Use of the Token Alias is optional.
+  deleted. Use of the Payload Alias is optional.
 
-* Token Type - a numeric identifier for the type of Token payload being
-  transmitted. This type is defined by the IANA table "MOQT Auth Token Type" (see
+* Payload Type - a numeric identifier for the type of authorization payload being
+  transmitted. This type is defined by the IANA table "MOQT Authorization Payload Type" (see
   {{iana}}). Type 0 is reserved to indicate that the type is not defined in the
   table and is negotiated out-of-band between client and receiver.
 
-* Token Value - the payload of the Token. The contents and serialization of this
-  payload are defined by the Token Type.
+* Payload Value - the payload of the Authorization Payload. The contents and serialization of this
+  payload are defined by the Payload Type.
 
-If the Token structure cannot be decoded, including an unknown Alias Type, the
-receiver MUST close the Session with `MALFORMED_AUTH_TOKEN`.  The receiver of
+If the Authorization Payload structure cannot be decoded, including an unknown Alias Type, the
+receiver MUST close the Session with `MALFORMED_AUTH_PAYLOAD`.  The receiver of
 a message attempting to
 register an Alias which is already registered MUST close the Session with
-`DUPLICATE_AUTH_TOKEN_ALIAS`. The receiver of a message referencing an Alias
+`DUPLICATE_AUTH_PAYLOAD_ALIAS`. The receiver of a message referencing an Alias
 that is not currently registered MUST reject the message with
-`UNKNOWN_AUTH_TOKEN_ALIAS`.
+`UNKNOWN_AUTH_PAYLOAD_ALIAS`.
 
-The receiver of a message containing a well-formed Token structure that is
-otherwise invalid MUST reject that message with an `MALFORMED_AUTH_TOKEN`
+The receiver of a message containing a well-formed Authorization Payload structure that is
+otherwise invalid MUST reject that message with an `MALFORMED_AUTH_PAYLOAD`
 error.
 
-The receiver of a message carrying an Authorization Token with Alias Type
-REGISTER that does not result in a Session error MUST register the Token Alias
-in the token cache, even if the message fails for other reasons, including
+The receiver of a message carrying an Authorization Payload with Alias Type
+REGISTER that does not result in a Session error MUST register the Payload Alias
+in the payload cache, even if the message fails for other reasons, including
 `Unauthorized`.  This allows senders to pipeline messages that refer to
-previously registered tokens without potentially terminating the entire Session.
+previously registered payloads without potentially terminating the entire Session.
 A receiver MAY store an error code (eg: `UNAUTHORIZED` or
-`MALFORMED_AUTH_TOKEN`) in place of the Token Type and Token Alias if any future
-message referencing the Token Alias will result in that error. However, it is
-important to not store an error code for a token that might be valid in the
+`MALFORMED_AUTH_PAYLOAD`) in place of the Payload Type and Payload Alias if any future
+message referencing the Payload Alias will result in that error. However, it is
+important to not store an error code for a payload that might be valid in the
 future or due to some other property becoming fulfilled which currently
-isn't. The size of a registered cache entry includes the length of the Token
+isn't. The size of a registered cache entry includes the length of the Payload
 Value, regardless of whether it is stored.
 
-If a receiver detects that an authorization token has expired, it MUST retain
+If a receiver detects that an authorization payload has expired, it MUST retain
 the registered Alias until it is deleted by the sender, though it MAY discard
-other state associated with the token that is no longer needed.  Expiration does
-not affect the size occupied by a token in the token cache.  Any message that
-references an expired token with Alias Type USE_ALIAS fails with `EXPIRED_AUTH_TOKEN`.
+other state associated with the payload that is no longer needed.  Expiration does
+not affect the size occupied by a payload in the payload cache.  Any message that
+references an expired payload with Alias Type USE_ALIAS fails with `EXPIRED_AUTH_PAYLOAD`.
 
-Using an Alias to refer to a previously registered Token Type and Value is for
-efficiency only and has the same effect as if the Token Type and Value was
+Using an Alias to refer to a previously registered Payload Type and Value is for
+efficiency only and has the same effect as if the Payload Type and Value was
 included directly.  Retiring an Alias that was previously used to authorize a
 message has no retroactive effect on the original authorization, nor does it
-prevent that same Token Type and Value from being re-registered.
+prevent that same Payload Type and Value from being re-registered.
 
-Senders of tokens SHOULD only register tokens which they intend to re-use during
-the Session and SHOULD retire previously registered tokens once their utility
+Senders of payloads SHOULD only register payloads which they intend to re-use during
+the Session and SHOULD retire previously registered payloads once their utility
 has passed.
 
-By registering a Token, the sender is requiring the receiver to store the Token
-Alias and Token Value until they are deleted, or the Session ends. The receiver
+By registering an Authorization Payload, the sender is requiring the receiver to store the Payload
+Alias and Payload Value until they are deleted, or the Session ends. The receiver
 can protect its resources by sending a Setup Option defining the
-MAX_AUTH_TOKEN_CACHE_SIZE limit (see {{max-auth-token-cache-size}}) it is
+MAX_AUTH_PAYLOAD_CACHE_SIZE limit (see {{max-auth-payload-cache-size}}) it is
 willing to accept. If a registration outside of SETUP is attempted that would
 cause this limit to be exceeded, the receiver MUST terminate the Session with
-an `AUTH_TOKEN_CACHE_OVERFLOW` error.  Registrations in SETUP are handled as
-described in {{setup-auth-token}}.
+an `AUTH_PAYLOAD_CACHE_OVERFLOW` error.  Registrations in SETUP are handled as
+described in {{setup-auth-payload}}.
 
-An Authorization Token MAY be repeated within a message as long as the
-combination of Token Type and Token Value are unique after resolving any
+An Authorization Payload MAY be repeated within a message as long as the
+combination of Payload Type and Payload Value are unique after resolving any
 aliases.
 
-Messages carrying an Authorization Token can appear on different
+Messages carrying an Authorization Payload can appear on different
 control streams. Because stream processing order can be different than send order, the
-receiver and sender can have inconsistent views of the token cache state.
+receiver and sender can have inconsistent views of the payload cache state.
 
 Senders MUST NOT send USE_ALIAS on one control stream for an alias registered on a
 different stream until the sender has received a response to the message
@@ -2896,40 +3029,40 @@ URI; if `query` is present, the client MUST concatenate `?`, followed by
 the `query` portion of the URI to the option. If a PATH does not conform to
 these rules, the session MUST be closed with `MALFORMED_PATH`.
 
-### MAX_AUTH_TOKEN_CACHE_SIZE {#max-auth-token-cache-size}
+### MAX_AUTH_PAYLOAD_CACHE_SIZE {#max-auth-payload-cache-size}
 
-The MAX_AUTH_TOKEN_CACHE_SIZE option (Option Type 0x04) communicates the
-maximum size in bytes of all actively registered Authorization tokens that the
+The MAX_AUTH_PAYLOAD_CACHE_SIZE option (Option Type 0x04) communicates the
+maximum size in bytes of all actively registered Authorization payloads that the
 endpoint is willing to store per Session. This option is optional. The default
-value is 0 which prohibits the use of token Aliases.
+value is 0 which prohibits the use of payload Aliases.
 
-The token size is calculated as 16 bytes + the size of the Token Value field
-(see {{moq-token}}). The total size as restricted by the
-MAX_AUTH_TOKEN_CACHE_SIZE option is calculated as the sum of the token sizes
-for all registered tokens (Alias Type value of 0x01) minus the sum of the token
-sizes for all deregistered tokens (Alias Type value of 0x00), since Session
+The payload size is calculated as 16 bytes + the size of the Payload Value field
+(see {{moq-payload}}). The total size as restricted by the
+MAX_AUTH_PAYLOAD_CACHE_SIZE option is calculated as the sum of the payload sizes
+for all registered payloads (Alias Type value of 0x01) minus the sum of the payload
+sizes for all deregistered payloads (Alias Type value of 0x00), since Session
 initiation.
 
-### AUTHORIZATION TOKEN {#setup-auth-token}
+### AUTHORIZATION_PAYLOAD {#setup-auth-payload}
 
-The AUTHORIZATION TOKEN Setup Option (Option Type 0x03) is functionally
-equivalent to the AUTHORIZATION TOKEN message parameter, see {{authorization-token}}.
-The endpoint can specify one or more tokens in SETUP
+The AUTHORIZATION_PAYLOAD Setup Option (Option Type 0x03) is functionally
+equivalent to the AUTHORIZATION_PAYLOAD message parameter, see {{authorization-payload}}.
+The endpoint can specify one or more payloads in SETUP
 that the peer can use to authorize MOQT session establishment.
 
-The option value is a Token structure, whose wire format and semantics are
-defined in {{auth-token-compression}}.
+The option value is an Authorization Payload structure, whose wire format and semantics are
+defined in {{auth-payload-compression}}.
 
 If a server receives Alias Type DELETE (0x0) or USE_ALIAS (0x2) in a SETUP
 message, it MUST close the session with `ROLE_VIOLATION`.
 
-If an endpoint receives an AUTHORIZATION TOKEN option in SETUP with Alias
-Type REGISTER that exceeds its MAX_AUTH_TOKEN_CACHE_SIZE, it MUST NOT fail
-the session with `AUTH_TOKEN_CACHE_OVERFLOW`.  Instead, it MUST treat the
+If an endpoint receives an AUTHORIZATION_PAYLOAD option in SETUP with Alias
+Type REGISTER that exceeds its MAX_AUTH_PAYLOAD_CACHE_SIZE, it MUST NOT fail
+the session with `AUTH_PAYLOAD_CACHE_OVERFLOW`.  Instead, it MUST treat the
 option as Alias Type USE_VALUE.  Since each endpoint's SETUP may be sent before
 the peer's SETUP is received, the sender MUST handle registration failures
-of this kind by purging any Token Aliases that failed to register based on the
-peer's MAX_AUTH_TOKEN_CACHE_SIZE option in SETUP (or the default value of 0).
+of this kind by purging any Payload Aliases that failed to register based on the
+peer's MAX_AUTH_PAYLOAD_CACHE_SIZE option in SETUP (or the default value of 0).
 
 ### MOQT IMPLEMENTATION {#moqt-implementation}
 
@@ -2951,10 +3084,12 @@ undermines the usefulness of implementation identification for debugging.
 ### MAX FILTER RANGES
 
 The MAX_FILTER_RANGES option (Type 0x06) limits the peer's total number of Ranges
-(Start/End pairs) allowed concurrently in all Range filter {{range-filters}}
-parameters for a given subscription or fetch.  The default value is 0, so if not
-specified, the peer MUST NOT send any such filter parameters.  If this limit is
-exceeded, an endpoint MUST reject this with REQUEST_ERROR with error code INVALID_FILTER.
+(Start/End pairs) allowed concurrently in all Range Filter {{range-filters}}
+parameters for a given subscription, fetch, or SUBSCRIBE_TRACKS request.  The
+default value is 0, so if not specified, the peer MUST NOT send any such filter
+parameters.  If a Range Filter parameter is received when MAX_FILTER_RANGES is
+0, or if this limit is exceeded, an endpoint MUST reject the request with
+REQUEST_ERROR with error code INVALID_FILTER.
 
 ### MAX_REQUEST_UPDATES {#max-request-updates}
 
@@ -2982,7 +3117,7 @@ with `TOO_MANY_REQUEST_UPDATES`.
 
 ### MAX_CONTROL_MESSAGE_SIZE {#max-control-message-size}
 
-The MAX_CONTROL_MESSAGE_SIZE option (Option Type 0x09) communicates the maximum
+The MAX_CONTROL_MESSAGE_SIZE option (Option Type 0x0A) communicates the maximum
 length, in bytes, of a control message the endpoint is willing to receive (see
 {{message}}).  The value is encoded as a variable-length integer and MUST be at
 least 65535.  If not present, the default value is 65535.  Until an endpoint
@@ -3192,11 +3327,12 @@ REDIRECT Error Detail {
 
 The UNSUPPORTED_PROPERTY Error Detail (Type 0x02) contains the Property Type
 (vi64) of a Mandatory Track Property ({{mandatory-track-properties}}) that the
-sender does not understand.  It accompanies Error Code `UNSUPPORTED_EXTENSION`.
-A sender that rejects a request with `UNSUPPORTED_EXTENSION` SHOULD include
-one UNSUPPORTED_PROPERTY Error Detail for each Mandatory Track Property it does
-not understand.  Multiple instances of this type are allowed.  A Relay that
-propagates `UNSUPPORTED_EXTENSION` downstream SHOULD include the
+sender does not understand.  It accompanies Error Code
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY`.  A sender that rejects a request with
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY` SHOULD include one UNSUPPORTED_PROPERTY
+Error Detail for each Mandatory Track Property it does not understand.  Multiple
+instances of this type are allowed.  A Relay that propagates
+`UNSUPPORTED_MANDATORY_TRACK_PROPERTY` downstream SHOULD include the
 UNSUPPORTED_PROPERTY Error Details it received.
 
 ## REQUEST_UPDATE {#message-request-update}
@@ -3256,14 +3392,14 @@ REQUEST_UPDATE Message {
 * Parameters: The parameters are defined in {{message-params}}.  The
   parameters that can appear depend on the request being updated:
 
-  * Subscription: OBJECT_DELIVERY_TIMEOUT, AUTHORIZATION_TOKEN,
+  * Subscription: OBJECT_DELIVERY_TIMEOUT, AUTHORIZATION_PAYLOAD,
     SUBGROUP_DELIVERY_TIMEOUT, PAUSED, SUBSCRIBER_PRIORITY, LOCATION_FILTER,
     FILL_PARAMETERS, SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER,
     OBJECT_PROPERTY_FILTER, NEW_GROUP_REQUEST
-  * FETCH: AUTHORIZATION_TOKEN, SUBSCRIBER_PRIORITY
-  * PUBLISH_NAMESPACE: AUTHORIZATION_TOKEN
-  * SUBSCRIBE_NAMESPACE: AUTHORIZATION_TOKEN, TRACK_NAMESPACE_PREFIX
-  * SUBSCRIBE_TRACKS: AUTHORIZATION_TOKEN, PAUSED, TRACK_PROPERTY_FILTER,
+  * FETCH: AUTHORIZATION_PAYLOAD, SUBSCRIBER_PRIORITY
+  * PUBLISH_NAMESPACE: AUTHORIZATION_PAYLOAD
+  * SUBSCRIBE_NAMESPACE: AUTHORIZATION_PAYLOAD, TRACK_NAMESPACE_PREFIX
+  * SUBSCRIBE_TRACKS: AUTHORIZATION_PAYLOAD, PAUSED, TRACK_PROPERTY_FILTER,
     TRACK_NAMESPACE_PREFIX
 
   Range Filters are only allowed from the subscriber (see {{range-filters}}).
@@ -3343,7 +3479,7 @@ SUBSCRIBE Message {
 
 * Parameters: The parameters are defined in {{message-params}}.  The parameters
   that can appear in a SUBSCRIBE are OBJECT_DELIVERY_TIMEOUT,
-  AUTHORIZATION_TOKEN, RENDEZVOUS_TIMEOUT, SUBGROUP_DELIVERY_TIMEOUT, PAUSED,
+  AUTHORIZATION_PAYLOAD, RENDEZVOUS_TIMEOUT, SUBGROUP_DELIVERY_TIMEOUT, PAUSED,
   SUBSCRIBER_PRIORITY, LOCATION_FILTER, GROUP_ORDER, FILL_PARAMETERS,
   SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER, OBJECT_PROPERTY_FILTER,
   NEW_GROUP_REQUEST and INCLUDE_PROPERTIES.
@@ -3411,7 +3547,7 @@ PUBLISH Message {
 
 * Parameters: The parameters are defined in {{message-params}}. The parameters
   that can appear in a PUBLISH are OBJECT_DELIVERY_TIMEOUT,
-  AUTHORIZATION_TOKEN, SUBGROUP_DELIVERY_TIMEOUT, EXPIRES, LARGEST_OBJECT,
+  AUTHORIZATION_PAYLOAD, SUBGROUP_DELIVERY_TIMEOUT, EXPIRES, LARGEST_OBJECT,
   PAUSED, SUBSCRIBER_PRIORITY, LOCATION_FILTER, GROUP_ORDER, FILL_PARAMETERS
   and SUBSCRIBE_TRACKS_ID.  Those governing delivery, such as PAUSED,
   GROUP_ORDER, SUBSCRIBER_PRIORITY,
@@ -3473,9 +3609,9 @@ potentially not delivering some late objects to the application.  The
 subscriber SHOULD send STOP_SENDING on all streams related to the subscription
 when it deletes subscription state.
 
-A publisher that ends a subscription because the authorization token that
+A publisher that ends a subscription because the authorization payload that
 authorized it has expired SHOULD send PUBLISH_DONE with status code
-`EXPIRED_AUTH_TOKEN`.
+`EXPIRED_AUTH_PAYLOAD`.
 
 The format of `PUBLISH_DONE` is as follows:
 
@@ -3587,7 +3723,7 @@ FETCH Message {
 * Track Name: Identifies the track name as defined in ({{track-name}}).
 
 * Parameters: The parameters are defined in {{message-params}}.  The parameters
-  that can appear in a FETCH are AUTHORIZATION_TOKEN, FILL_TIMEOUT,
+  that can appear in a FETCH are AUTHORIZATION_PAYLOAD, FILL_TIMEOUT,
   SUBSCRIBER_PRIORITY, LOCATION_FILTER, GROUP_ORDER, SUBGROUP_FILTER,
   OBJECTID_FILTER, PRIORITY_FILTER, OBJECT_PROPERTY_FILTER and
   INCLUDE_PROPERTIES.
@@ -3600,7 +3736,7 @@ new bidi stream to obtain information about the current status of a given track.
 The TRACK_STATUS message format is identical to the SUBSCRIBE message
 ({{message-subscribe-req}}), but subscriber parameters related to Track
 delivery (e.g. SUBSCRIBER_PRIORITY) are not included.  The parameters that can
-appear in a TRACK_STATUS are AUTHORIZATION_TOKEN and INCLUDE_PROPERTIES.
+appear in a TRACK_STATUS are AUTHORIZATION_PAYLOAD and INCLUDE_PROPERTIES.
 
 The receiver of a TRACK_STATUS message treats it identically as if it had
 received a SUBSCRIBE message, except it does not create downstream subscription
@@ -3641,7 +3777,7 @@ PUBLISH_NAMESPACE Message {
   {{namespace-prefix-matching}}).
 
 * Parameters: The parameters are defined in {{message-params}}.  The only
-  parameter that can appear in a PUBLISH_NAMESPACE is AUTHORIZATION_TOKEN.
+  parameter that can appear in a PUBLISH_NAMESPACE is AUTHORIZATION_PAYLOAD.
 
 ## SUBSCRIBE_NAMESPACE {#message-subscribe-ns}
 
@@ -3668,7 +3804,7 @@ SUBSCRIBE_NAMESPACE Message {
   {{namespace-prefix-matching}}).
 
 * Parameters: The parameters are defined in {{message-params}}.  The only
-  parameter that can appear in a SUBSCRIBE_NAMESPACE is AUTHORIZATION_TOKEN.
+  parameter that can appear in a SUBSCRIBE_NAMESPACE is AUTHORIZATION_PAYLOAD.
 
 ## NAMESPACE {#message-namespace}
 
@@ -3747,7 +3883,7 @@ SUBSCRIBE_TRACKS Message {
 * Parameters: The parameters are defined in {{message-params}}, though they
   are handled differently from the same Parameters on Subscriptions, as outlined
   below.  The parameters that can appear in a SUBSCRIBE_TRACKS are
-  OBJECT_DELIVERY_TIMEOUT, AUTHORIZATION_TOKEN, SUBGROUP_DELIVERY_TIMEOUT,
+  OBJECT_DELIVERY_TIMEOUT, AUTHORIZATION_PAYLOAD, SUBGROUP_DELIVERY_TIMEOUT,
   PAUSED, SUBSCRIBER_PRIORITY, LOCATION_FILTER, GROUP_ORDER, FILL_PARAMETERS,
   SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER, OBJECT_PROPERTY_FILTER,
   TRACK_PROPERTY_FILTER and INCLUDE_PROPERTIES.
@@ -3848,17 +3984,17 @@ endpoint MUST close the session with `INVALID_PARAMETER`.
 Note that since Setup Options use a separate namespace, it is impossible for
 Message Parameters to appear in Setup messages.
 
-### AUTHORIZATION TOKEN Parameter {#authorization-token}
+### AUTHORIZATION_PAYLOAD Parameter {#authorization-payload}
 
-The AUTHORIZATION TOKEN parameter (Parameter Type 0x03) uses Length-prefixed
+The AUTHORIZATION_PAYLOAD parameter (Parameter Type 0x03) uses Length-prefixed
 encoding. It MAY appear in a PUBLISH, SUBSCRIBE, REQUEST_UPDATE,
 SUBSCRIBE_NAMESPACE, SUBSCRIBE_TRACKS, PUBLISH_NAMESPACE, TRACK_STATUS or FETCH message. This
 parameter conveys information to authorize the sender to perform the operation
 carrying the parameter. This Parameter MUST NOT be copied from a SUBSCRIBE_TRACKS
 to the resulting PUBLISH message Parameters.
 
-The parameter value is a Token structure, whose wire format and semantics are
-defined in {{auth-token-compression}}.
+The parameter value is an Authorization Payload structure, whose wire format and semantics are
+defined in {{auth-payload-compression}}.
 
 ### SUBGROUP_DELIVERY_TIMEOUT Parameter {#subgroup-delivery-timeout}
 
@@ -3953,7 +4089,8 @@ Objects (see {{priorities}}). The allowed values are Ascending (0x1) or Descendi
 close the session with `INVALID_PARAMETER`.
 
 If omitted from SUBSCRIBE or SUBSCRIBE_TRACKS, the publisher's preference from
-the Track is used. If omitted from FETCH, the receiver uses Ascending (0x1).
+the Track is used. If omitted from FETCH or FILL_PARAMETERS, the receiver uses
+Ascending (0x1).
 
 ### LOCATION FILTER Parameter {#location-filter}
 
@@ -4138,8 +4275,13 @@ evaluated using the rules for a Fetch (see {{location-filter}}); it is
 independent of the subscription's own Location filter.
 
 A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
-subscription; FILL_PARAMETERS therefore carries only the settings that
-differ. An endpoint that receives a parameter inside FILL_PARAMETERS that is not
+subscription, except GROUP_ORDER (see {{group-order}}); FILL_PARAMETERS
+therefore carries only the settings that differ.  For the fill fetch, Range
+Filter parameters inside FILL_PARAMETERS replace the inherited subscription
+Range Filters per Parameter Type (or omit them when Length is 0), following the
+same rules as REQUEST_UPDATE (see {{updating-range-filters}}), without
+modifying the subscription's own filters.  An endpoint that receives a
+parameter inside FILL_PARAMETERS that is not
 listed above MUST close the session with `INVALID_PARAMETER`.
 
 The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
@@ -4168,7 +4310,7 @@ in a SUBSCRIBE_OK for the same Track.
 
 The receiver of the parameter can attempt to extend the request by sending
 a REQUEST_UPDATE with 0 or more updated parameters. If the receiver has one or
-more updated AUTHORIZATION_TOKENs, it SHOULD include those in the
+more updated AUTHORIZATION_PAYLOADs, it SHOULD include those in the
 REQUEST_UPDATE. If the extension is granted, the sender includes a new EXPIRES
 value in REQUEST_UPDATE_OK. Relays that send this parameter and applications that
 receive it MAY introduce jitter to prevent many endpoints from updating
@@ -4183,13 +4325,13 @@ The LARGEST_OBJECT parameter (Parameter Type 0x9) is a Location. It MAY appear
 in SUBSCRIBE_OK, PUBLISH, REQUEST_UPDATE_OK, TRACK_STATUS_OK, FETCH_OK, or
 PUBLISH_STATE_NOTIFY.  It contains the `Largest Object`
 ({{largest-object}}) in the Track from the perspective of the sending
-endpoint. If Objects have been published on this Track the
-Publisher MUST include this parameter, except in FETCH_OK, where it is
-only required when `Largest Object` is within the requested range (see
-{{fetch}}).
+endpoint. If the sending endpoint has published or received any Objects in the
+Track, it MUST include this parameter in the above messages it sends, except in
+FETCH_OK, where it is only required when `Largest Object` is within the
+requested range (see {{fetch}}).
 
-If omitted from a message other than FETCH_OK, the sending endpoint has not
-published or received any Objects in the Track.
+If omitted from a message where it is otherwise required, the sending endpoint
+has not published or received any Objects in the Track.
 
 A relay sets LARGEST_OBJECT as described in {{subscriber-interactions}}.
 
@@ -4273,6 +4415,9 @@ in SUBSCRIBE, TRACK_STATUS, FETCH or SUBSCRIBE_TRACKS. It specifies whether the
 OK message sent in response includes Track Properties or whether the resulting PUBLISH
 messages include Track Properties in the case of SUBSCRIBE_TRACKS. If INCLUDE_PROPERTIES
 is 0, the Track Properties are still present in the message, but they SHOULD be empty.
+A relay MUST NOT update cached Track Properties from that message.
+A subscriber MUST NOT send INCLUDE_PROPERTIES with a value of 0 until it has
+received the Track Properties for that Track.
 The allowed values are 0 (do not send Properties) or 1 (send Properties), and the
 default is 1. If an endpoint receives a value outside this range, it MUST close the
 session with `INVALID_PARAMETER`.
@@ -4309,9 +4454,8 @@ the number of milliseconds an Object can be served from a cache. If present, the
 relay MUST NOT start forwarding any individual Object received through this
 subscription or fetch after the specified number of milliseconds has elapsed
 since the beginning of the Object was received.  This means Objects earlier in a
-multi-object stream will expire earlier than Objects later in the stream. Once
-Objects have expired from cache, their state becomes unknown (see
-{{model-object}}).
+multi-object stream will expire earlier than Objects later in the stream.  The
+same limit applies to cached Does Not Exist and Gone states.
 
 If MAX_CACHE_DURATION is not sent by the publisher, the Objects
 can be cached until implementation constraints cause them to be evicted.
@@ -4368,7 +4512,7 @@ Immutable Properties {
 This Property can be added by the Original Publisher, but MUST NOT be added by
 Relays. This Property MUST NOT be modified or removed and the serialization
 (e.g. variable-length integer encodings) of the Key-Value-Pairs MUST NOT
-change). Like other Properties, Relays MUST cache Immutable Properties if the
+change. Like other Properties, Relays MUST cache Immutable Properties if the
 Object or Track are cached and MUST forward it. Relays MAY decode and view
 the Properties in the Key-Value-Pairs.
 
@@ -4384,8 +4528,10 @@ the Property specification.
 A Track is considered malformed (see {{malformed-tracks}}) if any of the
 following conditions are detected:
 
- * An Object contains an Immutable Properties property that contains another
-   Immutable Properties key.
+ * A Track or Object contains an Immutable Properties property that contains
+   another Immutable Properties key.
+ * A Track or Object has different serialized Immutable Properties than
+   previously received for the same Track or Object.
  * A Key-Value-Pair cannot be parsed.
 
 The following figure shows an example Object structure with a combination of
@@ -4406,7 +4552,7 @@ y = e2e Encrypted Data
 EXT 1 and EXT N can be modified or removed by Relays
 ~~~
 
-An Object MUST NOT contain more than one instance of this property.
+A Track or Object MUST NOT contain more than one instance of this property.
 
 ## Prior Group ID Gap
 
@@ -4502,8 +4648,8 @@ not exist.
 
 `Status` can have the following values:
 
-* 0x0 := Normal object. This status is implicit for any non-zero length object.
-         Zero-length objects explicitly encode the Normal status.
+* 0x0 := Normal object. This status is implicit when the Object Status field is
+         omitted, and can also be explicitly encoded for zero-length objects.
 
 * 0x3 := Indicates End of Group. Indicates that no objects with the specified
          Group ID and the Object ID that is greater than or equal to the one
@@ -4680,16 +4826,8 @@ The Type Flags field in the SUBGROUP_HEADER is a variable-length integer that
 encodes a set of flags. All values defined in this specification fit in a
 single-byte encoding (values less than 128).
 
-Bit 4 is always set to 1. The four low-order bits and bits 5-6 determine which
-fields are present in the header:
-
-* The **PROPERTIES** bit (0x01) indicates when the Properties field is present
-  in all Objects in this Subgroup. When set to 1, the Object Properties structure
-  defined in {{object-properties}} is present in all Objects; Objects with no
-  properties or non-Normal status set Properties Length to 0. When set to 0, the
-  field is never present in this Subgroup. Because the value applies to every
-  Object in the Subgroup, a sender that might include Properties in any later
-  Object, including a relay that might add or forward them, sets this bit to 1.
+Bit 4 is always set to 1 and bit 6 is always 0. Bits 1-2 and bit 5 are defined
+as follows:
 
 * The **SUBGROUP_ID_MODE** field (bits 1-2, mask 0x06) is a two-bit field that
   determines the encoding of the Subgroup ID. To extract this value, perform a
@@ -4701,21 +4839,11 @@ fields are present in the header:
   * 0b10: The Subgroup ID field is present in the header.
   * 0b11: Reserved for future use.
 
-* The **END_OF_GROUP** bit (0x08) indicates that this subgroup contains the
-  largest Object in the Group. When set to 1, the subscriber can infer the final
-  Object in the Group when the data stream is terminated by a FIN. In this case,
-  Objects that have the same Group ID and an Object ID larger than the last
-  Object received on the stream do not exist. This does not apply when the data
-  stream is reset.
-
 * The **DEFAULT_PRIORITY** bit (0x20) indicates when the Priority field is
   present. When set to 1, the Priority field is omitted and this Subgroup
   inherits the Publisher Priority specified in the control message that
   established the subscription. When set to 0, the Priority field is present in
   the Subgroup header.
-
-* The **FIRST_OBJECT** bit (0x40) indicates that the first object in this
-subgroup stream is the first object published in the subgroup by the original publisher.
 
 The following Type Flags values are invalid. If an endpoint receives a stream
 header with any of these values, it MUST close the session with
@@ -4726,37 +4854,57 @@ header with any of these values, it MUST close the session with
 
 * Values where bit 4 is not set. Bit 4 MUST be 1 for SUBGROUP_HEADER.
 
-* Values of 128 or greater (i.e., any value that requires more than a one-byte
-  variable-length integer encoding).
+* Values with a bit set whose meaning is not specified, including values of 128
+  or greater.
 
 To send an Object with `Delivery Mode` = `Subgroup`, find the open
 stream that is associated with the subscription, `Group ID` and `Subgroup ID`,
 or open a new one and send the `SUBGROUP_HEADER`. Then serialize the
-following fields.
-
-The Object Status field is only sent if the Object Payload Length is zero.
-
-The Object ID Delta + 1 is added to the previous Object ID in the Subgroup
-stream if there was one.  The Object ID is the Object ID Delta if it's the first
-Object in the Subgroup stream. If the resulting Object ID would be greater
-than 2^64 - 1, the endpoint MUST close the session with
-`DELTA_ENCODING_OVERFLOW`. For example, a Subgroup of sequential Object IDs
-starting at 0 will have 0 for all Object ID Delta values. A consumer cannot
-infer information about the existence of Objects between the current and
-previous Object ID in the Subgroup (e.g. when Object ID Delta is non-zero)
-unless there is a Prior Object ID Gap property (see
-{{prior-object-id-gap}}).
+following fields:
 
 ~~~
 {
-  Object ID Delta (vi64),
+  Object Flags (vi64),
+  [Object ID Delta (vi64),]
   [Properties (..),]
-  Object Payload Length (vi64),
+  [Object Payload Length (vi64),]
   [Object Status (vi64),]
   [Object Payload (..),]
 }
 ~~~
 {: #object-subgroup-format title="MOQT Subgroup Object Fields"}
+
+The four low-order bits and bits 5-6 of Object Flags encode per-Object metadata:
+
+* **PROPERTIES** (0x01): When 1, Properties ({{object-properties}}) are present;
+  if Properties Length is 0, the endpoint MUST close the session with
+  `MALFORMED_OBJECT`.
+* **END_OF_GROUP** (0x02): When 1, no Object with the same Group ID and a
+  larger Object ID exists; any subsequent Object on the stream makes the track
+  Malformed ({{malformed-tracks}}).
+* **DELTA_MODE** (bits 2-3, mask 0x0C): Determines the Object ID delta:
+  * 0b00, 0b01, 0b10: Object ID Delta is omitted and the delta is 0, 1, or 2.
+  * 0b11: Object ID Delta is present and the delta is Object ID Delta + 3.
+* **STATUS** (0x20): When 1, Object Status is present and Object Payload Length
+  and Object Payload are omitted. When 0, Object Payload Length and Object
+  Payload are present and Object Status is omitted.
+* **FIRST_OBJECT** (0x40): When 1, this Object is the first Object published in
+  the Subgroup by the Original Publisher. If set on any Object other than the
+  first Object in the stream, the endpoint MUST close the session with
+  `MALFORMED_OBJECT`.
+
+If an Object has Object Flags with both STATUS (0x20) and END_OF_GROUP (0x02)
+set, or any unspecified bit set (including values >= 128), the endpoint MUST
+close the session with `MALFORMED_OBJECT`. If both STATUS and PROPERTIES are
+set and Object Status is not Normal (0x0), the endpoint MUST close the session
+with `INVALID_OBJECT_STATUS`.
+
+The Object ID is the decoded delta for the first Object in the stream, and the
+previous Object ID + decoded delta + 1 for subsequent Objects; if it would
+exceed 2^64 - 1, the endpoint MUST close the session with
+`DELTA_ENCODING_OVERFLOW`. A consumer cannot infer whether Objects exist between
+non-consecutive Object IDs unless a Prior Object ID Gap property
+({{prior-object-id-gap}}) is present.
 
 
 ### Closing Subgroup Streams {#closing-subgroup-streams}
@@ -4825,13 +4973,13 @@ Group boundaries to avoid doing so.
 An MOQT implementation that processes a stream FIN is assured it has received
 all objects in a subgroup from the start of the subscription. If a relay, it
 can forward stream FINs to its own subscribers once those objects have been
-sent. A relay MAY treat receipt of End of Group or End of Track objects as a
-signal to close corresponding streams even if the FIN has not arrived, as
-further objects on the stream would be a protocol violation.
+sent. A relay MAY treat receipt of an Object with the END_OF_GROUP bit or End
+of Group or End of Track status as a signal to close corresponding streams even
+if the FIN has not arrived, as further objects would make the track malformed.
 
-Similarly, an End of Group Object indicates the maximum Object ID in the
-Group, so if all Objects in the Group have been received, a FIN can be sent
-on any stream where the entire subgroup has been sent.
+Similarly, an Object with the END_OF_GROUP bit or End of Group status indicates
+the maximum Object ID in the Group, so if all Objects in the Group have been
+received, a FIN can be sent on any stream where the entire subgroup has been sent.
 
 Processing a reset means that there might be other
 objects in the Subgroup beyond the last one received. A relay might immediately
@@ -4904,6 +5052,7 @@ Value | Meaning
 0x8C  | End of Non-Existent Range
 0x10C | End of Unknown Range
 0x20C | End of Timed-Out Range
+0x40C | End of Gone Range
 0x80  | End of Group
 0x81  | End of Track
 
@@ -4960,13 +5109,32 @@ When encoding an Object with a Delivery Mode of "Datagram" (see
 When 0x40 is set, it SHOULD set the two least significant bits to zero and the subscriber
 MUST ignore the bits.
 
-#### End of Range {#end-of-range}
+### End of Range {#end-of-range}
 
-When Serialization Flags indicates an End of Range (e.g. values 0x8C, 0x10C, or
-0x20C), the Group ID and Object ID fields are present.  Subgroup ID, Priority and
-Properties are not present. All Objects with Locations between the last
-serialized Object, if any, and this Location, inclusive, either do not exist
-(when Serialization Flags is 0x8C), are unknown (0x10C), or timed out (0x20C).
+When the Serialization Flags field indicates an End of Range (0x8C, 0x10C,
+0x20C, or 0x40C), the Group ID Delta and Object ID Delta fields are always
+present. Subgroup ID, Priority and Properties are not present. All Objects with
+Locations between the last serialized Object, if any, and the Location decoded
+from this indicator, inclusive, either do not exist (when Serialization Flags is
+0x8C), are Unknown (0x10C), are timed out (0x20C), or are Gone (0x40C).
+
+#### ID Decoding {#end-of-range-id-decoding}
+
+If this End of Range indicator is the first entry after the FETCH_HEADER, both
+fields encode absolute IDs. Otherwise, the prior Group ID and prior Object ID
+are the decoded IDs of the most recent preceding Object or End of Range
+indicator.
+
+For subsequent indicators, the Group ID is the prior Group ID plus Group ID
+Delta for Ascending Group Order, or minus Group ID Delta for Descending Group
+Order. If Group ID Delta is zero, the Object ID is the prior Object ID plus
+Object ID Delta + 1. When Group ID Delta is nonzero, the Object ID Delta field
+contains the absolute Object ID in the new Group.
+
+If either decoded ID is less than zero or greater than 2^64-1, the Subscriber
+MUST close the Session with `DELTA_ENCODING_OVERFLOW`.
+
+#### Prior Object Fields
 
 When Serialization Flags is 0x80 (End of Group) or 0x81 (End of Track), no
 other fields are present.  The prior Object is the last Object in its Group, or
@@ -4976,7 +5144,8 @@ prior Object ID becomes 2^64-1.
 When an Object follows an End of Range indicator and uses flags that reference
 the "prior Object", the prior Object fields are determined as follows:
 
-* Prior Group ID and prior Object ID: The values from the End of Range indicator.
+* Prior Group ID and prior Object ID: The decoded values from the End of Range
+  indicator.
 * Prior Subgroup ID: The Subgroup ID from the last actual Object before the
   End of Range indicator. If there was no prior Object, an endpoint that
   receives a flag referencing the prior Subgroup ID MUST close the session
@@ -5049,23 +5218,25 @@ include:
    Subgroup stream before a FIN.
 3. A Subgroup is received over multiple transport streams terminated by FIN with
    different final Objects.
-4. An Object is received in a Group whose Object
-   ID is larger than the final Object in the Group.  The final Object in a Group
-   is the Object with Status END_OF_GROUP, or the last Object before a FIN in a
-   Subgroup which has the END_OF_GROUP bit set.  If the end of a Group is
-   implicitly determined via a gap in a FETCH response, the final Object in the
-   Group remains unknown.
+4. An Object is received in a Group whose Object ID is larger than the final
+   Object in the Group.  The final Object in a Group is indicated by the
+   END_OF_GROUP bit, Object Status END_OF_GROUP, or End of Group in a FETCH
+   response.  If the end of a Group is implicitly determined via a gap in a
+   FETCH response, the final Object in the Group remains unknown.
 5. An Object is received whose Group and Object ID are larger than
    the final Object in the Track.  The final Object in a Track is the Object
    with Status END_OF_TRACK.
-6. The same Object is received more than once with different Payload or
-   other immutable properties.
+6. A Track or Object has different Immutable Properties than previously
+   observed, or a duplicate Object has a different Subgroup ID, Priority, or
+   Payload.
 7. An Object is received with a different Delivery Mode than previously
    observed.
 8. A supported Property is received outside its scope, such as a Track-only
    Property received as an Object Property (see {{properties}}).
 9. A Track or Object contains more than one instance of a Property that does
    not allow multiple instances (see {{properties}}).
+10. An Object is received after it has been recorded as not existing, or is
+    signalled as not existing after it was received (see {{object-states}}).
 
 The above list of conditions is not considered exhaustive.
 
@@ -5140,23 +5311,23 @@ DATA_STREAM_TIMEOUT (0x12):
   times out waiting for a new object header on an open subgroup stream, it
   MAY send a STOP_SENDING on that stream or terminate the subscription.
 
-AUTH_TOKEN_CACHE_OVERFLOW (0x13):
-: The Session limit {{max-auth-token-cache-size}} of the size of all
-  registered Authorization tokens has been exceeded.
+AUTH_PAYLOAD_CACHE_OVERFLOW (0x13):
+: The Session limit {{max-auth-payload-cache-size}} of the size of all
+  registered Authorization payloads has been exceeded.
 
-DUPLICATE_AUTH_TOKEN_ALIAS (0x14):
-: Authorization Token attempted to register an Alias that was in use (see
-  {{auth-token-compression}}).
+DUPLICATE_AUTH_PAYLOAD_ALIAS (0x14):
+: Authorization Payload attempted to register an Alias that was in use (see
+  {{auth-payload-compression}}).
 
-MALFORMED_AUTH_TOKEN (0x16):
-: Invalid Auth Token serialization (see {{auth-token-compression}}).
+MALFORMED_AUTH_PAYLOAD (0x16):
+: Invalid Authorization Payload serialization (see {{auth-payload-compression}}).
 
-UNKNOWN_AUTH_TOKEN_ALIAS (0x17):
-: No registered token found for the provided Alias (see
-  {{auth-token-compression}}).
+UNKNOWN_AUTH_PAYLOAD_ALIAS (0x17):
+: No registered payload found for the provided Alias (see
+  {{auth-payload-compression}}).
 
-EXPIRED_AUTH_TOKEN (0x18):
-: Authorization token has expired ({{auth-token-compression}}).
+EXPIRED_AUTH_PAYLOAD (0x18):
+: Authorization payload has expired ({{auth-payload-compression}}).
 
 INVALID_AUTHORITY (0x19):
 : The specified AUTHORITY does not correspond to this server or cannot be
@@ -5174,8 +5345,8 @@ INVALID_STREAM_HEADER (0x200):
 : A data stream or datagram has an unknown type or invalid Type Flags.
 
 MALFORMED_OBJECT (0x201):
-: The serialization of an Object on a data stream or in a datagram cannot be
-  decoded, for example a flag references a prior Object that does not exist.
+: The serialization of an Object on a data stream or in a datagram is invalid or
+  cannot be decoded, e.g., a flag references a nonexistent prior Object.
 
 INVALID_OBJECT_STATUS (0x202):
 : An Object has an invalid Object Status, or has Properties when its status is
@@ -5231,7 +5402,7 @@ INTERNAL_ERROR:
 
 UNAUTHORIZED:
 : The subscriber is not authorized to perform the requested action on the given
-track.  This might be retryable if the authorization token is not yet valid.
+track.  This might be retryable if the authorization payload is not yet valid.
 
 TIMEOUT:
 : The subscription could not be completed before an implementation specific
@@ -5241,12 +5412,12 @@ TIMEOUT:
 NOT_SUPPORTED:
 : The endpoint does not support the type of request.
 
-MALFORMED_AUTH_TOKEN:
-: Invalid Auth Token serialization during registration (see
-  {{auth-token-compression}}).
+MALFORMED_AUTH_PAYLOAD:
+: Invalid Authorization Payload serialization during registration (see
+  {{auth-payload-compression}}).
 
-EXPIRED_AUTH_TOKEN:
-: Authorization token has expired ({{auth-token-compression}}).
+EXPIRED_AUTH_PAYLOAD:
+: Authorization payload has expired ({{auth-payload-compression}}).
 
 GOING_AWAY:
 : The endpoint has received a GOAWAY and MAY reject new requests.
@@ -5255,7 +5426,13 @@ EXCESSIVE_LOAD:
 : The responder is overloaded and cannot process the request at this time. The
 sender SHOULD use the Retry Interval to indicate when the request can be retried.
 
-UNSUPPORTED_EXTENSION:
+UNAVAILABLE:
+: The responder cannot fulfill this request at this time, but might be able to
+later; for example, a relay lacks stream credit to forward it upstream (see
+{{request-stream-credit}}).  The sender SHOULD use the Retry Interval to
+indicate when the request can be retried.
+
+UNSUPPORTED_MANDATORY_TRACK_PROPERTY:
 : The track contains a Mandatory Track Property
 (see {{mandatory-track-properties}}) that the endpoint does not understand.
 The UNSUPPORTED_PROPERTY Error Detail ({{error-detail-unsupported-property}})
@@ -5336,8 +5513,8 @@ TOO_FAR_BEHIND (0x5):
 EXPIRED (0x6):
 : The publisher reached the timeout specified in SUBSCRIBE_OK.
 
-EXPIRED_AUTH_TOKEN (0x7):
-: The authorization token that authorized the subscription has expired
+EXPIRED_AUTH_PAYLOAD (0x7):
+: The authorization payload that authorized the subscription has expired
   (see {{message-publish-done}}).
 
 MALFORMED_TRACK (0x12):
@@ -5376,8 +5553,8 @@ TOO_FAR_BEHIND (0x5):
 : The corresponding subscription has exceeded the publisher's resource limits and
   is being terminated (see {{delivery-timeouts}}).
 
-EXPIRED_AUTH_TOKEN (0x7):
-: The authorization token for the request has expired.
+EXPIRED_AUTH_PAYLOAD (0x7):
+: The authorization payload for the request has expired.
 
 EXCESSIVE_LOAD (0x9):
 : The endpoint is overloaded and is resetting this stream.
@@ -5404,7 +5581,7 @@ The following registries include GREASE reservations:
 - Error Detail Types ({{iana-error-details}})
 - PUBLISH_DONE Codes ({{iana-publish-done}})
 - Stream Reset Error Codes ({{iana-reset-stream}})
-- MOQT Auth Token Type
+- MOQT Authorization Payload Type
 
 Because new values in these registries can be defined without negotiation,
 implementations MUST handle unknown values gracefully. Endpoints MUST NOT
@@ -5492,7 +5669,7 @@ unless it is end-to-end encrypted {{sec-media}}.
 
 Publishers, including Relays, require authorization to prevent unauthorized
 subscriptions to content. Subscription requests can carry
-authorization tokens (see {{sec-authorization}}) to prove the
+authorization payloads (see {{sec-authorization}}) to prove the
 subscriber's right to access specific tracks or namespaces. Relays
 that aggregate subscriptions from multiple downstream subscribers MUST
 ensure each subscriber is independently authorized.
@@ -5558,13 +5735,14 @@ identity.
 Once a peer is authenticated, an application MAY use attributes in the peer's
 certificate as an input to authorization decisions; the granularity and policy
 of such authorization is out of scope for this document.
-### Authorization Tokens {#sec-tokens}
 
-MOQT has functionality to carry Authorization tokens as message
-parameters. These tokens can vary based on the application
-requirements. Two variants of authorization tokens have already
+### Authorization Payloads {#sec-payloads}
+
+MOQT has functionality to carry Authorization payloads as message
+parameters. These payloads can vary based on the application
+requirements. Two variants of authorization payloads have already
 been defined for MOQT, and more are expected in the future. The
-current tokens are Privacy Pass Authentication for Media over QUIC
+current payloads are Privacy Pass Authentication for Media over QUIC
 {{PPA}} and Authentication scheme for MOQT using Common Access Tokens
 {{CAT}}.
 
@@ -5575,7 +5753,7 @@ token to ensure that the request is authorized.
 
 ### Replay Attacks
 
-Replay protection for authorization tokens is the responsibility of
+Replay protection for authorization payloads is the responsibility of
 the specific token scheme used. Token schemes such as {{CAT}} and
 {{PPA}} include requirements for relays when processing tokens and
 requests.
@@ -5658,7 +5836,7 @@ subscriber MUST cancel a stream, preferably the one with the lowest
 priority, after reaching a resource limit.
 
 A larger MAX_CONTROL_MESSAGE_SIZE ({{max-control-message-size}}) allows larger
-Parameters, such as Authorization Tokens, but an endpoint that buffers complete
+Parameters, such as Authorization Payloads, but an endpoint that buffers complete
 control messages commits that much memory per stream.  Such an endpoint needs
 to grant enough flow control for a complete message on each stream, or the
 endpoints can deadlock.
@@ -5860,13 +6038,13 @@ This registry is initially empty.
 | Type | Name | Specification |
 |-----:|:-----|:--------------|
 | 0x01 | PATH | {{path}} |
-| 0x03 | AUTHORIZATION_TOKEN | {{setup-auth-token}} |
-| 0x04 | MAX_AUTH_TOKEN_CACHE_SIZE | {{max-auth-token-cache-size}} |
+| 0x03 | AUTHORIZATION_PAYLOAD | {{setup-auth-payload}} |
+| 0x04 | MAX_AUTH_PAYLOAD_CACHE_SIZE | {{max-auth-payload-cache-size}} |
 | 0x05 | AUTHORITY | {{authority}} |
 | 0x06 | MAX_FILTER_RANGES | {{max-filter-ranges}} |
 | 0x07 | MOQT_IMPLEMENTATION | {{moqt-implementation}} |
 | 0x08 | MAX_REQUEST_UPDATES | {{max-request-updates}} |
-| 0x09 | MAX_CONTROL_MESSAGE_SIZE | {{max-control-message-size}} |
+| 0x0A | MAX_CONTROL_MESSAGE_SIZE | {{max-control-message-size}} |
 | 0x7f * N + 0x9D | Reserved for greasing | {{grease}} |
 
 Endpoints MUST ignore unknown Setup Options as specified in
@@ -5879,20 +6057,20 @@ between independent implementations.  There is no reserved range for
 private or application-specific use; implementations that need custom
 Setup Options SHOULD request a provisional registration.
 
-## Authorization Token Alias Type
+## Authorization Payload Alias Type
 
 | Code | Name       | Specification
 |-----:|:-----------|------------------------|
-| 0x0  | DELETE     | {{auth-token-compression}}
-| 0x1  | REGISTER   | {{auth-token-compression}}
-| 0x2  | USE_ALIAS  | {{auth-token-compression}}
-| 0x3  | USE_VALUE  | {{auth-token-compression}}
+| 0x0  | DELETE     | {{auth-payload-compression}}
+| 0x1  | REGISTER   | {{auth-payload-compression}}
+| 0x2  | USE_ALIAS  | {{auth-payload-compression}}
+| 0x3  | USE_VALUE  | {{auth-payload-compression}}
 
-## MOQT Auth Token Type {#iana-auth-token-type}
+## MOQT Authorization Payload Type {#iana-auth-payload-type}
 
 | Code | Name       | Specification |
 |-----:|:-----------|:--------------|
-| 0x0  | Reserved   | {{auth-token-compression}} |
+| 0x0  | Reserved   | {{auth-payload-compression}} |
 | 0x7f * N + 0x9D | Reserved for greasing | {{grease}} |
 
 ## Message Parameters
@@ -5900,7 +6078,7 @@ Setup Options SHOULD request a provisional registration.
 | Parameter Type | Parameter Name | Specification |
 |----------------|----------------|---------------|
 | 0x02 | OBJECT_DELIVERY_TIMEOUT | {{object-delivery-timeout}} |
-| 0x03 | AUTHORIZATION_TOKEN | {{authorization-token}} |
+| 0x03 | AUTHORIZATION_PAYLOAD | {{authorization-payload}} |
 | 0x04 | RENDEZVOUS_TIMEOUT | {{rendezvous-timeout}} |
 | 0x06 | SUBGROUP_DELIVERY_TIMEOUT | {{subgroup-delivery-timeout}} |
 | 0x08 | EXPIRES | {{expires}} |
@@ -6044,11 +6222,11 @@ between independent implementations.
 | GOAWAY_TIMEOUT             | 0x10 | {{session-termination-codes}} |
 | CONTROL_MESSAGE_TIMEOUT    | 0x11 | {{session-termination-codes}} |
 | DATA_STREAM_TIMEOUT        | 0x12 | {{session-termination-codes}} |
-| AUTH_TOKEN_CACHE_OVERFLOW  | 0x13 | {{session-termination-codes}} |
-| DUPLICATE_AUTH_TOKEN_ALIAS | 0x14 | {{session-termination-codes}} |
-| MALFORMED_AUTH_TOKEN       | 0x16 | {{session-termination-codes}} |
-| UNKNOWN_AUTH_TOKEN_ALIAS   | 0x17 | {{session-termination-codes}} |
-| EXPIRED_AUTH_TOKEN         | 0x18 | {{session-termination-codes}} |
+| AUTH_PAYLOAD_CACHE_OVERFLOW  | 0x13 | {{session-termination-codes}} |
+| DUPLICATE_AUTH_PAYLOAD_ALIAS | 0x14 | {{session-termination-codes}} |
+| MALFORMED_AUTH_PAYLOAD       | 0x16 | {{session-termination-codes}} |
+| UNKNOWN_AUTH_PAYLOAD_ALIAS   | 0x17 | {{session-termination-codes}} |
+| EXPIRED_AUTH_PAYLOAD         | 0x18 | {{session-termination-codes}} |
 | INVALID_AUTHORITY          | 0x19 | {{session-termination-codes}} |
 | MALFORMED_AUTHORITY        | 0x1A | {{session-termination-codes}} |
 | TOO_MANY_REQUEST_UPDATES   | 0x1B | {{session-termination-codes}} |
@@ -6075,16 +6253,17 @@ between independent implementations.
 | UNAUTHORIZED               | 0x1  | {{request-error-codes}} |
 | TIMEOUT                    | 0x2  | {{request-error-codes}} |
 | NOT_SUPPORTED              | 0x3  | {{request-error-codes}} |
-| MALFORMED_AUTH_TOKEN       | 0x4  | {{request-error-codes}} |
-| EXPIRED_AUTH_TOKEN         | 0x5  | {{request-error-codes}} |
+| MALFORMED_AUTH_PAYLOAD       | 0x4  | {{request-error-codes}} |
+| EXPIRED_AUTH_PAYLOAD         | 0x5  | {{request-error-codes}} |
 | GOING_AWAY                 | 0x6  | {{request-error-codes}} |
 | EXCESSIVE_LOAD             | 0x9  | {{request-error-codes}} |
+| UNAVAILABLE                | 0xA  | {{request-error-codes}} |
 | DOES_NOT_EXIST             | 0x10 | {{request-error-codes}} |
 | INVALID_RANGE              | 0x11 | {{request-error-codes}} |
 | MALFORMED_TRACK            | 0x12 | {{request-error-codes}} |
 | UNINTERESTED               | 0x20 | {{request-error-codes}} |
 | NAMESPACE_TOO_LARGE        | 0x31 | {{request-error-codes}} |
-| UNSUPPORTED_EXTENSION      | 0x33 | {{request-error-codes}} |
+| UNSUPPORTED_MANDATORY_TRACK_PROPERTY | 0x33 | {{request-error-codes}} |
 | REDIRECT                   | 0x34 | {{request-error-codes}} |
 | CONFLICTING_FILTERS        | 0x35 | {{request-error-codes}} |
 | INVALID_FILTER             | 0x36 | {{request-error-codes}} |
@@ -6100,7 +6279,7 @@ between independent implementations.
 | GOING_AWAY         | 0x4  | {{publish-done-codes}} |
 | TOO_FAR_BEHIND     | 0x5  | {{publish-done-codes}} |
 | EXPIRED            | 0x6  | {{publish-done-codes}} |
-| EXPIRED_AUTH_TOKEN | 0x7  | {{publish-done-codes}} |
+| EXPIRED_AUTH_PAYLOAD | 0x7  | {{publish-done-codes}} |
 | UPDATE_FAILED      | 0x8  | {{publish-done-codes}} |
 | EXCESSIVE_LOAD     | 0x9  | {{publish-done-codes}} |
 | MALFORMED_TRACK    | 0x12 | {{publish-done-codes}} |
@@ -6116,7 +6295,7 @@ between independent implementations.
 | SESSION_CLOSED        | 0x3  | {{stream-reset-codes}}   |
 | GOING_AWAY            | 0x4  | {{stream-reset-codes}}   |
 | TOO_FAR_BEHIND        | 0x5  | {{stream-reset-codes}}   |
-| EXPIRED_AUTH_TOKEN    | 0x7  | {{stream-reset-codes}}   |
+| EXPIRED_AUTH_PAYLOAD    | 0x7  | {{stream-reset-codes}}   |
 | EXCESSIVE_LOAD        | 0x9  | {{stream-reset-codes}}   |
 | MALFORMED_TRACK       | 0x12 | {{stream-reset-codes}}   |
 | Reserved for greasing | 0x7f * N + 0x9D | {{grease}} |
@@ -6160,6 +6339,58 @@ document. All AI-generated content was reviewed and approved by the editors.
 RFC Editor's Note: Please remove this section prior to publication of a final version of this document.
 
 Issue and pull request numbers are listed with a leading octothorp.
+
+## Since draft-ietf-moq-transport-22
+
+**Session and Control Plane**
+
+* Encode FILL_PARAMETERS as a count of Parameters instead of a length (#2015)
+* Use a varint control message Length and add MAX_CONTROL_MESSAGE_SIZE (#2017)
+* Remove End Location and End Of Track from FETCH_OK, making it a REQUEST_OK
+  (#2009)
+* A relative Location filter in FETCH is an `INVALID_RANGE` error (#1960)
+* Rename the FORWARD parameter to PAUSED, with a new ID and inverted
+  semantics (#2002)
+* Process and respond to REQUEST_UPDATEs in order (#1938)
+* Prohibit coalescing REQUEST_UPDATEs that contain FILL_PARAMETERS (#2042)
+* Fix how a relay computes LARGEST_OBJECT for downstream requests (#1978)
+* Allow overlapping namespace subscriptions and add SUBSCRIBE_TRACKS_ID (#2018)
+* Define the effects of updating a SUBSCRIBE_NAMESPACE or SUBSCRIBE_TRACKS
+  prefix (#2019)
+* Restrict SUBSCRIBE_TRACKS to an explicit list of parameters (#1995)
+* Allow duplicate PUBLISH_NAMESPACE for the same prefix (#2021)
+* Add Parameters to NAMESPACE (#1858)
+* Allow FILL_PARAMETERS in SUBSCRIBE_TRACKS and PUBLISH (#2007)
+* Allow EXPIRES in every OK message (#1994)
+* Replace `PROTOCOL_VIOLATION` with specific session error codes (#1773)
+* Add Error Details to REQUEST_ERROR, including REDIRECT (#2010)
+* Add the UNSUPPORTED_PROPERTY Error Detail (#2011)
+* Handle unknown Mandatory Track Properties in TRACK_STATUS_OK (#2016)
+* Add `EXPIRED_AUTH_TOKEN` PUBLISH_DONE code (#1970)
+* Add `UNAVAILABLE` request error code, for relays without stream credit
+  (#2041)
+* Only the receiver of a request can send GOAWAY on its request stream (#1966)
+* Receivers are not required to detect every duplicate Request ID (#1993)
+* Track Names MUST NOT be empty (#1954)
+* Allow NEW_GROUP_REQUEST before DYNAMIC_GROUPS is known (#2008)
+
+**Data Plane Wire Format and Handling**
+
+* Add a Gone Object state and End of Gone Range (#2022)
+* Delta encode FETCH End of Range indicators (#2031)
+* Add 2 to the Object ID Delta for FETCH Objects within a Group (#2006)
+* Mark the end of a complete Group in FETCH with End of Group (#2013)
+* Remove the `UNKNOWN_OBJECT_STATUS` stream reset code (#2004)
+* A supported Property received outside its scope makes the Track malformed
+  (#2039)
+* Define whether Properties can appear more than once by default (#2044)
+* Set the SUBGROUP_HEADER PROPERTIES bit if any later Object might include
+  Properties (#1915)
+* Grease values are not Mandatory Track Properties (#2037)
+
+**Notable Editorial Changes**
+
+* Describe where timeouts apply and the tradeoffs in setting them (#2040)
 
 ## Since draft-ietf-moq-transport-21
 
