@@ -4392,9 +4392,7 @@ SWITCH_FROM applies unless canceled by a later coalesced message. If Existing
 Request ID equals the new subscription's Request ID or SWITCH_FROM appears
 with `PAUSED=1`, the publisher MUST close the session with
 `INVALID_PARAMETER`.
-SWITCH_FROM sets `PAUSED=0` on the new subscription and authorizes
-PUBLISH_STATE_NOTIFY updates to LOCATION_FILTER and PAUSED on both
-subscriptions.
+SWITCH_FROM sets `PAUSED=0` on the new subscription.
 
 ### EXPIRES Parameter {#expires}
 
