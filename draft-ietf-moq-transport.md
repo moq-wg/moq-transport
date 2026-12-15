@@ -1282,11 +1282,10 @@ To execute the switch at Group `N`, the publisher:
 Delivery order between remaining old Objects and new Objects follows
 SUBSCRIBER_PRIORITY ({{priorities}}).
 
-Switch Timeout bounds the pending state. If a pending switch fails (e.g.,
-timeout, lagging track, End Location passed, superseded, or pending target),
-the publisher leaves the old subscription unmodified, resets any new streams
-with `CANCELLED`, and terminates the new subscription with PUBLISH_DONE
-({{message-publish-done}}) using `SWITCH_FAILED`.
+If a switch cannot execute before Switch Timeout expires or otherwise fails,
+the publisher leaves the old subscription unmodified, resets any open streams
+on the new subscription with `CANCELLED`, and terminates the new subscription
+with PUBLISH_DONE ({{message-publish-done}}) using `SWITCH_FAILED`.
 
 A REQUEST_UPDATE on the new subscription with `PAUSED=1`, LOCATION_FILTER, or
 SWITCH_FROM cancels a pending switch without modifying the old subscription.
