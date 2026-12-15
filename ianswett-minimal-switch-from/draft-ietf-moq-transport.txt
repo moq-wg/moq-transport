@@ -1610,11 +1610,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Delivery order between remaining old Objects and new Objects follows
    SUBSCRIBER_PRIORITY (Section 5.1).
 
-   If a switch cannot execute before Switch Timeout expires or otherwise
-   fails, the publisher leaves the old subscription unmodified, resets
-   any open streams on the new subscription with CANCELLED, and
-   terminates the new subscription with PUBLISH_DONE (Section 9.9) using
-   SWITCH_FAILED.
+   If a switch cannot execute before the Switch Timeout expires or
+   otherwise fails, the publisher leaves the old subscription
+   unmodified, resets any open streams on the new subscription with
+   CANCELLED, and terminates the new subscription with PUBLISH_DONE
+   (Section 9.9) using SWITCH_FAILED.
 
    A REQUEST_UPDATE on the new subscription with PAUSED=1,
    LOCATION_FILTER, or SWITCH_FROM cancels a pending switch without

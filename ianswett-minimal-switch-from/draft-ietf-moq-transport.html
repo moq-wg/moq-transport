@@ -3423,7 +3423,7 @@ stream after <code>N - 1</code>, and resets any open streams for Groups <code>&g
           </ul>
 <p id="section-3.6.2-3">Delivery order between remaining old Objects and new Objects follows
 SUBSCRIBER_PRIORITY (<a href="#priorities" class="auto internal xref">Section 5.1</a>).<a href="#section-3.6.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.6.2-4">If a switch cannot execute before Switch Timeout expires or otherwise fails,
+<p id="section-3.6.2-4">If a switch cannot execute before the Switch Timeout expires or otherwise fails,
 the publisher leaves the old subscription unmodified, resets any open streams
 on the new subscription with <code>CANCELLED</code>, and terminates the new subscription
 with PUBLISH_DONE (<a href="#message-publish-done" class="auto internal xref">Section 9.9</a>) using <code>SWITCH_FAILED</code>.<a href="#section-3.6.2-4" class="pilcrow">¶</a></p>
