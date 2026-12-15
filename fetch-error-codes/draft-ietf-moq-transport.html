@@ -3231,8 +3231,8 @@ REQUEST_UPDATE_OK.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 <p id="section-3.4-3">Because the fill range is specified independently of the subscription's
 Location filter, a subscriber can retrieve a range of Groups prior to
 <code>Largest Object</code> while the subscription itself starts at the Next Group.  If
-the fill range is empty, or starts after Largest Object, the publisher does not
-open a fill fetch stream.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+the fill range starts after Largest Object, the publisher does not open a fill
+fetch stream.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
 <p id="section-3.4-4">The fill fetch stream inherits the subscription's parameters, including
 subscriber priority, range filters and authorization; parameters carried inside
 FILL_PARAMETERS override them for the fill fetch stream.  FILL_TIMEOUT (see
@@ -3275,9 +3275,9 @@ fetch stream.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
 FIN once all objects in the fill range have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it <span class="bcp14">MUST</span> open a fill fetch stream and reset
-it immediately after the FETCH_HEADER if necessary.  If the fill range cannot be
-satisfied, the publisher resets the stream with <code>INVALID_RANGE</code>.  A subscriber
-can cancel a fill fetch stream independently using STOP_SENDING.  Resetting or
+it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
+(see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).  A subscriber can cancel a
+fill fetch stream independently using STOP_SENDING.  Resetting or
 cancelling a fill fetch stream, by either endpoint, does not affect the
 subscription, which continues to deliver objects using subscribe subgroups and
 datagrams.<a href="#section-3.4.1-3" class="pilcrow">¶</a></p>
@@ -9026,9 +9026,8 @@ is being terminated (see <a href="#delivery-timeouts" class="auto internal xref"
           <dd class="break"></dd>
 <dt id="section-12.5-2.17">INVALID_RANGE (0x11):</dt>
           <dd style="margin-left: 1.5em" id="section-12.5-2.18">
-            <p id="section-12.5-2.18.1">The requested range of Locations for a fill fetch stream cannot be satisfied
-(see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>), or an Object was received on a fetch stream outside
-the requested range (see <a href="#location-filters" class="auto internal xref">Section 3.3.1</a>).<a href="#section-12.5-2.18.1" class="pilcrow">¶</a></p>
+            <p id="section-12.5-2.18.1">An Object was received on a fetch stream outside the requested range (see
+<a href="#location-filters" class="auto internal xref">Section 3.3.1</a>).<a href="#section-12.5-2.18.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-12.5-2.19">MALFORMED_TRACK (0x12):</dt>

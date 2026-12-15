@@ -1439,8 +1439,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Because the fill range is specified independently of the
    subscription's Location filter, a subscriber can retrieve a range of
    Groups prior to Largest Object while the subscription itself starts
-   at the Next Group.  If the fill range is empty, or starts after
-   Largest Object, the publisher does not open a fill fetch stream.
+   at the Next Group.  If the fill range starts after Largest Object,
+   the publisher does not open a fill fetch stream.
 
    The fill fetch stream inherits the subscription's parameters,
    including subscriber priority, range filters and authorization;
@@ -1483,12 +1483,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Because there is no REQUEST_ERROR associated with a fill fetch
    stream, the publisher signals a fill failure by resetting the stream;
    it MUST open a fill fetch stream and reset it immediately after the
-   FETCH_HEADER if necessary.  If the fill range cannot be satisfied,
-   the publisher resets the stream with INVALID_RANGE.  A subscriber can
-   cancel a fill fetch stream independently using STOP_SENDING.
-   Resetting or cancelling a fill fetch stream, by either endpoint, does
-   not affect the subscription, which continues to deliver objects using
-   subscribe subgroups and datagrams.
+   FETCH_HEADER if necessary, unless the error is INVALID_RANGE (see
+   Section 3.4).  A subscriber can cancel a fill fetch stream
+   independently using STOP_SENDING.  Resetting or cancelling a fill
+   fetch stream, by either endpoint, does not affect the subscription,
+   which continues to deliver objects using subscribe subgroups and
+   datagrams.
 
 3.5.  Joining an Ongoing Track
 
@@ -6200,10 +6200,8 @@ EXT 1 and EXT N can be modified or removed by Relays
    EXCESSIVE_LOAD (0x9):  The endpoint is overloaded and is resetting
       this stream.
 
-   INVALID_RANGE (0x11):  The requested range of Locations for a fill
-      fetch stream cannot be satisfied (see Section 3.4), or an Object
-      was received on a fetch stream outside the requested range (see
-      Section 3.3.1).
+   INVALID_RANGE (0x11):  An Object was received on a fetch stream
+      outside the requested range (see Section 3.3.1).
 
    MALFORMED_TRACK (0x12):  A relay publisher detected that the track
       was malformed (see Section 12.1).
