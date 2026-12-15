@@ -1297,8 +1297,8 @@ have special handling rules that prevent tracks with required properties from
 being forwarded to or processed by endpoints that do not understand them.
 Grease values ({{grease}}) in this range are not Mandatory Track Properties.
 
-An Object received with a Mandatory Track Property as an Object Property is
-malformed (see {{malformed-tracks}}).
+An endpoint that receives a Mandatory Track Property as an Object Property MUST
+treat the Track as malformed (see {{malformed-tracks}}).
 
 When an endpoint receives a Mandatory Track Property in PUBLISH,
 SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
@@ -5225,8 +5225,9 @@ include:
    Payload.
 7. An Object is received with a different Delivery Mode than previously
    observed.
-8. A supported Property is received outside its scope, such as a Track-only
-   Property received as an Object Property (see {{properties}}).
+8. A supported Property, or any Mandatory Track Property, is received outside
+   its scope, such as a Track-only Property received as an Object Property (see
+   {{properties}} and {{mandatory-track-properties}}).
 9. A Track or Object contains more than one instance of a Property that does
    not allow multiple instances (see {{properties}}).
 10. An Object is received after it has been recorded as not existing, or is
