@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 17 June 2027                                      I. Swett, Ed.
+Expires: 18 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        14 December 2026
+                                                        15 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -1586,14 +1586,14 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
       deliverable from {N, 0} through Largest Object, or waits for a new
       Group if none is available.
 
-   In either case, the publisher commits N only when {N, 0} (or Group
-   N's first available Object) is ready to send.  If fetching Group N
-   fails before delivery begins, the publisher MAY try a later N or fail
-   the switch.
+   In either case, the publisher does not execute the switch at Group N
+   until {N, 0} (or Group N's first available Object) is ready to send.
+   If fetching Group N fails before then, the publisher MAY select a
+   later N or fail the switch.
 
 3.6.2.  Executing, Failing, and Canceling a Switch
 
-   Once N is committed, the publisher:
+   To execute the switch at Group N, the publisher:
 
    *  Updates the new subscription's LOCATION_FILTER to start at {N, 0}
       (keeping any active End Location), delivers from {N, 0} (opening
