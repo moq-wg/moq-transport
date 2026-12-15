@@ -4388,7 +4388,8 @@ SWITCH_FROM Parameter {
   MAY enforce a shorter maximum.
 
 When REQUEST_UPDATEs are coalesced ({{message-request-update}}), only the last
-SWITCH_FROM applies unless canceled by a later coalesced message. If Existing
+SWITCH_FROM applies, unless a later coalesced message cancels it with
+`PAUSED=1` or LOCATION_FILTER ({{track-switching}}). If Existing
 Request ID equals the new subscription's Request ID or SWITCH_FROM appears
 with `PAUSED=1`, the publisher MUST close the session with
 `INVALID_PARAMETER`.
