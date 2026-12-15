@@ -1282,7 +1282,7 @@ To execute the switch at Group `N`, the publisher:
 Delivery order between remaining old Objects and new Objects follows
 SUBSCRIBER_PRIORITY ({{priorities}}).
 
-If a switch cannot execute before Switch Timeout expires or otherwise fails,
+If a switch cannot execute before the Switch Timeout expires or otherwise fails,
 the publisher leaves the old subscription unmodified, resets any open streams
 on the new subscription with `CANCELLED`, and terminates the new subscription
 with PUBLISH_DONE ({{message-publish-done}}) using `SWITCH_FAILED`.
