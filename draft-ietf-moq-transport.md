@@ -2753,7 +2753,7 @@ Authorization payloads are carried in the AUTHORIZATION_PAYLOAD message paramete
 {{setup-auth-payload}}).  Both use the wire format and semantics defined in this
 section.
 Payload Types can define authorization tokens, proofs, challenges, or responses;
-their contents and processing rules are defined by the Payload Type specification.
+their contents and processing rules are defined by the specification that defines the Payload Type.
 
 The value is an Authorization Payload structure containing an optional Session-specific
 Alias. The Alias allows the sender to reference a previously transmitted Payload
@@ -3609,7 +3609,7 @@ potentially not delivering some late objects to the application.  The
 subscriber SHOULD send STOP_SENDING on all streams related to the subscription
 when it deletes subscription state.
 
-A publisher that ends a subscription because authorization
+A publisher that ends a subscription because its authorization
 has expired SHOULD send PUBLISH_DONE with status code
 `EXPIRED_AUTH`.
 
@@ -5721,7 +5721,7 @@ of such authorization is out of scope for this document.
 
 ### Authorization Payloads {#sec-payloads}
 
-MOQT has functionality to carry Authorization payloads as Setup Options
+MOQT can carry Authorization payloads as Setup Options
 and message parameters. These payloads can vary based on the application
 requirements. The
 current schemes are Privacy Pass Authentication for Media over QUIC
