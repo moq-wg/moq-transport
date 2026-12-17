@@ -965,7 +965,10 @@ filter is processed, but these Objects do not pass that filter.
 
 A publisher MUST NOT send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
-current filter.
+current filter.  Filters on a fetch stream cannot change, so a subscriber that
+detects an object outside the requested range on a fetch stream MUST send
+STOP_SENDING on that stream with `INVALID_RANGE`.  For a FETCH, the subscriber
+also cancels the request (see {{request-cancellation}}).
 
 A publisher does not end a subscription solely because the Largest Object
 advances past the end of the current Location Filter.
@@ -5553,6 +5556,10 @@ EXPIRED_AUTH_PAYLOAD (0x7):
 EXCESSIVE_LOAD (0x9):
 : The endpoint is overloaded and is resetting this stream.
 
+INVALID_RANGE (0x11):
+: An Object was received on a fetch stream outside the requested range (see
+  {{location-filters}}).
+
 MALFORMED_TRACK (0x12):
 : A relay publisher detected that the track was malformed (see
   {{malformed-tracks}}).
@@ -6274,6 +6281,7 @@ between independent implementations.
 | TOO_FAR_BEHIND        | 0x5  | {{stream-reset-codes}}   |
 | EXPIRED_AUTH_PAYLOAD    | 0x7  | {{stream-reset-codes}}   |
 | EXCESSIVE_LOAD        | 0x9  | {{stream-reset-codes}}   |
+| INVALID_RANGE         | 0x11 | {{stream-reset-codes}}   |
 | MALFORMED_TRACK       | 0x12 | {{stream-reset-codes}}   |
 | Reserved for greasing | 0x7f * N + 0x9D | {{grease}} |
 
