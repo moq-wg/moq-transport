@@ -5887,10 +5887,9 @@ EXT 1 and EXT N can be modified or removed by Relays
    7.   An Object is received with a different Delivery Mode than
         previously observed.
 
-   8.   A supported Property, or any Mandatory Track Property, is
-        received outside its scope, such as a Track-only Property
-        received as an Object Property (see Section 8.4 and
-        Section 3.7).
+   8.   A supported Property is received outside its scope, such as a
+        Track-only Property received as an Object Property (see
+        Section 8.4).
 
    9.   A Track or Object contains more than one instance of a Property
         that does not allow multiple instances (see Section 8.4).
