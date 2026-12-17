@@ -1128,12 +1128,17 @@ Location filter, a subscriber can retrieve a range of Groups prior to
 Objects have been published for the Track, or if the fill range starts after
 `Largest Object`, the publisher does not open a fill fetch stream.
 
-The fill fetch stream inherits the subscription's parameters as updated by the
-message that triggers the fill, including subscriber priority, range filters and
-authorization; parameters carried inside FILL_PARAMETERS override them for the
-fill fetch stream.  Subsequent REQUEST_UPDATE messages that leave a fill fetch
-stream open do not modify its parameters.  FILL_TIMEOUT (see {{fill-timeout}})
-applies to fill fetch streams in the same way it applies to a FETCH.
+The fill fetch stream copies the subscription's parameter values as updated by
+the message that triggers the fill, including subscriber priority, range filters
+and authorization; parameters inside FILL_PARAMETERS override them for the fill
+fetch stream.  A subsequent REQUEST_UPDATE never modifies an open fill fetch
+stream's parameters.  Updates without FILL_PARAMETERS (including
+LOCATION_FILTER) leave an open fill fetch stream running, so it can continue
+delivering Objects outside the subscription's updated LOCATION_FILTER.  To start
+a fill with updated parameters, the subscriber sends a REQUEST_UPDATE with
+FILL_PARAMETERS, which resets the open stream before opening a new one (see
+below).  FILL_TIMEOUT (see {{fill-timeout}}) applies to fill fetch streams in
+the same way it applies to a FETCH.
 
 The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
@@ -1156,10 +1161,11 @@ subscription is not paused (see {{pausing-subscriptions}}).
   not open one either.
 - A REQUEST_UPDATE that does not carry FILL_PARAMETERS does not open a new fill
   fetch stream.
-- When the subscription is cancelled, or when a REQUEST_UPDATE
-  contains LOCATION_FILTER or FILL_PARAMETERS, the publisher MUST reset any open
-  fill fetch stream for the subscription with `CANCELLED` before opening any new
-  one.
+- When the subscription is cancelled, or when a REQUEST_UPDATE contains
+  FILL_PARAMETERS, the publisher MUST reset any open fill fetch stream for the
+  subscription with `CANCELLED` before opening any new one.  This applies even
+  if the parameters are identical or no new fill fetch stream is opened, such as
+  when paused or on `INVALID_RANGE`.
 
 The publisher signals that the fill is complete by closing the stream with a
 FIN once all objects in the fill range have been delivered.  Because there is
