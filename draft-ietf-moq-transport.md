@@ -1128,11 +1128,9 @@ Location filter, a subscriber can retrieve a range of Groups prior to
 Objects have been published for the Track, or if the fill range starts after
 `Largest Object`, the publisher does not open a fill fetch stream.
 
-The fill fetch stream copies the subscription's parameter values specified by
-the message that triggers the fill, including subscriber priority, range filters
-and authorization; parameters inside FILL_PARAMETERS override the subscription's parameters
-for the fill fetch stream.  A REQUEST_UPDATE does not modify an open fill fetch
-stream's parameters.  Updates without FILL_PARAMETERS leave the fill fetch
+The fill fetch stream copies the subscription's parameter values as updated by
+the triggering message, overridden by FILL_PARAMETERS ({{fill-parameters}}).  A
+REQUEST_UPDATE does not modify an open fill fetch stream's parameters.  Updates without FILL_PARAMETERS leave the fill fetch
 stream open, so it can continue delivering Objects.  To start
 a fill with updated parameters, the subscriber sends a REQUEST_UPDATE with
 FILL_PARAMETERS, which resets the open stream before opening a new one (see
