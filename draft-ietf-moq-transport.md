@@ -2379,10 +2379,10 @@ might be handling other subscriptions, to be closed.
 
 ### Caching and Propagation of Request Errors {#relay-request-error}
 
-This section applies to subscriber-initiated requests (`SUBSCRIBE`, `FETCH`,
-`TRACK_STATUS`, `SUBSCRIBE_NAMESPACE`, and `SUBSCRIBE_TRACKS`). Relays MUST NOT
-cache REQUEST_ERROR ({{message-request-error}}) responses to `PUBLISH`,
-`PUBLISH_NAMESPACE`, or `REQUEST_UPDATE`.
+This section applies to subscriber-initiated requests (SUBSCRIBE, FETCH,
+TRACK_STATUS, SUBSCRIBE_NAMESPACE, and SUBSCRIBE_TRACKS). Relays MUST NOT
+cache REQUEST_ERROR ({{message-request-error}}) responses to PUBLISH,
+PUBLISH_NAMESPACE, or REQUEST_UPDATE.
 
 When all of the upstream requests have failed with a REQUEST_ERROR, the Relay
 rejects the downstream request with its own REQUEST_ERROR message.  If at least
@@ -2400,7 +2400,7 @@ subscriber).  In such cases, the Relay SHOULD use `INTERNAL_ERROR` or another
 applicable error code.
 
 Relays MAY cache propagated upstream `DOES_NOT_EXIST` and `REDIRECT` responses,
-and MUST NOT cache any other `REQUEST_ERROR` error code. When multiple upstream
+and MUST NOT cache any other REQUEST_ERROR error code. When multiple upstream
 requests were sent, a Relay MUST NOT cache `DOES_NOT_EXIST` unless all upstream
 requests failed with `DOES_NOT_EXIST`, and MUST NOT cache `REDIRECT` unless all
 upstream requests failed with `REDIRECT` or `DOES_NOT_EXIST`.
@@ -2408,33 +2408,33 @@ upstream requests failed with `REDIRECT` or `DOES_NOT_EXIST`.
 The **cache lifetime** of a REQUEST_ERROR is determined as follows:
 
 * If the Error Code is neither `DOES_NOT_EXIST` nor `REDIRECT`, the cache
-  lifetime is `0` (not cacheable).
-* Otherwise, if the `CACHE_TTL` Error Detail ({{error-detail-cache-ttl}}) is
-  present, the cache lifetime is `CACHE_TTL` milliseconds (regardless of Retry
-  Interval; `0` means not cacheable).
-* Otherwise (`CACHE_TTL` is omitted), the cache lifetime is `Retry Interval - 1`
-  milliseconds if Retry Interval is greater than `1`, and `0` if Retry Interval
-  is `0` (do not retry) or `1` (retry immediately).
+  lifetime is 0 (not cacheable).
+* Otherwise, if the CACHE_TTL Error Detail ({{error-detail-cache-ttl}}) is
+  present, the cache lifetime is CACHE_TTL milliseconds (regardless of Retry
+  Interval; 0 means not cacheable).
+* Otherwise (CACHE_TTL is omitted), the cache lifetime is Retry Interval - 1
+  milliseconds if Retry Interval is greater than 1, and 0 if Retry Interval
+  is 0 (do not retry) or 1 (retry immediately).
 
 At any point after an upstream REQUEST_ERROR is received, its **remaining cache
 lifetime** is its cache lifetime minus the time elapsed since receipt, clamped
-to `0`. When multiple upstream requests were sent, the remaining cache lifetime
+to 0. When multiple upstream requests were sent, the remaining cache lifetime
 of the combined result is the minimum remaining cache lifetime across all
 upstream responses. A Relay MAY cache a qualifying error response for up to its
 remaining cache lifetime, and MUST NOT cache a response whose remaining cache
-lifetime is `0`.
+lifetime is 0.
 
 Cached error responses are shared across downstream subscribers and keyed by
 request scope and target, without including request parameters (such as
 filters or ranges):
 
-* `SUBSCRIBE` and `TRACK_STATUS` share a cache keyed by Full Track Name
+* SUBSCRIBE and TRACK_STATUS share a cache keyed by Full Track Name
   ({{track-name}}, matched by exact byte comparison).
-* `FETCH` uses a separate cache keyed by Full Track Name.
-* `SUBSCRIBE_NAMESPACE` uses a separate cache keyed by Track Namespace Prefix
+* FETCH uses a separate cache keyed by Full Track Name.
+* SUBSCRIBE_NAMESPACE uses a separate cache keyed by Track Namespace Prefix
   (matched by exact byte-for-byte comparison of the Track Namespace Fields,
   not prefix matching).
-* `SUBSCRIBE_TRACKS` uses a separate cache keyed by Track Namespace Prefix
+* SUBSCRIBE_TRACKS uses a separate cache keyed by Track Namespace Prefix
   (matched by exact byte-for-byte comparison of the Track Namespace Fields).
 
 When a matching error response is cached, the Relay MAY use it to respond to
@@ -2448,30 +2448,30 @@ Whenever a Relay sends a REQUEST_ERROR derived from one or more upstream
 responses (either after waiting for other upstream publishers or when serving a
 cached error):
 
-* If the upstream `Retry Interval` was greater than `1`, the Relay MUST reduce
-  the `Retry Interval` by at least the time elapsed since the upstream
-  REQUEST_ERROR was received (clamped to `1` if the elapsed time is greater than
-  or equal to `Retry Interval - 1`). If the upstream `Retry Interval` was `0` or
-  `1`, it MUST be preserved as-is. In addition to subtracting the time elapsed,
-  the Relay can apply randomization to a `Retry Interval` greater than `1` as
+* If the upstream Retry Interval was greater than 1, the Relay MUST reduce
+  the Retry Interval by at least the time elapsed since the upstream
+  REQUEST_ERROR was received (clamped to 1 if the elapsed time is greater than
+  or equal to Retry Interval - 1). If the upstream Retry Interval was 0 or
+  1, it MUST be preserved as-is. In addition to subtracting the time elapsed,
+  the Relay can apply randomization to a Retry Interval greater than 1 as
   described in {{message-request-error}}; doing so MUST NOT extend the Relay's
   local cache lifetime.
 * The cache lifetime of the outgoing REQUEST_ERROR MUST NOT exceed the remaining
   cache lifetime of the upstream response(s); the Relay MAY reduce it further,
-  including to `0` to prevent downstream caching. Whenever omitting `CACHE_TTL`
+  including to 0 to prevent downstream caching. Whenever omitting CACHE_TTL
   would imply a cache lifetime greater than the remaining cache lifetime (for
-  example, because an upstream `CACHE_TTL` was smaller than `Retry Interval - 1`,
+  example, because an upstream CACHE_TTL was smaller than Retry Interval - 1,
   because another upstream response had a smaller remaining cache lifetime, or
-  because `Retry Interval` was increased via randomization), the Relay MUST
-  include `CACHE_TTL` set to at most the remaining cache lifetime (including
-  `0` if the remaining cache lifetime is `0`). If omitting `CACHE_TTL` would
+  because Retry Interval was increased via randomization), the Relay MUST
+  include CACHE_TTL set to at most the remaining cache lifetime (including
+  0 if the remaining cache lifetime is 0). If omitting CACHE_TTL would
   imply a shorter cache lifetime than the Relay wishes to advertise (for
-  example, when `Retry Interval` is `0` or `1`), the Relay MAY include
-  `CACHE_TTL` set to at most the remaining cache lifetime.
+  example, when Retry Interval is 0 or 1), the Relay MAY include
+  CACHE_TTL set to at most the remaining cache lifetime.
 
-When a cached error's remaining cache lifetime reaches `0`, the cached error
-MUST be evicted. If a Relay receives a new authorized `PUBLISH` or
-`PUBLISH_NAMESPACE` that matches any cached `DOES_NOT_EXIST` or `REDIRECT`
+When a cached error's remaining cache lifetime reaches 0, the cached error
+MUST be evicted. If a Relay receives a new authorized PUBLISH or
+PUBLISH_NAMESPACE that matches any cached `DOES_NOT_EXIST` or `REDIRECT`
 error, it MUST evict the cached error.
 
 ### Graceful Publisher Relay Switchover {#graceful-publisher-switchover}
@@ -3362,7 +3362,7 @@ the risk of synchronized retry storms, the sender can apply randomization to
 each retry interval so that retries are spread out over time.  A Retry Interval
 value of 1 indicates the request can be retried immediately. See
 {{relay-request-error}} for how Relays cache and propagate REQUEST_ERROR
-messages using Retry Interval and the `CACHE_TTL` Error Detail
+messages using Retry Interval and the CACHE_TTL Error Detail
 ({{error-detail-cache-ttl}}).
 
 The error codes used in REQUEST_ERROR are defined in {{request-error-codes}}.
