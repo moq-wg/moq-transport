@@ -1298,8 +1298,8 @@ have special handling rules that prevent tracks with required properties from
 being forwarded to or processed by endpoints that do not understand them.
 Grease values ({{grease}}) in this range are not Mandatory Track Properties.
 
-An Object received with a Mandatory Track Property as an Object Property is
-malformed (see {{malformed-tracks}}).
+An endpoint that receives a Mandatory Track Property as an Object Property MUST
+treat the Track as malformed (see {{malformed-tracks}}).
 
 When an endpoint receives a Mandatory Track Property in PUBLISH,
 SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
