@@ -1125,8 +1125,8 @@ REQUEST_UPDATE_OK.
 Because the fill range is specified independently of the subscription's
 Location filter, a subscriber can retrieve a range of Groups prior to
 `Largest Object` while the subscription itself starts at the Next Group.  If
-the fill range is empty, or starts after Largest Object, the publisher does not
-open a fill fetch stream.
+the fill range starts after Largest Object, the publisher does not open a fill
+fetch stream.
 
 The fill fetch stream inherits the subscription's parameters, including
 subscriber priority, range filters and authorization; parameters carried inside
@@ -1164,7 +1164,8 @@ The publisher signals that the fill is complete by closing the stream with a
 FIN once all objects in the fill range have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it MUST open a fill fetch stream and reset
-it immediately after the FETCH_HEADER if necessary.  A subscriber can cancel a
+it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
+(see {{fill-semantics}}).  A subscriber can cancel a
 fill fetch stream independently using STOP_SENDING.  Resetting or
 cancelling a fill fetch stream, by either endpoint, does not affect the
 subscription, which continues to deliver objects using subscribe subgroups and
@@ -4519,6 +4520,8 @@ OK message sent in response includes Track Properties or whether the resulting P
 messages include Track Properties in the case of SUBSCRIBE_TRACKS. If INCLUDE_PROPERTIES
 is 0, the Track Properties are still present in the message, but they SHOULD be empty.
 A relay MUST NOT update cached Track Properties from that message.
+A subscriber MUST NOT send INCLUDE_PROPERTIES with a value of 0 until it has
+received the Track Properties for that Track.
 The allowed values are 0 (do not send Properties) or 1 (send Properties), and the
 default is 1. If an endpoint receives a value outside this range, it MUST close the
 session with `INVALID_PARAMETER`.
