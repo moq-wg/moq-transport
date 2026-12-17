@@ -978,8 +978,7 @@ and Tracks by ranges of integer values in Track and Object Properties and
 Object header fields (Subgroup ID, Object ID, and Publisher Priority).  Both
 parameters use the Range Filter List encoding in {{range-filter-structure}}.
 
-Each parameter contains zero or more FilterSets, evaluated independently (even
-when both appear in the same SUBSCRIBE_TRACKS message):
+Each parameter contains zero or more FilterSets, evaluated independently:
 
 * Ranges within a single Range Filter are OR'd.
 * Range Filters within the same FilterSet are AND'd.
