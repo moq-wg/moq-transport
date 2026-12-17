@@ -3232,8 +3232,8 @@ Objects have been published for the Track, or if the fill range starts after
 <code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
 <p id="section-3.4-4">The fill fetch stream copies the subscription's parameter values specified by
 the message that triggers the fill, including subscriber priority, range filters
-and authorization; parameters inside FILL_PARAMETERS override them for the fill
-fetch stream.  A REQUEST_UPDATE does not modify an open fill fetch
+and authorization; parameters inside FILL_PARAMETERS override the subscription's parameters
+for the fill fetch stream.  A REQUEST_UPDATE does not modify an open fill fetch
 stream's parameters.  Updates without FILL_PARAMETERS leave the fill fetch
 stream open, so it can continue delivering Objects.  To start
 a fill with updated parameters, the subscriber sends a REQUEST_UPDATE with
