@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T18:57:30.086295+00:00",
+  "timestamp": "2026-12-17T05:08:13.346521+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -42452,7 +42452,7 @@
       "id": "I_kwDOG2Ho4M7RRu9n",
       "title": "Discovery of MOQT publishers is always done out-of-band?",
       "url": "https://github.com/moq-wg/moq-transport/issues/1308",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "yekuiwang",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -42461,8 +42461,8 @@
       ],
       "body": "In Section 6 of the editor's copy, we have:\n\n> Discovery of MOQT servers is always done out-of-band. Namespace discovery can be done in the context of an established MOQT session.\n> \n> Given sufficient out of band information, it is valid for a subscriber to send a SUBSCRIBE or FETCH message to a publisher (including a relay) without any previous MOQT messages besides SETUP. However, SUBSCRIBE_NAMESPACE, PUBLISH and PUBLISH_NAMESPACE messages provide an in-band means of discovery of publishers for a namespace.\n> \n\nFirst, in the first sentence of the first paragraph, \"MOQT servers\" should be changed to \"MOQT publishers\"?\n\nSecond, the first sentence of the first paragraph says \"always done out-of-band\", then the second sentence in the second paragraph describes how the discovery can be done in-band. They seem contradicting with each other?\n",
       "createdAt": "2025-10-13T18:38:10Z",
-      "updatedAt": "2025-10-13T18:59:43Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-15T19:50:46Z",
+      "closedAt": "2026-12-15T19:50:46Z",
       "comments": [
         {
           "author": "afrind",
@@ -42470,6 +42470,13 @@
           "body": "> First, in the first sentence of the first paragraph, \"MOQT servers\" should be changed to \"MOQT publishers\"?\n\nNo, I think servers (publishers or subscribers -- eg ingest server) is correct.  We don't tell you where to connect.  Except in GOAWAY.  Sometimes.\n\nSo the second paragraph is how to use in-band mechanisms to find publishers (not servers -- in fact, very likely clients).",
           "createdAt": "2025-10-13T18:59:39Z",
           "updatedAt": "2025-10-13T18:59:39Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "The current text addresses this:\n\n> Discovery of MOQT servers is always done out-of-band: MOQT does not specify how an endpoint learns where to establish a session. The discovery described in this section takes place within an established session.\n\nClosing as fixed.\n",
+          "createdAt": "2026-12-15T19:50:45Z",
+          "updatedAt": "2026-12-15T19:50:45Z"
         }
       ]
     },
@@ -54365,7 +54372,7 @@
       ],
       "body": "Since we originally discussed using Subscribe ID or Track Alias, Parameters and Track Properties were created.\n\nThere are some known problems with using Track Alias in SUBSCRIBE:\n1) It delays Object delivery if the SUBSCRIBE_OK arrives after the first Object.\n2) In cases when a Track Alias might be reused, it creates complexity, see PR #1856 \n3) It makes resource management of unknown tracks more complex, see https://github.com/englishm/moq-relay-dos/issues/29\n\nMaking Track Alias a Parameter is a fairly straightforward change.",
       "createdAt": "2026-09-01T02:13:17Z",
-      "updatedAt": "2026-12-15T18:04:41Z",
+      "updatedAt": "2026-12-16T08:37:28Z",
       "closedAt": null,
       "comments": [
         {
@@ -54402,6 +54409,13 @@
           "body": "Another problem with shared Track Aliases, from #2091: Section 3.1 has the subscriber re-apply filters to work out which subscription an Object belongs to. That fails for a stream that's reset right after its SUBGROUP_HEADER, because there are no Objects to check. If two subscriptions share an alias and their filters meet partway through a group (say A ends at {60, 10} and B starts at {60, 11}), the subscriber can't tell which subscription a reset Group 60 stream belongs to. That breaks PUBLISH_DONE Stream Count accounting, even though the filters don't overlap.\n",
           "createdAt": "2026-12-15T18:04:41Z",
           "updatedAt": "2026-12-15T18:04:41Z"
+        },
+        {
+          "author": "yangfurong",
+          "authorAssociation": "NONE",
+          "body": "Thanks for addressing the shared-alias case in afrind/moq-transport#25. Would it make sense to always require the subscription\u2019s Request ID in `SUBGROUP_HEADER` and `OBJECT_DATAGRAM` and make the Track Alias optional instead?\n\nOnce the receiver has the subscription state, it can use the Request ID to look up the Track and its assigned alias. This would give receivers a single way to identify the subscription, while letting senders omit the alias unless carrying it on the data plane improves efficiency.",
+          "createdAt": "2026-12-16T08:37:28Z",
+          "updatedAt": "2026-12-16T08:37:28Z"
         }
       ]
     },
@@ -54860,7 +54874,7 @@
       ],
       "body": "Admittedly, the section 12.1 \"Malformed tracks\" claims it is not exhaustive.\n\nBut buried in Sec 3.6 \"Mandatory to Understand Track Priorities\" is another malformed track case:\n\n> An Object received with a Mandatory Track Property as an Object Property is malformed\n\nThat does not contain the useful search string \"malformed track\", and in fact grammatically defines a new concept, the \"malformed object\".\n\n10.7 \"Immutable properties\" uses the construct \"A Track is considered malformed\"\n\n7.1 \"Caching relays\" repeats the conditions of Sec 12.1 but with a little more detail, and repeats the MUST. When a requirement is in two places we're asking for trouble.\n\n10.8. \"Prior Group ID Gap\" has some conditions too.\n\nI don't think this is reader friendly. The rules for responding to Malformed tracks should be in 12.1 and 12.1 only. The conditions by which a track can be malformed should either be in 12.1 only, or only scattered about, with the keywords \"malformed track\" for easy discoverability. I would prefer the former.\n\n",
       "createdAt": "2026-09-09T00:53:18Z",
-      "updatedAt": "2026-09-09T00:53:18Z",
+      "updatedAt": "2026-12-15T19:52:13Z",
       "closedAt": null,
       "comments": []
     },
@@ -57016,7 +57030,7 @@
       "id": "I_kwDOG2Ho4M8AAAABdLaECw",
       "title": "What code is used to reset FILL_FETCH?",
       "url": "https://github.com/moq-wg/moq-transport/issues/2063",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -57025,8 +57039,8 @@
       ],
       "body": "If a Fill FETCH would have resulted in REQUEST_ERROR, 3.4.1 says it's supposed to open, and immediately reset the stream. That would require an error code, but none of the codes in the registry seem to fit (as I imagine INVALID_RANGE is the dominant error).\n\nI would actually suggest that it fin the stream with no objects. That is a more robust way to make sure the signal gets there reliably than depending on RESET_STREAM_AT.",
       "createdAt": "2026-11-07T00:22:45Z",
-      "updatedAt": "2026-12-15T17:47:27Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-15T20:14:18Z",
+      "closedAt": "2026-12-15T20:14:18Z",
       "comments": [
         {
           "author": "martinduke",
@@ -57041,6 +57055,13 @@
           "body": "> I would actually suggest that it fin the stream with no objects. That is a more robust way to make sure the signal gets there reliably than depending on RESET_STREAM_AT.\n\nYou can't send a FIN, that has semantics meaning no objects exist in the requested range.\n\n> if a Fill FETCH arrives with an obviously invalid range (i.e. a NextObject filter or a Relative filter with value 0), MUST I do the open-and-reset thing, or can I throw an error?\n\nIn a SUBSCRIBE you have the option of sending a REQUEST_ERROR.  In REQUEST_UDPATE, you can REQ_UP_ERROR, but that kills the subscription.\n\nWe can add more error codes as we see fit.  Probably let's collect ideas after we get more implementation/interop.",
           "createdAt": "2026-11-07T01:36:50Z",
           "updatedAt": "2026-11-07T01:36:50Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Fixed by #2064: an invalid fill range opens no fill fetch stream, so no reset code is needed. Other fill failures use the existing stream reset codes, e.g. `EXPIRED_AUTH_PAYLOAD` or `EXCESSIVE_LOAD`.\n",
+          "createdAt": "2026-12-15T20:14:17Z",
+          "updatedAt": "2026-12-15T20:14:17Z"
         }
       ]
     },
@@ -199034,7 +199055,7 @@
       "id": "PR_kwDOG2Ho4M7Pa8lz",
       "title": "Add internationalization statement for moqt URI scheme",
       "url": "https://github.com/moq-wg/moq-transport/pull/1588",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ianswett",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -199042,16 +199063,16 @@
         "Parked",
         "Editorial & Minor Design"
       ],
-      "body": "\ud83c\udfaf **What:** Replaced the TODO comment regarding the RFC 7595 Section 3.6 internationalization statement with the standard IETF boilerplate text for URI schemes.\r\n\r\n\ud83d\udca1 **Why:** RFC 7595 dictates that new URI schemes must specify their internationalization and character encoding considerations (how they map to IRIs/RFC3987). This resolves the TODO and completes the `moqt` URI scheme registration template.\r\n\r\n\u2705 **Verification:** Verified that the document builds properly using `make` (`xml2rfc` and `kramdown-rfc` pass without errors).\r\n\r\n\u2728 **Result:** The `draft-ietf-moq-transport.md` specification now contains the proper internationalization rules for the `moqt` URI scheme.\r\n\r\n---\r\n*PR created automatically by Jules for task [5263480566833271922](https://jules.google.com/task/5263480566833271922) started by @ianswett*\r\n\r\nFixes: #1680",
+      "body": "\ud83c\udfaf **What:** Replaced the TODO comment regarding the RFC 7595 Section 3.6 internationalization statement with the standard IETF boilerplate text for URI schemes.\r\n\r\n\ud83d\udca1 **Why:** RFC 7595 dictates that new URI schemes must specify their internationalization and character encoding considerations (how they map to IRIs/RFC3987). This resolves the TODO and completes the `moqt` URI scheme registration template.\r\n\r\n\u2705 **Verification:** Verified that the document builds properly using `make` (`xml2rfc` and `kramdown-rfc` pass without errors).\r\n\r\n\u2728 **Result:** The `draft-ietf-moq-transport.md` specification now contains the proper internationalization rules for the `moqt` URI scheme.\r\n\r\n---\r\n*PR created automatically by Jules for task [5263480566833271922](https://jules.google.com/task/5263480566833271922) started by @ianswett*\r\n\r\nFixes: moq-wg/moq-uri#26",
       "createdAt": "2026-04-02T01:34:59Z",
-      "updatedAt": "2026-10-13T17:18:36Z",
+      "updatedAt": "2026-12-15T19:59:25Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "cb2e772fd8ca8cbe7550b1765c269be89fb1c886",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "add-internationalization-statement-5263480566833271922",
       "headRefOid": "0b0d4dd6e0fc3881d11cec4a67a516c838b5421f",
-      "closedAt": null,
+      "closedAt": "2026-12-15T19:59:20Z",
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
@@ -199062,6 +199083,13 @@
           "body": "Parked pending decision of what is moving to URI draft",
           "createdAt": "2026-10-13T17:18:36Z",
           "updatedAt": "2026-10-13T17:18:36Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "OBE - this is all going into moq-uri",
+          "createdAt": "2026-12-15T19:59:20Z",
+          "updatedAt": "2026-12-15T19:59:20Z"
         }
       ],
       "reviews": [
@@ -229484,13 +229512,13 @@
       ],
       "body": "",
       "createdAt": "2026-10-07T16:19:36Z",
-      "updatedAt": "2026-12-14T06:41:29Z",
+      "updatedAt": "2026-12-15T19:58:31Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "564ec7a21a1d2e06911ab15e612f2e4ce510d986",
+      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ext-uri1",
-      "headRefOid": "4e863ec5df94fdc57191598ab6cafcb23951bb6e",
+      "headRefOid": "d6795b64f951c6928075f3467632c1e8f8fefb51",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -229564,6 +229592,19 @@
               "updatedAt": "2026-10-07T16:44:58Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABewgNFA",
+          "commit": {
+            "abbreviatedOid": "d6795b6"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T19:58:31Z",
+          "updatedAt": "2026-12-15T19:58:31Z",
+          "comments": []
         }
       ]
     },
@@ -234281,13 +234322,13 @@
       ],
       "body": "Purely editorial. I wasn't able to implement this until asking questions of the editors.",
       "createdAt": "2026-10-22T22:35:36Z",
-      "updatedAt": "2026-11-16T07:06:00Z",
+      "updatedAt": "2026-12-15T20:03:21Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "e404b9c72f23889f13b0389211e08465230d8502",
+      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "largest-object",
-      "headRefOid": "a4d4d9b870e45bb2431306df49e6403beb9ebe02",
+      "headRefOid": "ed1a11eaa7c15d0e2089a3fbc0498b3f314006bf",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -235816,19 +235857,33 @@
       "labels": [],
       "body": "Addresses https://github.com/englishm/moq-relay-dos/issues/4\r\n\r\n",
       "createdAt": "2026-11-02T19:10:40Z",
-      "updatedAt": "2026-11-02T19:13:23Z",
+      "updatedAt": "2026-12-15T23:19:45Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "517256a2894656d3b489fc2cf948eef216dcd369",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "sharmafb/moq-transport",
       "headRefName": "goaway-destination-validation",
-      "headRefOid": "03fb99c97aa5d304766f72f07e2f882d74544dc8",
+      "headRefOid": "8a7fe38f886ff938d9cd0080373b6a1be6b0b492",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABezPkRA",
+          "commit": {
+            "abbreviatedOid": "8a7fe38"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "@fluffy I wonder if this helps any of your redirect concerns.  At least validating that the URI is the same scope seems like an improvement.",
+          "createdAt": "2026-12-15T23:15:02Z",
+          "updatedAt": "2026-12-15T23:19:44Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 2051,
@@ -236569,7 +236624,7 @@
       "id": "PR_kwDOG2Ho4M8AAAABOP57oQ",
       "title": "Clarify actions on Fill Fetch Invalid Range",
       "url": "https://github.com/moq-wg/moq-transport/pull/2064",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -236578,17 +236633,19 @@
       ],
       "body": "Section 3.4 says that INVALID_RANGE does not open a data stream. 3.4.1 says REQUEST_ERROR instead opens a stream and immediately resets it.\n\nAfter asking @afrind, this is what he meant.",
       "createdAt": "2026-11-11T00:06:26Z",
-      "updatedAt": "2026-12-10T19:49:06Z",
+      "updatedAt": "2026-12-15T20:08:45Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "9ea1ec42d70f447a6f5c38326b085fdd0d4bdf7c",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "martinduke-patch-12",
       "headRefOid": "55ee49321fffe7cb11f8c30655c94ea999291d5e",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-15T20:08:39Z",
+      "mergedAt": "2026-12-15T20:08:39Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90"
+      },
       "comments": [],
       "reviews": [
         {
@@ -236644,13 +236701,13 @@
       "labels": [],
       "body": "Generalize authorization payload descriptions to cover tokens, proofs, challenges,\nand responses, following #2060. Rename authorization expiration errors to\n`EXPIRED_AUTH` and clarify that authorization has expired.\n\nValidation: `make`, `git diff --check`, and independent review.\n",
       "createdAt": "2026-11-12T19:56:06Z",
-      "updatedAt": "2026-12-10T19:49:01Z",
+      "updatedAt": "2026-12-16T16:40:20Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "9ea1ec42d70f447a6f5c38326b085fdd0d4bdf7c",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "sharmafb/moq-transport",
       "headRefName": "authorization-payload-language",
-      "headRefOid": "3ffe32ed03e35254254ce5021b06fa5185c1fec4",
+      "headRefOid": "5d0e61b5a40b6efe8e9f60ba8e42eb1093393d5d",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236712,6 +236769,38 @@
               "body": "This is duplicated from the compression scheme - maybe remove it there?",
               "createdAt": "2026-11-19T22:29:30Z",
               "updatedAt": "2026-11-19T22:29:56Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABezRYjw",
+          "commit": {
+            "abbreviatedOid": "3ffe32e"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "some nits, otherwise lgtm",
+          "createdAt": "2026-12-15T23:17:45Z",
+          "updatedAt": "2026-12-15T23:20:36Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "nit: maybe \"the specification that defines the Payload Type\"",
+              "createdAt": "2026-12-15T23:17:45Z",
+              "updatedAt": "2026-12-15T23:20:36Z"
+            },
+            {
+              "originalPosition": 57,
+              "body": "```suggestion\r\nA publisher that ends a subscription because its authorization\r\n```",
+              "createdAt": "2026-12-15T23:18:46Z",
+              "updatedAt": "2026-12-15T23:20:36Z"
+            },
+            {
+              "originalPosition": 146,
+              "body": "```suggestion\r\nMOQT can carry Authorization payloads as Setup Options\r\n```",
+              "createdAt": "2026-12-15T23:19:50Z",
+              "updatedAt": "2026-12-15T23:20:36Z"
             }
           ]
         }
@@ -237162,7 +237251,7 @@
       ],
       "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling a subscription, or sending a `REQUEST_UPDATE` containing `LOCATION_FILTER` or `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening a new one. Leaves `PAUSED=1` fill semantics unchanged per the Nov 30 interim discussion (deferred to a separate PR). Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream inherits the subscription's parameters as updated by the message that triggers the fill (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages that contain `FILL_PARAMETERS`, opening at most one fill fetch stream for the last surviving `FILL_PARAMETERS` (unless superseded by a `LOCATION_FILTER` update without `FILL_PARAMETERS`). Explicitly notes that a subscriber MUST tolerate receiving an in-flight fill fetch stream for a superseded Request ID and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066",
       "createdAt": "2026-11-15T02:44:52Z",
-      "updatedAt": "2026-12-14T15:15:14Z",
+      "updatedAt": "2026-12-15T23:27:37Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
@@ -237576,6 +237665,26 @@
               "updatedAt": "2026-12-10T19:26:27Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABezYAFQ",
+          "commit": {
+            "abbreviatedOid": "71d30ee"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T23:27:37Z",
+          "updatedAt": "2026-12-15T23:27:37Z",
+          "comments": [
+            {
+              "originalPosition": 53,
+              "body": "Use case: a subscriber scrubbing a timeline sends several REQUEST_UPDATEs with FILL_PARAMETERS in a row. Under this PR, each new one cancels the previous fill anyway, so a publisher that hasn't processed the earlier ones yet only needs to serve the last. Forbidding that just makes it open and immediately reset streams nobody wants. The subscriber already has to handle a fill for an earlier request being reset, so this adds no new state.\n",
+              "createdAt": "2026-12-15T23:27:37Z",
+              "updatedAt": "2026-12-15T23:27:37Z"
+            }
+          ]
         }
       ]
     },
@@ -237594,7 +237703,7 @@
       ],
       "body": "Alternative to / simplification of #1674 defining deterministic coordinated track switching via `SWITCH_FROM` (`0x24`) for Group-aligned tracks:\n\n* **Two-varint wire format:** `SWITCH_FROM` (`0x24`) carries `{ Existing Request ID (vi64), Switch Timeout (vi64) }` in milliseconds (`0` = implementation-defined publisher timeout), dropping #1674's `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`.\n* **Group-ID alignment (`N` and `N - 1`) & deterministic selection:** Specifies non-fill switching first, then `FILL_PARAMETERS` (supporting behind-live down-switching while ensuring `N` is greater than any Group already started on the old subscription and within the active `LOCATION_FILTER` Group range). The publisher executes the switch at Group `N` only once `{N, 0}` (or Group `N`'s first available Object) is ready to send, updating both `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\n* **Explicit pending state, timeout, and failure handling:** `Switch Timeout` bounds the pending state; at most one pending switch may target a given old subscription, using the larger message Request ID as a deterministic tiebreaker across streams. Switch failures leave the old subscription unmodified and terminate the new subscription with `PUBLISH_DONE` carrying `SWITCH_FAILED` (`0xA`).\n\nFixes #1354\nCloses #1674",
       "createdAt": "2026-11-15T05:42:48Z",
-      "updatedAt": "2026-12-15T01:57:14Z",
+      "updatedAt": "2026-12-16T18:01:59Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
@@ -237612,6 +237721,13 @@
           "body": "Thanks Ian. I support the direction: the relay knows its cache, the live edge, and both tracks, so it chooses the junction.\r\nTwo points in inline comments: how N is chosen, and keeping the two tracks from running at the same time.",
           "createdAt": "2026-11-17T16:12:55Z",
           "updatedAt": "2026-11-17T16:12:55Z"
+        },
+        {
+          "author": "wilaw",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "I have rewritten SSTS to use SWITCH_FROM. Please keep this duality in mind as we debate features in this PR. It would be great it we could leverage a standard mechanism for track switching.  It would provide standard signalling for clients irrespective of whether the switch was requested was initiated client-side or server-side.\r\n\r\n[Use SWITCH_FROM as the basis for switching- #13](https://github.com/wilaw/moqt-ssts/pull/13)\r\n",
+          "createdAt": "2026-12-16T18:01:59Z",
+          "updatedAt": "2026-12-16T18:01:59Z"
         }
       ],
       "reviews": [
@@ -239238,15 +239354,15 @@
       "labels": [
         "Filters"
       ],
-      "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Number of Filters (vi64)` `>= 1` and `Range Filter` entries). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, `Length (vi64)`, optional `Property Type (vi64)`, and one or more `Range`s:\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075",
+      "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Additional Filters (vi64)`, `First Filter (..)`, and zero or more `Additional Filter (..)` entries, so `0` encodes one `Range Filter` and empty `FilterSet`s cannot be encoded). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, optional `Property Type (vi64)`, `Additional Range Values (vi64)`, `First Start (vi64)`, and zero or more `Range Value (vi64)` entries (so `0` encodes one open-ended Range and empty `Range Filter`s cannot be encoded):\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075\n",
       "createdAt": "2026-12-14T19:22:31Z",
-      "updatedAt": "2026-12-14T19:38:21Z",
+      "updatedAt": "2026-12-17T02:10:13Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fold-range-filters",
-      "headRefOid": "5caf0a79b562a34e80d53a061ffb958d77f9f38f",
+      "headRefOid": "4320a8de2d76e1f8e92ca4c8d3ebca011f89360e",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -239257,7 +239373,7 @@
     {
       "number": 2092,
       "id": "PR_kwDOG2Ho4M8AAAABXKIq6Q",
-      "title": "Specify error codes for fill failures and out-of-range FETCH objects",
+      "title": "Specify error code for out-of-range FETCH objects",
       "url": "https://github.com/moq-wg/moq-transport/pull/2092",
       "state": "OPEN",
       "author": "afrind",
@@ -239266,21 +239382,61 @@
       "labels": [
         "Editorial & Minor Design"
       ],
-      "body": "Add an INVALID_RANGE stream reset code.  A publisher uses it to reset a fill fetch stream whose range cannot be satisfied, and a subscriber uses it with STOP_SENDING when it receives an object outside the requested range on a fetch stream.\n\nFixes: #2063\nFixes: #2084",
+      "body": "Add an INVALID_RANGE stream reset code that a subscriber uses with STOP_SENDING when it receives an object outside the requested range on a fetch stream.\n\nFixes: #2084",
       "createdAt": "2026-12-15T17:47:25Z",
-      "updatedAt": "2026-12-15T17:47:37Z",
+      "updatedAt": "2026-12-15T20:12:17Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fetch-error-codes",
-      "headRefOid": "a6886107be069ac58eb484a015e9aca7511f6257",
+      "headRefOid": "833d329e7e32d0bab94f963423116e9b14e289e8",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 2093,
+      "id": "PR_kwDOG2Ho4M8AAAABXMHzig",
+      "title": "Treat Mandatory Track Property as Object Property as malformed track",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2093",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes: #1936",
+      "createdAt": "2026-12-15T19:52:11Z",
+      "updatedAt": "2026-12-16T03:38:54Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "malformed-mandatory-property",
+      "headRefOid": "162befea8f946c2b9c84cc2185c01f32db8c66d5",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABe1m4gQ",
+          "commit": {
+            "abbreviatedOid": "162befe"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-16T03:38:54Z",
+          "updatedAt": "2026-12-16T03:38:54Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
