@@ -1281,8 +1281,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    encoding in Section 8.6.
 
    Each parameter contains zero or more FilterSets, evaluated
-   independently (even when both appear in the same SUBSCRIBE_TRACKS
-   message):
+   independently:
 
    *  Ranges within a single Range Filter are OR'd.
 
