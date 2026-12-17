@@ -7286,18 +7286,15 @@ it are not considered to appear in the enclosing message for the purposes of
 inside FILL_PARAMETERS.<a href="#section-9.19.15-6" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-7">FILL_PARAMETERS is not retained as subscription state. It applies only to the
 message that carries it, so the sticky-parameter rules in
-<a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When multiple REQUEST_UPDATE
-messages are coalesced (see <a href="#message-request-update" class="auto internal xref">Section 9.5</a>), at most one fill fetch
-stream is opened, using the last FILL_PARAMETERS in the coalesced messages
-(with that message's Request ID in FETCH_HEADER), provided the subscription is
-not paused at that message and no subsequent coalesced message updates
-LOCATION_FILTER without FILL_PARAMETERS.  No fill fetch
-stream is opened for coalesced REQUEST_UPDATE messages whose FILL_PARAMETERS is
-superseded.  Because a publisher might open a fill fetch stream before
-processing a superseding REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a fill
-fetch stream for a superseded Request ID as a session error and <span class="bcp14">SHOULD</span> send
-<code>STOP_SENDING</code> for it.  A publisher can reject a REQUEST_UPDATE with
-<code>EXCESSIVE_LOAD</code> if it receives too many fill requests.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
+<a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When coalescing REQUEST_UPDATE
+messages, only the last FILL_PARAMETERS applies, using the subscription's
+parameter values as of that message; earlier FILL_PARAMETERS are superseded and
+the publisher <span class="bcp14">MAY</span> skip opening their fill fetch streams.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-8">Because a publisher can open a fill fetch stream before processing a superseding
+REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a stream for a superseded Request ID
+as a session error and <span class="bcp14">SHOULD</span> send <code>STOP_SENDING</code> for it.  A publisher can
+reject a REQUEST_UPDATE with <code>EXCESSIVE_LOAD</code> if it receives too many fill
+requests.<a href="#section-9.19.15-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="expires">

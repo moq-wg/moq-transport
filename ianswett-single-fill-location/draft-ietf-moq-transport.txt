@@ -4848,19 +4848,17 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    FILL_PARAMETERS is not retained as subscription state.  It applies
    only to the message that carries it, so the sticky-parameter rules in
-   Section 9.5 do not apply to it.  When multiple REQUEST_UPDATE
-   messages are coalesced (see Section 9.5), at most one fill fetch
-   stream is opened, using the last FILL_PARAMETERS in the coalesced
-   messages (with that message's Request ID in FETCH_HEADER), provided
-   the subscription is not paused at that message and no subsequent
-   coalesced message updates LOCATION_FILTER without FILL_PARAMETERS.
-   No fill fetch stream is opened for coalesced REQUEST_UPDATE messages
-   whose FILL_PARAMETERS is superseded.  Because a publisher might open
-   a fill fetch stream before processing a superseding REQUEST_UPDATE, a
-   subscriber MUST NOT treat a fill fetch stream for a superseded
-   Request ID as a session error and SHOULD send STOP_SENDING for it.  A
-   publisher can reject a REQUEST_UPDATE with EXCESSIVE_LOAD if it
-   receives too many fill requests.
+   Section 9.5 do not apply to it.  When coalescing REQUEST_UPDATE
+   messages, only the last FILL_PARAMETERS applies, using the
+   subscription's parameter values as of that message; earlier
+   FILL_PARAMETERS are superseded and the publisher MAY skip opening
+   their fill fetch streams.
+
+   Because a publisher can open a fill fetch stream before processing a
+   superseding REQUEST_UPDATE, a subscriber MUST NOT treat a stream for
+   a superseded Request ID as a session error and SHOULD send
+   STOP_SENDING for it.  A publisher can reject a REQUEST_UPDATE with
+   EXCESSIVE_LOAD if it receives too many fill requests.
 
 9.19.16.  EXPIRES Parameter
 
