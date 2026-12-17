@@ -3230,12 +3230,17 @@ Location filter, a subscriber can retrieve a range of Groups prior to
 <code>Largest Object</code> while the subscription itself starts at the Next Group.  If no
 Objects have been published for the Track, or if the fill range starts after
 <code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
-<p id="section-3.4-4">The fill fetch stream inherits the subscription's parameters as updated by the
-message that triggers the fill, including subscriber priority, range filters and
-authorization; parameters carried inside FILL_PARAMETERS override them for the
-fill fetch stream.  Subsequent REQUEST_UPDATE messages that leave a fill fetch
-stream open do not modify its parameters.  FILL_TIMEOUT (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>)
-applies to fill fetch streams in the same way it applies to a FETCH.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
+<p id="section-3.4-4">The fill fetch stream copies the subscription's parameter values as updated by
+the message that triggers the fill, including subscriber priority, range filters
+and authorization; parameters inside FILL_PARAMETERS override them for the fill
+fetch stream.  A subsequent REQUEST_UPDATE never modifies an open fill fetch
+stream's parameters.  Updates without FILL_PARAMETERS (including
+LOCATION_FILTER) leave an open fill fetch stream running, so it can continue
+delivering Objects outside the subscription's updated LOCATION_FILTER.  To start
+a fill with updated parameters, the subscriber sends a REQUEST_UPDATE with
+FILL_PARAMETERS, which resets the open stream before opening a new one (see
+below).  FILL_TIMEOUT (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>) applies to fill fetch streams in
+the same way it applies to a FETCH.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
 <p id="section-3.4-5">The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
 fill.  A subscription can have at most one open fill fetch stream at a time.<a href="#section-3.4-5" class="pilcrow">¶</a></p>
@@ -3263,10 +3268,11 @@ not open one either.<a href="#section-3.4.1-2.1.1" class="pilcrow">¶</a></p>
 fetch stream.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.1-2.3">
-              <p id="section-3.4.1-2.3.1">When the subscription is cancelled, or when a REQUEST_UPDATE
-contains LOCATION_FILTER or FILL_PARAMETERS, the publisher <span class="bcp14">MUST</span> reset any open
-fill fetch stream for the subscription with <code>CANCELLED</code> before opening any new
-one.<a href="#section-3.4.1-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.3.1">When the subscription is cancelled, or when a REQUEST_UPDATE contains
+FILL_PARAMETERS, the publisher <span class="bcp14">MUST</span> reset any open fill fetch stream for the
+subscription with <code>CANCELLED</code> before opening any new one.  This applies even
+if the parameters are identical or no new fill fetch stream is opened, such as
+when paused or on <code>INVALID_RANGE</code>.<a href="#section-3.4.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.4.1-3">The publisher signals that the fill is complete by closing the stream with a
