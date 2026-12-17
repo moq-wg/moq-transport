@@ -2566,50 +2566,53 @@ Range Filter List {
 }
 
 FilterSet {
-  Number of Filters (vi64),
-  Range Filter (..) ...
+  Additional Filters (vi64),
+  First Filter (..),
+  Additional Filter (..) ...
 }
 
 Range Filter {
   Filter Type (vi64),
-  Length (vi64),
   [Property Type (vi64),]
-  Range (..) ...
-}
-
-Range {
-  Start (vi64),
-  [End (vi64)]
+  Additional Range Values (vi64),
+  First Start (vi64),
+  Range Value (vi64) ...
 }
 ~~~
 
-* Number of Filters: Number of Range Filters in this FilterSet.  It MUST be at
-  least 1; if 0, the endpoint MUST reject the request with REQUEST_ERROR with
-  error code INVALID_FILTER.
+* Number of FilterSets: Number of FilterSet entries that follow; 0 means no
+  FilterSets.
+
+* Additional Filters: Number of Additional Filter entries following First
+  Filter.  A FilterSet contains `1 + Additional Filters` Range Filters, so 0
+  encodes one Range Filter.
+
+* First Filter, Additional Filter: Each is encoded as a Range Filter.
 
 * Filter Type: Identifies the filter type as registered in
   {{iana-range-filter-types}}.  If an endpoint receives an unknown Filter Type,
   or a Filter Type whose scope does not match the enclosing parameter, it MUST
   reject the request with REQUEST_ERROR with error code INVALID_FILTER.
 
-* Length: Byte count of all fields after Length in this Range Filter.
-
 * Property Type: Present only for OBJECT_PROPERTY (0x03) and TRACK_PROPERTY
   (0x04).  MUST be even (a single integer value, see {{moq-key-value-pair}});
   otherwise, the endpoint MUST reject the request with REQUEST_ERROR with error
   code INVALID_FILTER.
 
-* Range: One or more inclusive Start/End pairs filling the remaining bytes of
-  Length.  At least one Range MUST be present (Length MUST be non-zero, and for
-  Property filters bytes MUST remain after Property Type); otherwise, the
-  endpoint MUST reject the request with REQUEST_ERROR with error code
-  INVALID_FILTER.
+* Additional Range Values: Number of Range Value entries following First Start.
+  With First Start, this encodes `1 + floor(Additional Range Values / 2)`
+  inclusive Ranges, so 0 encodes one open-ended Range.
 
-End is optional in the last Range; if omitted, the last Range is open-ended.
-Each Start is delta encoded from the prior Range's End (or from 0 for the
-first Range), and End is delta encoded from its own Start.  If adding the delta
-would exceed 2^64-1, the request MUST be rejected with `INVALID_FILTER`.
-For example, ranges 3-5 and 10-15 encode as: Start=3, End=2, Start=5, End=5.
+* First Start, Range Value: Alternating inclusive Start and End values, starting
+  with the first Range's Start in First Start.  When Additional Range Values is
+  even, the last Range omits End and is open-ended; when odd, every Range has
+  both Start and End.
+
+First Start is the Start of the first Range.  Each subsequent Start is delta
+encoded from the prior Range's End, and each End is delta encoded from its own
+Start.  If adding a delta would exceed 2^64-1, the request MUST be rejected with
+`INVALID_FILTER`.  For example, ranges 3-5 and 10-15 encode as Additional Range
+Values=3, First Start=3, and Range Values 2, 5, 5.
 
 ## Track Namespace Structure {#track-namespace-structure}
 
