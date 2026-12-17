@@ -5226,9 +5226,8 @@ include:
    Payload.
 7. An Object is received with a different Delivery Mode than previously
    observed.
-8. A supported Property, or any Mandatory Track Property, is received outside
-   its scope, such as a Track-only Property received as an Object Property (see
-   {{properties}} and {{mandatory-track-properties}}).
+8. A supported Property is received outside its scope, such as a Track-only
+   Property received as an Object Property (see {{properties}}).
 9. A Track or Object contains more than one instance of a Property that does
    not allow multiple instances (see {{properties}}).
 10. An Object is received after it has been recorded as not existing, or is
