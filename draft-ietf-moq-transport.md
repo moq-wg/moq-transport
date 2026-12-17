@@ -966,7 +966,7 @@ filter is processed, but these Objects do not pass that filter.
 A publisher MUST NOT send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
 current filter.  Filters on a fetch stream cannot change, so a subscriber that
-receives an object outside the requested range on a fetch stream MUST send
+detects an object outside the requested range on a fetch stream MUST send
 STOP_SENDING on that stream with `INVALID_RANGE`.  For a FETCH, the subscriber
 also cancels the request (see {{request-cancellation}}).
 
