@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 18 June 2027                                      I. Swett, Ed.
+Expires: 20 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        15 December 2026
+                                                        17 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -1269,7 +1269,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    A publisher MUST NOT send objects from outside the requested range.
    Because updating filters is asynchronous, subscribers can receive
    objects outside the current filter.  Filters on a fetch stream cannot
-   change, so a subscriber that receives an object outside the requested
+   change, so a subscriber that detects an object outside the requested
    range on a fetch stream MUST send STOP_SENDING on that stream with
    INVALID_RANGE.  For a FETCH, the subscriber also cancels the request
    (see Section 6.4.2.3).
