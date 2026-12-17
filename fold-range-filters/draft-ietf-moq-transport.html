@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 17 June 2027</td>
+<td class="center">Expires 20 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-14" class="published">14 December 2026</time>
+<time datetime="2026-12-17" class="published">17 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -4979,57 +4979,62 @@ Range Filter List {
 }
 
 FilterSet {
-  Number of Filters (vi64),
-  Range Filter (..) ...
+  Additional Filters (vi64),
+  First Filter (..),
+  Additional Filter (..) ...
 }
 
 Range Filter {
   Filter Type (vi64),
-  Length (vi64),
   [Property Type (vi64),]
-  Range (..) ...
-}
-
-Range {
-  Start (vi64),
-  [End (vi64)]
+  Additional Range Values (vi64),
+  First Start (vi64),
+  Range Value (vi64) ...
 }
 </pre><a href="#section-8.6-2" class="pilcrow">¶</a>
 </div>
 <ul class="normal">
 <li class="normal" id="section-8.6-3.1">
-            <p id="section-8.6-3.1.1">Number of Filters: Number of Range Filters in this FilterSet.  It <span class="bcp14">MUST</span> be at
-least 1; if 0, the endpoint <span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with
-error code INVALID_FILTER.<a href="#section-8.6-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-8.6-3.1.1">Number of FilterSets: Number of FilterSet entries that follow; 0 means no
+FilterSets.<a href="#section-8.6-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.6-3.2">
-            <p id="section-8.6-3.2.1">Filter Type: Identifies the filter type as registered in
-<a href="#iana-range-filter-types" class="auto internal xref">Section 16.8</a>.  If an endpoint receives an unknown Filter Type,
-or a Filter Type whose scope does not match the enclosing parameter, it <span class="bcp14">MUST</span>
-reject the request with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-8.6-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-8.6-3.2.1">Additional Filters: Number of Additional Filter entries following First
+Filter.  A FilterSet contains <code>1 + Additional Filters</code> Range Filters, so 0
+encodes one Range Filter.<a href="#section-8.6-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.6-3.3">
-            <p id="section-8.6-3.3.1">Length: Byte count of all fields after Length in this Range Filter.<a href="#section-8.6-3.3.1" class="pilcrow">¶</a></p>
+            <p id="section-8.6-3.3.1">First Filter, Additional Filter: Each is encoded as a Range Filter.<a href="#section-8.6-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.6-3.4">
-            <p id="section-8.6-3.4.1">Property Type: Present only for OBJECT_PROPERTY (0x03) and TRACK_PROPERTY
-(0x04).  <span class="bcp14">MUST</span> be even (a single integer value, see <a href="#moq-key-value-pair" class="auto internal xref">Figure 4</a>);
-otherwise, the endpoint <span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with error
-code INVALID_FILTER.<a href="#section-8.6-3.4.1" class="pilcrow">¶</a></p>
+            <p id="section-8.6-3.4.1">Filter Type: Identifies the filter type as registered in
+<a href="#iana-range-filter-types" class="auto internal xref">Section 16.8</a>.  If an endpoint receives an unknown Filter Type,
+or a Filter Type whose scope does not match the enclosing parameter, it <span class="bcp14">MUST</span>
+reject the request with REQUEST_ERROR with error code INVALID_FILTER.<a href="#section-8.6-3.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.6-3.5">
-            <p id="section-8.6-3.5.1">Range: One or more inclusive Start/End pairs filling the remaining bytes of
-Length.  At least one Range <span class="bcp14">MUST</span> be present (Length <span class="bcp14">MUST</span> be non-zero, and for
-Property filters bytes <span class="bcp14">MUST</span> remain after Property Type); otherwise, the
-endpoint <span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with error code
-INVALID_FILTER.<a href="#section-8.6-3.5.1" class="pilcrow">¶</a></p>
+            <p id="section-8.6-3.5.1">Property Type: Present only for OBJECT_PROPERTY (0x03) and TRACK_PROPERTY
+(0x04).  <span class="bcp14">MUST</span> be even (a single integer value, see <a href="#moq-key-value-pair" class="auto internal xref">Figure 4</a>);
+otherwise, the endpoint <span class="bcp14">MUST</span> reject the request with REQUEST_ERROR with error
+code INVALID_FILTER.<a href="#section-8.6-3.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.6-3.6">
+            <p id="section-8.6-3.6.1">Additional Range Values: Number of Range Value entries following First Start.
+With First Start, this encodes <code>1 + floor(Additional Range Values / 2)</code>
+inclusive Ranges, so 0 encodes one open-ended Range.<a href="#section-8.6-3.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.6-3.7">
+            <p id="section-8.6-3.7.1">First Start, Range Value: Alternating inclusive Start and End values, starting
+with the first Range's Start in First Start.  When Additional Range Values is
+even, the last Range omits End and is open-ended; when odd, every Range has
+both Start and End.<a href="#section-8.6-3.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.6-4">End is optional in the last Range; if omitted, the last Range is open-ended.
-Each Start is delta encoded from the prior Range's End (or from 0 for the
-first Range), and End is delta encoded from its own Start.  If adding the delta
-would exceed 2^64-1, the request <span class="bcp14">MUST</span> be rejected with <code>INVALID_FILTER</code>.
-For example, ranges 3-5 and 10-15 encode as: Start=3, End=2, Start=5, End=5.<a href="#section-8.6-4" class="pilcrow">¶</a></p>
+<p id="section-8.6-4">First Start is the Start of the first Range.  Each subsequent Start is delta
+encoded from the prior Range's End, and each End is delta encoded from its own
+Start.  If adding a delta would exceed 2^64-1, the request <span class="bcp14">MUST</span> be rejected with
+<code>INVALID_FILTER</code>.  For example, ranges 3-5 and 10-15 encode as Additional Range
+Values=3, First Start=3, and Range Values 2, 5, 5.<a href="#section-8.6-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="track-namespace-structure">
