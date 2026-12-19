@@ -4404,9 +4404,9 @@ SWITCH_FROM Parameter {
 When REQUEST_UPDATEs are coalesced ({{message-request-update}}), only the last
 SWITCH_FROM applies, unless a later coalesced message cancels it with
 `PAUSED=1` or LOCATION_FILTER ({{track-switching}}). If Existing
-Request ID equals the new subscription's Request ID or SWITCH_FROM appears
-with `PAUSED=1`, the publisher MUST close the session with
-`INVALID_PARAMETER`.
+Request ID equals the new subscription's Request ID, SWITCH_FROM appears with
+`PAUSED=1`, or an accompanying FILL_PARAMETERS contains LOCATION_FILTER, the
+publisher MUST close the session with `INVALID_PARAMETER`.
 SWITCH_FROM sets `PAUSED=0` on the new subscription.
 
 ### EXPIRES Parameter {#expires}
