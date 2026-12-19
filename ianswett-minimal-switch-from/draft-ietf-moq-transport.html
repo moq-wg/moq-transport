@@ -7436,9 +7436,9 @@ value of <code>0</code> indicates an implementation-defined timeout, and the pub
 <p id="section-9.19.16-4">When REQUEST_UPDATEs are coalesced (<a href="#message-request-update" class="auto internal xref">Section 9.5</a>), only the last
 SWITCH_FROM applies, unless a later coalesced message cancels it with
 <code>PAUSED=1</code> or LOCATION_FILTER (<a href="#track-switching" class="auto internal xref">Section 3.6</a>). If Existing
-Request ID equals the new subscription's Request ID or SWITCH_FROM appears
-with <code>PAUSED=1</code>, the publisher <span class="bcp14">MUST</span> close the session with
-<code>INVALID_PARAMETER</code>.
+Request ID equals the new subscription's Request ID, SWITCH_FROM appears with
+<code>PAUSED=1</code>, or an accompanying FILL_PARAMETERS contains LOCATION_FILTER, the
+publisher <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.
 SWITCH_FROM sets <code>PAUSED=0</code> on the new subscription.<a href="#section-9.19.16-4" class="pilcrow">¶</a></p>
 </section>
 </div>
