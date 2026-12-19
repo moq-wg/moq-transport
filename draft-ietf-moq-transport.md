@@ -2385,6 +2385,103 @@ the Relay MUST NOT propagate that message or Object to another Session, because
 it would enable a single Session error to force an unrelated Session, which
 might be handling other subscriptions, to be closed.
 
+### Caching and Propagation of Request Errors {#relay-request-error}
+
+This section applies to subscriber-initiated requests (SUBSCRIBE, FETCH,
+TRACK_STATUS, SUBSCRIBE_NAMESPACE, and SUBSCRIBE_TRACKS). Relays MUST NOT
+cache REQUEST_ERROR ({{message-request-error}}) responses to PUBLISH,
+PUBLISH_NAMESPACE, or REQUEST_UPDATE.
+
+When all of the upstream requests have failed with a REQUEST_ERROR, the Relay
+rejects the downstream request with its own REQUEST_ERROR message.  If at least
+one of the upstream requests succeeds, the Relay uses that and ignores the
+errors from other upstream requests.
+
+When rejecting a downstream request due to an upstream REQUEST_ERROR, a Relay
+MAY propagate the upstream Error Code, Error Reason, Retry Interval, and
+applicable Error Details ({{error-details}}) downstream. However, Relays SHOULD
+NOT propagate `UNAUTHORIZED`, `MALFORMED_AUTH_PAYLOAD`,
+`EXPIRED_AUTH_PAYLOAD`, or `GOING_AWAY`, as those error codes apply to the
+upstream hop or session rather than the downstream request (for example, when
+the Relay itself is unauthorized upstream rather than the downstream
+subscriber).  In such cases, the Relay SHOULD use `INTERNAL_ERROR` or another
+applicable error code.
+
+Relays MAY cache propagated upstream `DOES_NOT_EXIST` and `REDIRECT` responses,
+and MUST NOT cache any other upstream REQUEST_ERROR error code. When multiple
+upstream requests were sent, a Relay MUST NOT cache `DOES_NOT_EXIST` unless all
+upstream requests failed with `DOES_NOT_EXIST`, and MUST NOT cache `REDIRECT`
+unless all upstream requests failed with `REDIRECT` or `DOES_NOT_EXIST`.
+
+The **cache lifetime** of a REQUEST_ERROR is determined as follows:
+
+* If the Error Code is neither `DOES_NOT_EXIST` nor `REDIRECT`, the cache
+  lifetime is 0 (not cacheable).
+* Otherwise, if the CACHE_TTL Error Detail ({{error-detail-cache-ttl}}) is
+  present, the cache lifetime is CACHE_TTL milliseconds (regardless of Retry
+  Interval; 0 means not cacheable).
+* Otherwise (CACHE_TTL is omitted), the cache lifetime is Retry Interval - 1
+  milliseconds if Retry Interval is greater than 1, and 0 if Retry Interval
+  is 0 (do not retry) or 1 (retry immediately).
+
+At any point after an upstream REQUEST_ERROR is received, its **remaining cache
+lifetime** is its cache lifetime minus the time elapsed since receipt, clamped
+to 0. When multiple upstream requests were sent, the remaining cache lifetime
+of the combined result is the minimum remaining cache lifetime across all
+upstream responses. A Relay MAY cache a qualifying error response for up to its
+remaining cache lifetime, and MUST NOT cache a response whose remaining cache
+lifetime is 0.
+
+Cached error responses are shared across downstream subscribers and keyed by
+request scope and target, without including request parameters (such as
+filters or ranges):
+
+* SUBSCRIBE and TRACK_STATUS share a cache keyed by Full Track Name
+  ({{track-name}}, matched by exact byte comparison).
+* FETCH uses a separate cache keyed by Full Track Name.
+* SUBSCRIBE_NAMESPACE uses a separate cache keyed by Track Namespace Prefix
+  (matched by exact byte-for-byte comparison of the Track Namespace Fields,
+  not prefix matching).
+* SUBSCRIBE_TRACKS uses a separate cache keyed by Track Namespace Prefix
+  (matched by exact byte-for-byte comparison of the Track Namespace Fields).
+
+When a matching error response is cached, the Relay MAY use it to respond to
+subsequent downstream requests without forwarding them upstream. Before serving
+a cached error response, the Relay MUST verify that the incoming request is
+valid and authorized, and MUST NOT serve a cached error when the request can be
+satisfied from local Relay state (such as an `Established` upstream subscription
+or cached Objects).
+
+Whenever a Relay sends a REQUEST_ERROR derived from one or more upstream
+responses (either after waiting for other upstream publishers or when serving a
+cached error):
+
+* If the upstream Retry Interval was greater than 1, the Relay MUST reduce
+  the Retry Interval by at least the time elapsed since the upstream
+  REQUEST_ERROR was received (clamped to 1 if the elapsed time is greater than
+  or equal to Retry Interval - 1). If the upstream Retry Interval was 0 or
+  1, it MUST be preserved as-is. In addition to subtracting the time elapsed,
+  the Relay can apply randomization to a Retry Interval greater than 1 as
+  described in {{message-request-error}}.
+* The cache lifetime of the outgoing REQUEST_ERROR MUST NOT exceed the remaining
+  cache lifetime of the upstream responses, with the exception of applying
+  jitter. The Relay MAY reduce the cache lifetime further, including to 0 to
+  prevent downstream caching.
+* Whenever omitting CACHE_TTL would imply a cache lifetime greater than the
+  remaining cache lifetime (for example, because an upstream CACHE_TTL was
+  smaller than Retry Interval - 1, because another upstream response had a
+  smaller remaining cache lifetime, or because Retry Interval was increased via
+  randomization), the Relay MUST include CACHE_TTL set to at most the remaining
+  cache lifetime (including 0 if the remaining cache lifetime is 0). If
+  omitting CACHE_TTL would imply a shorter cache lifetime than the Relay wishes
+  to advertise (for example, when Retry Interval is 0 or 1), the Relay MAY
+  include CACHE_TTL set to at most the remaining cache lifetime.
+
+When a cached error's remaining cache lifetime reaches 0, the cached error
+MUST be evicted. If a Relay receives a new authorized PUBLISH or
+PUBLISH_NAMESPACE that matches any cached `DOES_NOT_EXIST` or `REDIRECT`
+error, it MUST evict the cached error.
+
 ### Graceful Publisher Relay Switchover {#graceful-publisher-switchover}
 
 This section describes a behavior that a publisher MAY implement to improve
@@ -3271,7 +3368,10 @@ If a request is retryable with the same parameters at a later time, the sender
 of REQUEST_ERROR includes a non-zero Retry Interval in the message. To minimize
 the risk of synchronized retry storms, the sender can apply randomization to
 each retry interval so that retries are spread out over time.  A Retry Interval
-value of 1 indicates the request can be retried immediately.
+value of 1 indicates the request can be retried immediately. See
+{{relay-request-error}} for how Relays cache and propagate REQUEST_ERROR
+messages using Retry Interval and the CACHE_TTL Error Detail
+({{error-detail-cache-ttl}}).
 
 The error codes used in REQUEST_ERROR are defined in {{request-error-codes}}.
 
@@ -3336,6 +3436,15 @@ Error Detail for each Mandatory Track Property it does not understand.  Multiple
 instances of this type are allowed.  A Relay that propagates
 `UNSUPPORTED_MANDATORY_TRACK_PROPERTY` downstream SHOULD include the
 UNSUPPORTED_PROPERTY Error Details it received.
+
+#### CACHE_TTL {#error-detail-cache-ttl}
+
+The CACHE_TTL Error Detail (Type 0x04) contains a variable-length integer
+(vi64) specifying the maximum duration, in milliseconds, for which a Relay MAY
+cache the REQUEST_ERROR response.  It accompanies Error Codes `DOES_NOT_EXIST`
+and `REDIRECT`.  A value of 0 indicates that the REQUEST_ERROR MUST NOT be
+cached.  See {{relay-request-error}} for how Relays use and propagate
+CACHE_TTL.
 
 ## REQUEST_UPDATE {#message-request-update}
 
@@ -5455,11 +5564,8 @@ it does not prevent the requester from following a Redirect to a different
 URI or Redirect target. This error code can appear in
 response to SUBSCRIBE, FETCH, TRACK_STATUS, PUBLISH, PUBLISH_NAMESPACE,
 SUBSCRIBE_NAMESPACE, and SUBSCRIBE_TRACKS. Relays are not required to follow
-redirects from upstream
-and MAY forward a REDIRECT response to matching downstream requests. A relay
-MAY cache a REDIRECT response for up to Retry Interval
-milliseconds and use it to respond to subsequent matching requests without
-forwarding them upstream.
+redirects from upstream and MAY forward or cache a REDIRECT response as
+described in {{relay-request-error}}.
 
 Below are errors for use by the publisher. They can appear in response to
 SUBSCRIBE, FETCH, TRACK_STATUS, SUBSCRIBE_NAMESPACE, and SUBSCRIBE_TRACKS,
@@ -6187,6 +6293,7 @@ the Type field of Error Details in REQUEST_ERROR ({{error-details}}).
 |-----:|:-----|:--------------|
 | 0x01 | REDIRECT | {{error-detail-redirect}} |
 | 0x02 | UNSUPPORTED_PROPERTY | {{error-detail-unsupported-property}} |
+| 0x04 | CACHE_TTL | {{error-detail-cache-ttl}} |
 | 0x7f * N + 0x9D | Reserved for greasing | {{grease}} |
 
 New Error Detail types are registered using the Specification Required
