@@ -1305,7 +1305,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
                 <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-fill-semantics" class="internal xref">Fill Semantics</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4.2.1">
-                    <p id="section-toc.1-1.3.2.4.2.1.1"><a href="#section-3.4.1" class="auto internal xref">3.4.1</a>.  <a href="#name-fill-with-subscribe-style-d" class="internal xref">Fill with Subscribe style delivery</a></p>
+                    <p id="section-toc.1-1.3.2.4.2.1.1"><a href="#section-3.4.1" class="auto internal xref">3.4.1</a>.  <a href="#name-fill-with-subscribe-style-d" class="internal xref">Fill with Subscribe-Style Delivery</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4.2.2">
                     <p id="section-toc.1-1.3.2.4.2.2.1"><a href="#section-3.4.2" class="auto internal xref">3.4.2</a>.  <a href="#name-opening-and-closing-fill-fe" class="internal xref">Opening and Closing Fill Fetch Streams</a></p>
@@ -3222,58 +3222,68 @@ Pass = (NOT Paused) AND Location Filters AND Range Filters
 <a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>) causes the publisher to open a unidirectional stream
 beginning with a FETCH_HEADER (see <a href="#fetch-header" class="auto internal xref">Section 11.4.1</a>) and delivered as a FETCH
 response (see <a href="#message-fetch" class="auto internal xref">Section 9.11</a>).  This is called a fill fetch stream.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">The <strong>fill range</strong> is the range of Locations matching the subscription's
-Location filter up to and including <code>Largest Object</code> (or <code>{0, 0}</code> through
-<code>Largest Object</code> when the subscription has no Location filter or Location
-Filter Type 0x00).  The subscriber learns the <code>Largest Object</code> from the
-<code>LARGEST_OBJECT</code> parameter in SUBSCRIBE_OK, PUBLISH or REQUEST_UPDATE_OK.  If
-no Objects have been published for the Track, or if the fill range starts after
-<code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
-<p id="section-3.4-3">The fill fetch stream copies the subscription's parameter values as updated by
+<p id="section-3.4-2">The <strong>fill range</strong> is the range of Locations selected by the Location filter
+inside FILL_PARAMETERS, or the subscription's Location filter if it is
+omitted. The filter is evaluated using the rules for a Fetch in
+<a href="#location-filter" class="auto internal xref">Section 9.19.9</a>, so the fill range never extends beyond <code>Largest
+Object</code>. When the subscription has no Location filter, or the LOCATION_FILTER
+inside FILL_PARAMETERS has Location Filter Type 0x00 (None), the fill range is
+the entire track up to <code>Largest Object</code>.  The subscriber learns the <code>Largest
+Object</code> from the <code>LARGEST_OBJECT</code> parameter in SUBSCRIBE_OK, PUBLISH or
+REQUEST_UPDATE_OK.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">Because the fill range is specified independently of the subscription's
+Location filter, a subscriber can retrieve a range of Groups prior to
+<code>Largest Object</code> while the subscription itself starts at the Next Group.  If no
+Objects have been published for the Track, or if the fill range starts after
+<code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+<p id="section-3.4-4">The fill fetch stream copies the subscription's parameter values as updated by
 the triggering message, overridden by FILL_PARAMETERS (<a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>).  A
 REQUEST_UPDATE does not modify an open fill fetch stream's parameters.  Updates
 without FILL_PARAMETERS leave the fill fetch stream open, so it can continue
 delivering Objects.  To start a fill with updated parameters, the subscriber
 sends a REQUEST_UPDATE with FILL_PARAMETERS, which resets the open stream
 before opening a new one (see below).  FILL_TIMEOUT (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>)
-applies to fill fetch streams in the same way it applies to a FETCH.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
-<p id="section-3.4-4">The FETCH_HEADER on the fill fetch stream carries the subscription's Request
+applies to fill fetch streams in the same way it applies to a FETCH.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
+<p id="section-3.4-5">The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
-fill.  A subscription can have at most one open fill fetch stream at a time.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
-<p id="section-3.4-5">An object delivered on the fill fetch stream is <strong>fill-delivered</strong>.  When a
-message triggers a fill fetch stream, the fill fetch stream delivers matching
-Objects in the fill range (up to and including that <code>Largest Object</code>, or prior
-to FIRST_SUBSCRIBE_GROUP when present; see <a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>), and
-subscription delivery delivers matching Objects with Locations strictly greater
-than that <code>Largest Object</code> (or in Groups greater than or equal to
-FIRST_SUBSCRIBE_GROUP).<a href="#section-3.4-5" class="pilcrow">¶</a></p>
+fill.  A subscription can have at most one open fill fetch stream at a time.<a href="#section-3.4-5" class="pilcrow">¶</a></p>
+<p id="section-3.4-6">An object delivered on the fill fetch stream is <strong>fill-delivered</strong>.  When
+FILL_PARAMETERS omits LOCATION_FILTER, the fill fetch stream delivers matching
+Objects in the fill range up to and including <code>Largest Object</code> (or prior to
+FIRST_SUBSCRIBE_GROUP when present; see <a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>), and
+subscription delivery delivers matching Objects strictly after <code>Largest Object</code>
+(or in Groups greater than or equal to FIRST_SUBSCRIBE_GROUP).  When
+FILL_PARAMETERS includes LOCATION_FILTER and the fill range overlaps the
+subscription's Location filter, an Object can be both fill-delivered and
+subscription-delivered; a subscriber using LOCATION_FILTER inside
+FILL_PARAMETERS can avoid duplicates by using the Next Object subscription
+Location Filter with an open-ended fill range.<a href="#section-3.4-6" class="pilcrow">¶</a></p>
 <div id="fill-with-subscribe">
 <section id="section-3.4.1">
           <h4 id="name-fill-with-subscribe-style-d">
-<a href="#section-3.4.1" class="section-number selfRef">3.4.1. </a><a href="#name-fill-with-subscribe-style-d" class="section-name selfRef">Fill with Subscribe style delivery</a>
+<a href="#section-3.4.1" class="section-number selfRef">3.4.1. </a><a href="#name-fill-with-subscribe-style-d" class="section-name selfRef">Fill with Subscribe-Style Delivery</a>
           </h4>
-<p id="section-3.4.1-1">The publisher <span class="bcp14">MAY</span> deliver the current Group and/or contiguous preceding Groups
-in the fill range as subscription-delivered Objects in subgroups and datagrams
-instead of on the fill fetch stream.  When doing so, the publisher includes the
-FIRST_SUBSCRIBE_GROUP parameter (see <a href="#first-subscribe-group" class="auto internal xref">Section 9.19.18</a>) in SUBSCRIBE_OK,
-PUBLISH, or REQUEST_UPDATE_OK.  A publisher or relay <span class="bcp14">SHOULD</span> only include a Group
-in FIRST_SUBSCRIBE_GROUP if it has all Objects in that Group up to <code>Largest
-Object</code> available in cache or is receiving the Group from its start on an
-upstream subscription, and FILL_PARAMETERS does not specify narrower Range
-Filters than the subscription.  A publisher <span class="bcp14">SHOULD NOT</span> include Groups whose
-Objects use Datagram Delivery Mode in FIRST_SUBSCRIBE_GROUP.<a href="#section-3.4.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.1-1">When FILL_PARAMETERS does not include LOCATION_FILTER, the publisher <span class="bcp14">MAY</span> deliver
+the current Group and/or contiguous preceding Groups in the fill range as
+subscription-delivered Objects in subgroups and datagrams instead of on a fill
+fetch stream.  When doing so, the publisher includes FIRST_SUBSCRIBE_GROUP
+(<a href="#first-subscribe-group" class="auto internal xref">Section 9.19.18</a>) in SUBSCRIBE_OK, PUBLISH, or REQUEST_UPDATE_OK.  A
+publisher or relay <span class="bcp14">SHOULD</span> only include a Group in FIRST_SUBSCRIBE_GROUP if it
+has all Objects in that Group up to <code>Largest Object</code> in cache or is receiving
+the Group from its start on an upstream subscription, and FILL_PARAMETERS does
+not specify narrower Range Filters than the subscription.  A publisher <span class="bcp14">SHOULD NOT</span> include Groups whose Objects use Datagram Delivery Mode in
+FIRST_SUBSCRIBE_GROUP.<a href="#section-3.4.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.4.1-2">All Objects matching the subscription's filters in Groups in the fill range with
 Group IDs greater than or equal to FIRST_SUBSCRIBE_GROUP <span class="bcp14">MUST</span> be
-subscription-delivered (including both Objects at or before <code>Largest Object</code> and
-subsequent Objects) using the subscription's parameters (including
-SUBGROUP_DELIVERY_TIMEOUT and OBJECT_DELIVERY_TIMEOUT, see
-<a href="#delivery-timeouts" class="auto internal xref">Section 5.2</a>).  Any Groups in the fill range with Group IDs less than
-FIRST_SUBSCRIBE_GROUP <span class="bcp14">MUST</span> be delivered on a fill fetch stream; when a fill
-fetch stream is opened, its fill range ends at <code>{FIRST_SUBSCRIBE_GROUP - 1,
-2^64 - 1}</code>.  A Group <span class="bcp14">MUST NOT</span> be split between a fill fetch stream and
-subscription delivery, with the exception of the current Group when
-FIRST_SUBSCRIBE_GROUP is omitted.  If FIRST_SUBSCRIBE_GROUP is equal to the
-start Group of the fill range, the publisher does not open a fill fetch stream.<a href="#section-3.4.1-2" class="pilcrow">¶</a></p>
+subscription-delivered (both Objects at or before <code>Largest Object</code> and
+subsequent Objects) using the subscription's parameters, including
+SUBGROUP_DELIVERY_TIMEOUT and OBJECT_DELIVERY_TIMEOUT (<a href="#delivery-timeouts" class="auto internal xref">Section 5.2</a>).
+Any Groups in the fill range with Group IDs less than FIRST_SUBSCRIBE_GROUP <span class="bcp14">MUST</span>
+be delivered on a fill fetch stream whose fill range ends at
+<code>{FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}</code>.  A Group <span class="bcp14">MUST NOT</span> be split between a
+fill fetch stream and subscription delivery, except the current Group when
+FIRST_SUBSCRIBE_GROUP is omitted.  If FIRST_SUBSCRIBE_GROUP equals the start
+Group of the fill range, the publisher does not open a fill fetch stream.<a href="#section-3.4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="opening-and-closing-fill-fetch-streams">
@@ -3284,7 +3294,7 @@ start Group of the fill range, the publisher does not open a fill fetch stream.<
 <p id="section-3.4.2-1">A publisher opens a fill fetch stream when it processes a SUBSCRIBE or
 REQUEST_UPDATE, or sends a PUBLISH, that carries FILL_PARAMETERS while the
 subscription is not paused (see <a href="#pausing-subscriptions" class="auto internal xref">Section 3.1.1</a>), unless the entire
-fill range is subscription-delivered.<a href="#section-3.4.2-1" class="pilcrow">¶</a></p>
+fill range is subscription-delivered (<a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>).<a href="#section-3.4.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.4.2-2.1">
               <p id="section-3.4.2-2.1.1">FILL_PARAMETERS carried while the subscription is paused opens no fill fetch
@@ -3305,7 +3315,7 @@ when paused or on <code>INVALID_RANGE</code>.<a href="#section-3.4.2-2.3.1" clas
           </ul>
 <p id="section-3.4.2-3">The publisher signals that the fill is complete by closing the stream with a
 FIN once all objects in the fill range prior to FIRST_SUBSCRIBE_GROUP (or
-Largest Object if omitted) have been delivered.  Because there is
+<code>Largest Object</code> if omitted) have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it <span class="bcp14">MUST</span> open a fill fetch stream and reset
 it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
@@ -3331,13 +3341,13 @@ will have different approaches for when to begin a new Group.<a href="#section-3
 Filter <a href="#location-filters" class="auto internal xref">Section 3.3.1</a> that starts at the Next Object.  Delivery begins
 with the next Object and can begin mid-group.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
 <p id="section-3.5-3">To join a Track at the current Group, the subscriber sends a SUBSCRIBE with a
-Relative Start Location Filter (<code>0x01</code>) with <code>StartGroup=1</code>, which starts at
-the current Group, and a FILL_PARAMETERS parameter (see <a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>).<a href="#section-3.5-3" class="pilcrow">¶</a></p>
+Relative Start Location Filter (<code>0x01</code>) with <code>StartGroup=1</code> and a
+FILL_PARAMETERS parameter (see <a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>) without LOCATION_FILTER.<a href="#section-3.5-3" class="pilcrow">¶</a></p>
 <p id="section-3.5-4">To join a Track at a past Group, the subscriber sends a SUBSCRIBE with a
-Location Filter that selects the intended Groups, which can be relative, and a
-FILL_PARAMETERS parameter.  The publisher delivers the fill range on a fill
-fetch stream, as subscription-delivered Objects in subgroups or datagrams, or a
-combination of both (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).<a href="#section-3.5-4" class="pilcrow">¶</a></p>
+Location Filter that selects the intended Groups (which can be relative) and a
+FILL_PARAMETERS parameter without LOCATION_FILTER.  The publisher delivers the
+fill range on a fill fetch stream, as subscription-delivered Objects in
+subgroups or datagrams, or a combination of both (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).<a href="#section-3.5-4" class="pilcrow">¶</a></p>
 <p id="section-3.5-5">To join a Track at the next Group, the subscriber sends a SUBSCRIBE with
 a Location Filter <a href="#location-filters" class="auto internal xref">Section 3.3.1</a> that starts at the Next Group.<a href="#section-3.5-5" class="pilcrow">¶</a></p>
 <div id="dynamically-starting-new-groups">
@@ -6992,7 +7002,8 @@ Ascending (0x1).<a href="#section-9.19.8-3" class="pilcrow">¶</a></p>
           </h4>
 <p id="section-9.19.9-1">The LOCATION_FILTER parameter (Parameter Type 0x21) <span class="bcp14">MAY</span> appear in a FETCH,
 SUBSCRIBE, PUBLISH, SUBSCRIBE_TRACKS, REQUEST_UPDATE (for a subscription) or
-PUBLISH_STATE_NOTIFY message. It is a Location Filter (see
+PUBLISH_STATE_NOTIFY message, or inside a FILL_PARAMETERS parameter (see
+<a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>). It is a Location Filter (see
 <a href="#location-filters" class="auto internal xref">Section 3.3.1</a>).<a href="#section-9.19.9-1" class="pilcrow">¶</a></p>
 <p id="section-9.19.9-2">A Location filter parameter has the following structure:<a href="#section-9.19.9-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-9.19.9-3">
@@ -7258,6 +7269,13 @@ is opened only when FILL_PARAMETERS is present.<a href="#section-9.19.15-1" clas
 </td>
               </tr>
               <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x21</td>
+                <td class="text-left" rowspan="1" colspan="1">LOCATION_FILTER</td>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <a href="#location-filter" class="auto internal xref">Section 9.19.9</a>
+</td>
+              </tr>
+              <tr>
                 <td class="text-left" rowspan="1" colspan="1">0x22</td>
                 <td class="text-left" rowspan="1" colspan="1">GROUP_ORDER</td>
                 <td class="text-left" rowspan="1" colspan="1">
@@ -7294,7 +7312,12 @@ is opened only when FILL_PARAMETERS is present.<a href="#section-9.19.15-1" clas
               </tr>
             </tbody>
           </table>
-<p id="section-9.19.15-4">A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
+<p id="section-9.19.15-4">The LOCATION_FILTER inside FILL_PARAMETERS selects the fill range and is
+evaluated using the rules for a Fetch (see <a href="#location-filter" class="auto internal xref">Section 9.19.9</a>); it is
+independent of the subscription's own Location filter.  When LOCATION_FILTER is
+present inside FILL_PARAMETERS, the publisher <span class="bcp14">MUST NOT</span> use
+FIRST_SUBSCRIBE_GROUP (<a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>).<a href="#section-9.19.15-4" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-5">A parameter that is omitted from FILL_PARAMETERS takes the value it has for the
 subscription, except GROUP_ORDER (see <a href="#group-order" class="auto internal xref">Section 9.19.8</a>); FILL_PARAMETERS
 therefore carries only the settings that differ.  For the fill fetch, Range
 Filter parameters inside FILL_PARAMETERS replace the inherited subscription
@@ -7302,22 +7325,22 @@ Range Filters per Parameter Type (or omit them when Length is 0), following the
 same rules as REQUEST_UPDATE (see <a href="#updating-range-filters" class="auto internal xref">Section 3.3.2.2</a>), without
 modifying the subscription's own filters.  An endpoint that receives a
 parameter inside FILL_PARAMETERS that is not
-listed above <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.15-4" class="pilcrow">¶</a></p>
-<p id="section-9.19.15-5">The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
+listed above <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.15-5" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-6">The value of FILL_PARAMETERS is a separate parameter scope. Parameters inside
 it are not considered to appear in the enclosing message for the purposes of
 <a href="#message-params" class="auto internal xref">Section 9.19</a>, so a Parameter Type <span class="bcp14">MAY</span> appear both in the message and
-inside FILL_PARAMETERS.<a href="#section-9.19.15-5" class="pilcrow">¶</a></p>
-<p id="section-9.19.15-6">FILL_PARAMETERS is not retained as subscription state. It applies only to the
+inside FILL_PARAMETERS.<a href="#section-9.19.15-6" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-7">FILL_PARAMETERS is not retained as subscription state. It applies only to the
 message that carries it, so the sticky-parameter rules in
 <a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When coalescing REQUEST_UPDATE
 messages, only the last FILL_PARAMETERS applies, using the subscription's
 parameter values as of that message; earlier FILL_PARAMETERS are superseded and
-the publisher <span class="bcp14">SHOULD</span> skip opening their fill fetch streams.<a href="#section-9.19.15-6" class="pilcrow">¶</a></p>
-<p id="section-9.19.15-7">Because a publisher can open a fill fetch stream before processing a superseding
+the publisher <span class="bcp14">SHOULD</span> skip opening their fill fetch streams.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-8">Because a publisher can open a fill fetch stream before processing a superseding
 REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a stream for a superseded fill fetch
 as a session error and <span class="bcp14">SHOULD</span> send <code>STOP_SENDING</code> for it.  A publisher can
 reject a REQUEST_UPDATE with <code>EXCESSIVE_LOAD</code> if it receives too many fill
-requests.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
+requests.<a href="#section-9.19.15-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="expires">
@@ -7368,19 +7391,33 @@ has not published or received any Objects in the Track.<a href="#section-9.19.17
 <a href="#section-9.19.18" class="section-number selfRef">9.19.18. </a><a href="#name-first-subscribe-group-param" class="section-name selfRef">FIRST SUBSCRIBE GROUP Parameter</a>
           </h4>
 <p id="section-9.19.18-1">The FIRST_SUBSCRIBE_GROUP parameter (Parameter Type 0x0C) is a varint indicating
-a Group ID. It <span class="bcp14">MAY</span> appear in a SUBSCRIBE_OK, PUBLISH, or REQUEST_UPDATE_OK
-message when FILL_PARAMETERS is present in the corresponding SUBSCRIBE, PUBLISH,
-or REQUEST_UPDATE (or in the REQUEST_UPDATE_OK for the surviving fill when
-REQUEST_UPDATE messages are coalesced; see <a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>).<a href="#section-9.19.18-1" class="pilcrow">¶</a></p>
+a Group ID.  It <span class="bcp14">MAY</span> appear in a SUBSCRIBE_OK, PUBLISH, or REQUEST_UPDATE_OK
+message when FILL_PARAMETERS (without LOCATION_FILTER) is present in the
+corresponding SUBSCRIBE, PUBLISH, or REQUEST_UPDATE (or in the REQUEST_UPDATE_OK
+for the last FILL_PARAMETERS when REQUEST_UPDATE messages are coalesced; see
+<a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>).<a href="#section-9.19.18-1" class="pilcrow">¶</a></p>
 <p id="section-9.19.18-2">It indicates the first Group ID in the fill range that the publisher will
 deliver as subscription-delivered Objects (in subgroups or datagrams) rather
-than on a fill fetch stream (see <a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>). If omitted, no Groups
-in the fill range are subscription-delivered.<a href="#section-9.19.18-2" class="pilcrow">¶</a></p>
+than on a fill fetch stream (see <a href="#fill-with-subscribe" class="auto internal xref">Section 3.4.1</a>).  If omitted, no
+Groups in the fill range are subscription-delivered.<a href="#section-9.19.18-2" class="pilcrow">¶</a></p>
 <p id="section-9.19.18-3">An endpoint <span class="bcp14">MUST</span> close the session with <code>INVALID_PARAMETER</code> if it receives
-FIRST_SUBSCRIBE_GROUP when FILL_PARAMETERS was not present in the corresponding
-SUBSCRIBE, PUBLISH, or REQUEST_UPDATE, when the fill range is empty (including
-when LARGEST_OBJECT is omitted), or when the Group ID is smaller than the start
-Group of the fill range or greater than the end Group of the fill range.<a href="#section-9.19.18-3" class="pilcrow">¶</a></p>
+FIRST_SUBSCRIBE_GROUP when any of the following apply:<a href="#section-9.19.18-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9.19.18-4.1">
+              <p id="section-9.19.18-4.1.1">FILL_PARAMETERS was not present in the corresponding SUBSCRIBE, PUBLISH, or
+REQUEST_UPDATE, or FILL_PARAMETERS included LOCATION_FILTER.<a href="#section-9.19.18-4.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.19.18-4.2">
+              <p id="section-9.19.18-4.2.1">The subscription is paused.<a href="#section-9.19.18-4.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.19.18-4.3">
+              <p id="section-9.19.18-4.3.1">LARGEST_OBJECT is omitted or the fill range starts after <code>Largest Object</code>.<a href="#section-9.19.18-4.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-9.19.18-4.4">
+              <p id="section-9.19.18-4.4.1">The Group ID is smaller than the start Group of the fill range or greater than
+the end Group of the fill range.<a href="#section-9.19.18-4.4.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
 </section>
 </div>
 <div id="paused-parameter">

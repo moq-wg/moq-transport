@@ -114,7 +114,7 @@ Table of Contents
        3.3.2.  Range Filters
        3.3.3.  Combining Filters
      3.4.  Fill Semantics
-       3.4.1.  Fill with Subscribe style delivery
+       3.4.1.  Fill with Subscribe-Style Delivery
        3.4.2.  Opening and Closing Fill Fetch Streams
      3.5.  Joining an Ongoing Track
        3.5.1.  Dynamically Starting New Groups
@@ -1424,14 +1424,22 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    FETCH response (see Section 9.11).  This is called a fill fetch
    stream.
 
-   The *fill range* is the range of Locations matching the
-   subscription's Location filter up to and including Largest Object (or
-   {0, 0} through Largest Object when the subscription has no Location
-   filter or Location Filter Type 0x00).  The subscriber learns the
-   Largest Object from the LARGEST_OBJECT parameter in SUBSCRIBE_OK,
-   PUBLISH or REQUEST_UPDATE_OK.  If no Objects have been published for
-   the Track, or if the fill range starts after Largest Object, the
-   publisher does not open a fill fetch stream.
+   The *fill range* is the range of Locations selected by the Location
+   filter inside FILL_PARAMETERS, or the subscription's Location filter
+   if it is omitted.  The filter is evaluated using the rules for a
+   Fetch in Section 9.19.9, so the fill range never extends beyond
+   Largest Object.  When the subscription has no Location filter, or the
+   LOCATION_FILTER inside FILL_PARAMETERS has Location Filter Type 0x00
+   (None), the fill range is the entire track up to Largest Object.  The
+   subscriber learns the Largest Object from the LARGEST_OBJECT
+   parameter in SUBSCRIBE_OK, PUBLISH or REQUEST_UPDATE_OK.
+
+   Because the fill range is specified independently of the
+   subscription's Location filter, a subscriber can retrieve a range of
+   Groups prior to Largest Object while the subscription itself starts
+   at the Next Group.  If no Objects have been published for the Track,
+   or if the fill range starts after Largest Object, the publisher does
+   not open a fill fetch stream.
 
    The fill fetch stream copies the subscription's parameter values as
    updated by the triggering message, overridden by FILL_PARAMETERS
@@ -1450,49 +1458,52 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    fetch stream at a time.
 
    An object delivered on the fill fetch stream is *fill-delivered*.
-   When a message triggers a fill fetch stream, the fill fetch stream
-   delivers matching Objects in the fill range (up to and including that
-   Largest Object, or prior to FIRST_SUBSCRIBE_GROUP when present; see
+   When FILL_PARAMETERS omits LOCATION_FILTER, the fill fetch stream
+   delivers matching Objects in the fill range up to and including
+   Largest Object (or prior to FIRST_SUBSCRIBE_GROUP when present; see
    Section 3.4.1), and subscription delivery delivers matching Objects
-   with Locations strictly greater than that Largest Object (or in
-   Groups greater than or equal to FIRST_SUBSCRIBE_GROUP).
+   strictly after Largest Object (or in Groups greater than or equal to
+   FIRST_SUBSCRIBE_GROUP).  When FILL_PARAMETERS includes
+   LOCATION_FILTER and the fill range overlaps the subscription's
+   Location filter, an Object can be both fill-delivered and
+   subscription-delivered; a subscriber using LOCATION_FILTER inside
+   FILL_PARAMETERS can avoid duplicates by using the Next Object
+   subscription Location Filter with an open-ended fill range.
 
-3.4.1.  Fill with Subscribe style delivery
+3.4.1.  Fill with Subscribe-Style Delivery
 
-   The publisher MAY deliver the current Group and/or contiguous
-   preceding Groups in the fill range as subscription-delivered Objects
-   in subgroups and datagrams instead of on the fill fetch stream.  When
-   doing so, the publisher includes the FIRST_SUBSCRIBE_GROUP parameter
-   (see Section 9.19.18) in SUBSCRIBE_OK, PUBLISH, or REQUEST_UPDATE_OK.
-   A publisher or relay SHOULD only include a Group in
-   FIRST_SUBSCRIBE_GROUP if it has all Objects in that Group up to
-   Largest Object available in cache or is receiving the Group from its
-   start on an upstream subscription, and FILL_PARAMETERS does not
-   specify narrower Range Filters than the subscription.  A publisher
-   SHOULD NOT include Groups whose Objects use Datagram Delivery Mode in
-   FIRST_SUBSCRIBE_GROUP.
+   When FILL_PARAMETERS does not include LOCATION_FILTER, the publisher
+   MAY deliver the current Group and/or contiguous preceding Groups in
+   the fill range as subscription-delivered Objects in subgroups and
+   datagrams instead of on a fill fetch stream.  When doing so, the
+   publisher includes FIRST_SUBSCRIBE_GROUP (Section 9.19.18) in
+   SUBSCRIBE_OK, PUBLISH, or REQUEST_UPDATE_OK.  A publisher or relay
+   SHOULD only include a Group in FIRST_SUBSCRIBE_GROUP if it has all
+   Objects in that Group up to Largest Object in cache or is receiving
+   the Group from its start on an upstream subscription, and
+   FILL_PARAMETERS does not specify narrower Range Filters than the
+   subscription.  A publisher SHOULD NOT include Groups whose Objects
+   use Datagram Delivery Mode in FIRST_SUBSCRIBE_GROUP.
 
    All Objects matching the subscription's filters in Groups in the fill
    range with Group IDs greater than or equal to FIRST_SUBSCRIBE_GROUP
-   MUST be subscription-delivered (including both Objects at or before
-   Largest Object and subsequent Objects) using the subscription's
-   parameters (including SUBGROUP_DELIVERY_TIMEOUT and
-   OBJECT_DELIVERY_TIMEOUT, see Section 5.2).  Any Groups in the fill
-   range with Group IDs less than FIRST_SUBSCRIBE_GROUP MUST be
-   delivered on a fill fetch stream; when a fill fetch stream is opened,
-   its fill range ends at {FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}.  A
-   Group MUST NOT be split between a fill fetch stream and subscription
-   delivery, with the exception of the current Group when
-   FIRST_SUBSCRIBE_GROUP is omitted.  If FIRST_SUBSCRIBE_GROUP is equal
-   to the start Group of the fill range, the publisher does not open a
-   fill fetch stream.
+   MUST be subscription-delivered (both Objects at or before Largest
+   Object and subsequent Objects) using the subscription's parameters,
+   including SUBGROUP_DELIVERY_TIMEOUT and OBJECT_DELIVERY_TIMEOUT
+   (Section 5.2).  Any Groups in the fill range with Group IDs less than
+   FIRST_SUBSCRIBE_GROUP MUST be delivered on a fill fetch stream whose
+   fill range ends at {FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}.  A Group
+   MUST NOT be split between a fill fetch stream and subscription
+   delivery, except the current Group when FIRST_SUBSCRIBE_GROUP is
+   omitted.  If FIRST_SUBSCRIBE_GROUP equals the start Group of the fill
+   range, the publisher does not open a fill fetch stream.
 
 3.4.2.  Opening and Closing Fill Fetch Streams
 
    A publisher opens a fill fetch stream when it processes a SUBSCRIBE
    or REQUEST_UPDATE, or sends a PUBLISH, that carries FILL_PARAMETERS
    while the subscription is not paused (see Section 3.1.1), unless the
-   entire fill range is subscription-delivered.
+   entire fill range is subscription-delivered (Section 3.4.1).
 
    *  FILL_PARAMETERS carried while the subscription is paused opens no
       fill fetch stream.  Resuming the subscription without re-sending
@@ -1535,15 +1546,15 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    To join a Track at the current Group, the subscriber sends a
    SUBSCRIBE with a Relative Start Location Filter (0x01) with
-   StartGroup=1, which starts at the current Group, and a
-   FILL_PARAMETERS parameter (see Section 9.19.15).
+   StartGroup=1 and a FILL_PARAMETERS parameter (see Section 9.19.15)
+   without LOCATION_FILTER.
 
    To join a Track at a past Group, the subscriber sends a SUBSCRIBE
-   with a Location Filter that selects the intended Groups, which can be
-   relative, and a FILL_PARAMETERS parameter.  The publisher delivers
-   the fill range on a fill fetch stream, as subscription-delivered
-   Objects in subgroups or datagrams, or a combination of both (see
-   Section 3.4).
+   with a Location Filter that selects the intended Groups (which can be
+   relative) and a FILL_PARAMETERS parameter without LOCATION_FILTER.
+   The publisher delivers the fill range on a fill fetch stream, as
+   subscription-delivered Objects in subgroups or datagrams, or a
+   combination of both (see Section 3.4).
 
    To join a Track at the next Group, the subscriber sends a SUBSCRIBE
    with a Location Filter Section 3.3.1 that starts at the Next Group.
@@ -4656,7 +4667,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    The LOCATION_FILTER parameter (Parameter Type 0x21) MAY appear in a
    FETCH, SUBSCRIBE, PUBLISH, SUBSCRIBE_TRACKS, REQUEST_UPDATE (for a
-   subscription) or PUBLISH_STATE_NOTIFY message.  It is a Location
+   subscription) or PUBLISH_STATE_NOTIFY message, or inside a
+   FILL_PARAMETERS parameter (see Section 9.19.15).  It is a Location
    Filter (see Section 3.3.1).
 
    A Location filter parameter has the following structure:
@@ -4843,6 +4855,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
        +----------------+------------------------+----------------+
        | 0x20           | SUBSCRIBER_PRIORITY    | Section 9.19.7 |
        +----------------+------------------------+----------------+
+       | 0x21           | LOCATION_FILTER        | Section 9.19.9 |
+       +----------------+------------------------+----------------+
        | 0x22           | GROUP_ORDER            | Section 9.19.8 |
        +----------------+------------------------+----------------+
        | 0x25           | SUBGROUP_FILTER        | Section 3.3.2  |
@@ -4855,6 +4869,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
        +----------------+------------------------+----------------+
 
                                  Table 7
+
+   The LOCATION_FILTER inside FILL_PARAMETERS selects the fill range and
+   is evaluated using the rules for a Fetch (see Section 9.19.9); it is
+   independent of the subscription's own Location filter.  When
+   LOCATION_FILTER is present inside FILL_PARAMETERS, the publisher MUST
+   NOT use FIRST_SUBSCRIBE_GROUP (Section 3.4.1).
 
    A parameter that is omitted from FILL_PARAMETERS takes the value it
    has for the subscription, except GROUP_ORDER (see Section 9.19.8);
@@ -4931,10 +4951,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    The FIRST_SUBSCRIBE_GROUP parameter (Parameter Type 0x0C) is a varint
    indicating a Group ID.  It MAY appear in a SUBSCRIBE_OK, PUBLISH, or
-   REQUEST_UPDATE_OK message when FILL_PARAMETERS is present in the
-   corresponding SUBSCRIBE, PUBLISH, or REQUEST_UPDATE (or in the
-   REQUEST_UPDATE_OK for the surviving fill when REQUEST_UPDATE messages
-   are coalesced; see Section 9.19.15).
+   REQUEST_UPDATE_OK message when FILL_PARAMETERS (without
+   LOCATION_FILTER) is present in the corresponding SUBSCRIBE, PUBLISH,
+   or REQUEST_UPDATE (or in the REQUEST_UPDATE_OK for the last
+   FILL_PARAMETERS when REQUEST_UPDATE messages are coalesced; see
+   Section 9.19.15).
 
    It indicates the first Group ID in the fill range that the publisher
    will deliver as subscription-delivered Objects (in subgroups or
@@ -4942,11 +4963,19 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    If omitted, no Groups in the fill range are subscription-delivered.
 
    An endpoint MUST close the session with INVALID_PARAMETER if it
-   receives FIRST_SUBSCRIBE_GROUP when FILL_PARAMETERS was not present
-   in the corresponding SUBSCRIBE, PUBLISH, or REQUEST_UPDATE, when the
-   fill range is empty (including when LARGEST_OBJECT is omitted), or
-   when the Group ID is smaller than the start Group of the fill range
-   or greater than the end Group of the fill range.
+   receives FIRST_SUBSCRIBE_GROUP when any of the following apply:
+
+   *  FILL_PARAMETERS was not present in the corresponding SUBSCRIBE,
+      PUBLISH, or REQUEST_UPDATE, or FILL_PARAMETERS included
+      LOCATION_FILTER.
+
+   *  The subscription is paused.
+
+   *  LARGEST_OBJECT is omitted or the fill range starts after Largest
+      Object.
+
+   *  The Group ID is smaller than the start Group of the fill range or
+      greater than the end Group of the fill range.
 
 9.19.19.  PAUSED Parameter
 
