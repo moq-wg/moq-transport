@@ -4294,10 +4294,10 @@ message that carries it, so the sticky-parameter rules in
 {{message-request-update}} do not apply to it.  When coalescing REQUEST_UPDATE
 messages, only the last FILL_PARAMETERS applies, using the subscription's
 parameter values as of that message; earlier FILL_PARAMETERS are superseded and
-the publisher MAY skip opening their fill fetch streams.
+the publisher SHOULD skip opening their fill fetch streams.
 
 Because a publisher can open a fill fetch stream before processing a superseding
-REQUEST_UPDATE, a subscriber MUST NOT treat a stream for a superseded Request ID
+REQUEST_UPDATE, a subscriber MUST NOT treat a stream for a superseded fill fetch
 as a session error and SHOULD send `STOP_SENDING` for it.  A publisher can
 reject a REQUEST_UPDATE with `EXCESSIVE_LOAD` if it receives too many fill
 requests.
