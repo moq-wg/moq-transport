@@ -4626,9 +4626,12 @@ Prefix Matching against published Namespaces.<a href="#section-7.7-7" class="pil
 <p id="section-7.7-8">When a Relay needs to make an upstream FETCH request, it determines the
 available publishers using the same matching rules as SUBSCRIBE. When more than
 one publisher is available, the Relay <span class="bcp14">MUST</span> send the FETCH to at least one of them.<a href="#section-7.7-8" class="pilcrow">¶</a></p>
-<p id="section-7.7-9">When a Relay receives a SUBSCRIBE with FILL_PARAMETERS, it serves the fill
-range from its cache and retrieves any missing objects upstream using
-a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).<a href="#section-7.7-9" class="pilcrow">¶</a></p>
+<p id="section-7.7-9">When a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it
+serves the fill range from its cache and retrieves any missing objects upstream
+using a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).
+When a downstream fill is cancelled or superseded, the Relay handles it locally
+for that subscription and <span class="bcp14">MAY</span> cancel any upstream FETCHes it initiated for that
+fill or retain cached Objects already received.<a href="#section-7.7-9" class="pilcrow">¶</a></p>
 <p id="section-7.7-10">When a Relay receives an authorized SUBSCRIBE for a Track with one or more
 <code>Established</code> upstream subscriptions, it <span class="bcp14">MUST</span> reply with SUBSCRIBE_OK.  If the
 SUBSCRIBE is not paused and the upstream subscriptions are paused, the Relay
