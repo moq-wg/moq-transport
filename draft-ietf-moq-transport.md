@@ -1130,13 +1130,12 @@ Objects have been published for the Track, or if the fill range starts after
 
 The fill fetch stream copies the subscription's parameter values as updated by
 the triggering message, overridden by FILL_PARAMETERS ({{fill-parameters}}).  A
-REQUEST_UPDATE does not modify an open fill fetch stream's parameters.
-Updates without FILL_PARAMETERS leave the fill fetch
-stream open, so it can continue delivering Objects.  To start
-a fill with updated parameters, the subscriber sends a REQUEST_UPDATE with
-FILL_PARAMETERS, which resets the open stream before opening a new one (see
-below).  FILL_TIMEOUT (see {{fill-timeout}}) applies to fill fetch streams in
-the same way it applies to a FETCH.
+REQUEST_UPDATE does not modify an open fill fetch stream's parameters.  Updates
+without FILL_PARAMETERS leave the fill fetch stream open, so it can continue
+delivering Objects.  To start a fill with updated parameters, the subscriber
+sends a REQUEST_UPDATE with FILL_PARAMETERS, which resets the open stream
+before opening a new one (see below).  FILL_TIMEOUT (see {{fill-timeout}})
+applies to fill fetch streams in the same way it applies to a FETCH.
 
 The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
