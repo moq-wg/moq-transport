@@ -2566,15 +2566,13 @@ Range Filter List {
 
 FilterSet {
   Additional Filters (vi64),
-  First Filter (..),
-  Additional Filter (..) ...
+  Range Filter (..) ...
 }
 
 Range Filter {
   Filter Type (vi64),
   [Property Type (vi64),]
   Additional Range Values (vi64),
-  First Start (vi64),
   Range Value (vi64) ...
 }
 ~~~
@@ -2582,11 +2580,8 @@ Range Filter {
 * Number of FilterSets: Number of FilterSet entries that follow; 0 means no
   FilterSets.
 
-* Additional Filters: Number of Additional Filter entries following First
-  Filter.  A FilterSet contains `1 + Additional Filters` Range Filters, so 0
-  encodes one Range Filter.
-
-* First Filter, Additional Filter: Each is encoded as a Range Filter.
+* Additional Filters: Encodes `Additional Filters + 1` Range Filters in this
+  FilterSet; a value of 0 indicates 1 Range Filter.
 
 * Filter Type: Identifies the filter type as registered in
   {{iana-range-filter-types}}.  If an endpoint receives an unknown Filter Type,
@@ -2598,20 +2593,19 @@ Range Filter {
   otherwise, the endpoint MUST reject the request with REQUEST_ERROR with error
   code INVALID_FILTER.
 
-* Additional Range Values: Number of Range Value entries following First Start.
-  With First Start, this encodes `1 + floor(Additional Range Values / 2)`
-  inclusive Ranges, so 0 encodes one open-ended Range.
+* Additional Range Values: Encodes `Additional Range Values + 1` Range Values,
+  forming `1 + floor(Additional Range Values / 2)` inclusive Ranges; a value of
+  0 indicates 1 Range Value (a single open-ended Range).
 
-* First Start, Range Value: Alternating inclusive Start and End values, starting
-  with the first Range's Start in First Start.  When Additional Range Values is
-  even, the last Range omits End and is open-ended; when odd, every Range has
-  both Start and End.
+* Range Value: Alternating inclusive Start and End values, beginning with the
+  first Range's Start.  When Additional Range Values is even, the last Range
+  omits End and is open-ended; when odd, every Range has both Start and End.
 
-First Start is the Start of the first Range.  Each subsequent Start is delta
+The first Range's Start is encoded directly.  Each subsequent Start is delta
 encoded from the prior Range's End, and each End is delta encoded from its own
 Start.  If adding a delta would exceed 2^64-1, the request MUST be rejected with
 `INVALID_FILTER`.  For example, ranges 3-5 and 10-15 encode as Additional Range
-Values=3, First Start=3, and Range Values 2, 5, 5.
+Values=3 and Range Values 3, 2, 5, 5.
 
 ## Track Namespace Structure {#track-namespace-structure}
 
