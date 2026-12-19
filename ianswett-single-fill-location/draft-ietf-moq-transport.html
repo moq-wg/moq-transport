@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 20 June 2027</td>
+<td class="center">Expires 22 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-17" class="published">17 December 2026</time>
+<time datetime="2026-12-19" class="published">19 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -7288,9 +7288,9 @@ message that carries it, so the sticky-parameter rules in
 <a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When coalescing REQUEST_UPDATE
 messages, only the last FILL_PARAMETERS applies, using the subscription's
 parameter values as of that message; earlier FILL_PARAMETERS are superseded and
-the publisher <span class="bcp14">MAY</span> skip opening their fill fetch streams.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
+the publisher <span class="bcp14">SHOULD</span> skip opening their fill fetch streams.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-8">Because a publisher can open a fill fetch stream before processing a superseding
-REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a stream for a superseded Request ID
+REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a stream for a superseded fill fetch
 as a session error and <span class="bcp14">SHOULD</span> send <code>STOP_SENDING</code> for it.  A publisher can
 reject a REQUEST_UPDATE with <code>EXCESSIVE_LOAD</code> if it receives too many fill
 requests.<a href="#section-9.19.15-8" class="pilcrow">¶</a></p>

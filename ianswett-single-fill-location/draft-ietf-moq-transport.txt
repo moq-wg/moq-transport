@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 20 June 2027                                      I. Swett, Ed.
+Expires: 22 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        17 December 2026
+                                                        19 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 20 June 2027.
+   This Internet-Draft will expire on 22 June 2027.
 
 Copyright Notice
 
@@ -4850,12 +4850,12 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Section 9.5 do not apply to it.  When coalescing REQUEST_UPDATE
    messages, only the last FILL_PARAMETERS applies, using the
    subscription's parameter values as of that message; earlier
-   FILL_PARAMETERS are superseded and the publisher MAY skip opening
+   FILL_PARAMETERS are superseded and the publisher SHOULD skip opening
    their fill fetch streams.
 
    Because a publisher can open a fill fetch stream before processing a
    superseding REQUEST_UPDATE, a subscriber MUST NOT treat a stream for
-   a superseded Request ID as a session error and SHOULD send
+   a superseded fill fetch as a session error and SHOULD send
    STOP_SENDING for it.  A publisher can reject a REQUEST_UPDATE with
    EXCESSIVE_LOAD if it receives too many fill requests.
 
