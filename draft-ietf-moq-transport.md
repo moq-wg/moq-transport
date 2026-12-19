@@ -2343,9 +2343,12 @@ When a Relay needs to make an upstream FETCH request, it determines the
 available publishers using the same matching rules as SUBSCRIBE. When more than
 one publisher is available, the Relay MUST send the FETCH to at least one of them.
 
-When a Relay receives a SUBSCRIBE with FILL_PARAMETERS, it serves the fill
-range from its cache and retrieves any missing objects upstream using
-a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).
+When a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it
+serves the fill range from its cache and retrieves any missing objects upstream
+using a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).
+When a downstream fill is cancelled or superseded, the Relay handles it locally
+for that subscription and MAY cancel any upstream FETCHes it initiated for that
+fill or retain cached Objects already received.
 
 When a Relay receives an authorized SUBSCRIBE for a Track with one or more
 `Established` upstream subscriptions, it MUST reply with SUBSCRIBE_OK.  If the
