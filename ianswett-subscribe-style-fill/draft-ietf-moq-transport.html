@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Nandakumar, et al.</td>
-<td class="center">Expires 9 June 2027</td>
+<td class="center">Expires 22 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-ietf-moq-transport-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-06" class="published">6 December 2026</time>
+<time datetime="2026-12-19" class="published">19 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-09">9 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1140,7 +1140,7 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 9 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1839,10 +1839,13 @@ agnostic and can be used for a wide range of use cases.<a href="#section-abstrac
                     <p id="section-toc.1-1.15.2.3.2.1.1"><a href="#section-15.3.1" class="auto internal xref">15.3.1</a>.  <a href="#name-mutual-tls" class="internal xref">Mutual TLS</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.3.2.2">
-                    <p id="section-toc.1-1.15.2.3.2.2.1"><a href="#section-15.3.2" class="auto internal xref">15.3.2</a>.  <a href="#name-replay-attacks" class="internal xref">Replay Attacks</a></p>
+                    <p id="section-toc.1-1.15.2.3.2.2.1"><a href="#section-15.3.2" class="auto internal xref">15.3.2</a>.  <a href="#name-authorization-payloads" class="internal xref">Authorization Payloads</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.3.2.3">
-                    <p id="section-toc.1-1.15.2.3.2.3.1"><a href="#section-15.3.3" class="auto internal xref">15.3.3</a>.  <a href="#name-preventing-impersonation" class="internal xref">Preventing Impersonation</a></p>
+                    <p id="section-toc.1-1.15.2.3.2.3.1"><a href="#section-15.3.3" class="auto internal xref">15.3.3</a>.  <a href="#name-replay-attacks" class="internal xref">Replay Attacks</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.3.2.4">
+                    <p id="section-toc.1-1.15.2.3.2.4.1"><a href="#section-15.3.4" class="auto internal xref">15.3.4</a>.  <a href="#name-preventing-impersonation" class="internal xref">Preventing Impersonation</a></p>
 </li>
                 </ul>
 </li>
@@ -2619,7 +2622,10 @@ namespaces without breaking older implementations.<a href="#section-2.4.3-1" cla
 <p id="section-2.4.3-2">A Track Namespace whose first field is exactly <code>.</code> (a single period, 0x2e)
 is reserved and <span class="bcp14">MUST NOT</span> be used for any purpose; endpoints <span class="bcp14">MUST NOT</span> publish
 tracks or namespaces under it and <span class="bcp14">MUST</span> reject requests referencing it with
-DOES_NOT_EXIST.<a href="#section-2.4.3-2" class="pilcrow">¶</a></p>
+REQUEST_ERROR, using error code UNINTERESTED for PUBLISH and PUBLISH_NAMESPACE
+and DOES_NOT_EXIST otherwise.  An endpoint <span class="bcp14">MUST</span> ignore a NAMESPACE or
+NAMESPACE_DONE whose full Track Namespace (prefix and suffix) has <code>.</code> as its
+first field.<a href="#section-2.4.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2752,8 +2758,8 @@ to a SUBSCRIBE. A subscriber <span class="bcp14">MUST</span> send exactly one PU
 prior messages other than SETUP.  Relays <span class="bcp14">MUST NOT</span> send any PUBLISH messages
 without knowing the client is interested in and authorized to receive the
 content. The communication of intent and authorization can be accomplished by
-the client sending SUBSCRIBE_NAMESPACE, or conveyed in other mechanisms out of
-band.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
+the client sending SUBSCRIBE_TRACKS (<a href="#subscribe-tracks" class="auto internal xref">Section 3.6</a>), or conveyed in
+other mechanisms out of band.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
 <p id="section-3.1-6">An endpoint <span class="bcp14">MAY</span> SUBSCRIBE to a Track it is publishing, though only Relays are
 required to handle such a SUBSCRIBE.  Such self-subscriptions are identical to
 subscriptions initiated by other endpoints, and all published Objects will be
@@ -2987,11 +2993,11 @@ existing.<a href="#section-3.2.3-1" class="pilcrow">¶</a></p>
 as described above, unless the Track is malformed (see <a href="#malformed-tracks" class="auto internal xref">Section 12.1</a>).
 A relay <span class="bcp14">MUST NOT</span> signal Objects as Gone unless it received that signal from
 upstream.<a href="#section-3.2.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.2.3-3">The Fill Timeout (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>) represents a total budget
-for all upstream FETCHes generated by a single request. If the budget is
-exhausted, the relay reports any remaining unavailable Objects as Timed-Out gaps
-(<code>End of Timed-Out Range</code>, see <a href="#end-of-range" class="auto internal xref">Section 11.4.2</a>) and continues delivering
-available Objects in the range.<a href="#section-3.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.2.3-3">The Fill Timeout (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>) bounds the total time spent on all
+upstream FETCHes generated by a single request. If it is exhausted, the relay
+reports any remaining unavailable Objects as Timed-Out gaps (<code>End of Timed-Out
+Range</code>, see <a href="#end-of-range" class="auto internal xref">Section 11.4.2</a>) and continues delivering available Objects in the
+range.<a href="#section-3.2.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="fetch-state-management">
@@ -3041,9 +3047,8 @@ Objects published or received via upstream subscriptions.<a href="#section-3.3.1
 <p id="section-3.3.1-5">A Location Filter on a subscription is always valid, even if it specifies a
 range entirely before Largest Object.<a href="#section-3.3.1-5" class="pilcrow">¶</a></p>
 <p id="section-3.3.1-6">Note that due to network reordering or prioritization, relays can receive
-Objects with Locations smaller than <code>Largest Object</code> after the filter is
-processed, but these Objects do not pass a filter that starts at the Next
-Object.<a href="#section-3.3.1-6" class="pilcrow">¶</a></p>
+Objects with Locations smaller than <code>Largest Object</code> after a <code>Next Object</code>
+filter is processed, but these Objects do not pass that filter.<a href="#section-3.3.1-6" class="pilcrow">¶</a></p>
 <p id="section-3.3.1-7">A publisher <span class="bcp14">MUST NOT</span> send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
 current filter.<a href="#section-3.3.1-7" class="pilcrow">¶</a></p>
@@ -3222,14 +3227,16 @@ Location filter up to and including <code>Largest Object</code> (or <code>{0, 0}
 <code>Largest Object</code> when the subscription has no Location filter or Location
 Filter Type 0x00).  The subscriber learns the <code>Largest Object</code> from the
 <code>LARGEST_OBJECT</code> parameter in SUBSCRIBE_OK, PUBLISH or REQUEST_UPDATE_OK.  If
-no Objects have been published for the Track, or if the fill range is empty or
-starts after <code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
-<p id="section-3.4-3">The fill fetch stream inherits the subscription's parameters as updated by the
-message that triggers the fill, including subscriber priority, range filters and
-authorization; parameters carried inside FILL_PARAMETERS override them for the
-fill fetch stream.  Subsequent REQUEST_UPDATE messages do not modify an open
-fill fetch stream's parameters.  FILL_TIMEOUT (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>) applies to
-fill fetch streams in the same way it applies to a FETCH.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+no Objects have been published for the Track, or if the fill range starts after
+<code>Largest Object</code>, the publisher does not open a fill fetch stream.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">The fill fetch stream copies the subscription's parameter values as updated by
+the triggering message, overridden by FILL_PARAMETERS (<a href="#fill-parameters" class="auto internal xref">Section 9.19.15</a>).  A
+REQUEST_UPDATE does not modify an open fill fetch stream's parameters.  Updates
+without FILL_PARAMETERS leave the fill fetch stream open, so it can continue
+delivering Objects.  To start a fill with updated parameters, the subscriber
+sends a REQUEST_UPDATE with FILL_PARAMETERS, which resets the open stream
+before opening a new one (see below).  FILL_TIMEOUT (see <a href="#fill-timeout" class="auto internal xref">Section 9.19.5</a>)
+applies to fill fetch streams in the same way it applies to a FETCH.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
 <p id="section-3.4-4">The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
 fill.  A subscription can have at most one open fill fetch stream at a time.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
@@ -3289,10 +3296,11 @@ not open one either.<a href="#section-3.4.2-2.1.1" class="pilcrow">¶</a></p>
 fetch stream.<a href="#section-3.4.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.2-2.3">
-              <p id="section-3.4.2-2.3.1">When the subscription is cancelled, or when a REQUEST_UPDATE
-contains LOCATION_FILTER or FILL_PARAMETERS, the publisher <span class="bcp14">MUST</span> reset any open
-fill fetch stream for the subscription with <code>CANCELLED</code> before opening any new
-one.<a href="#section-3.4.2-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.2-2.3.1">When the subscription is cancelled, or when a REQUEST_UPDATE contains
+FILL_PARAMETERS, the publisher <span class="bcp14">MUST</span> reset any open fill fetch stream for the
+subscription with <code>CANCELLED</code> before opening any new one.  This applies even
+if the parameters are identical or no new fill fetch stream is opened, such as
+when paused or on <code>INVALID_RANGE</code>.<a href="#section-3.4.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.4.2-3">The publisher signals that the fill is complete by closing the stream with a
@@ -3300,7 +3308,8 @@ FIN once all objects in the fill range prior to FIRST_SUBSCRIBE_GROUP (or
 Largest Object if omitted) have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it <span class="bcp14">MUST</span> open a fill fetch stream and reset
-it immediately after the FETCH_HEADER if necessary.  A subscriber can cancel a
+it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
+(see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).  A subscriber can cancel a
 fill fetch stream independently using STOP_SENDING.  Resetting or
 cancelling a fill fetch stream, by either endpoint, does not affect the
 subscription, which continues to deliver objects using subscribe subgroups and
@@ -3366,10 +3375,9 @@ messages for tracks within matching namespaces, excluding tracks published
 by the subscriber.<a href="#section-3.6-1" class="pilcrow">¶</a></p>
 <p id="section-3.6-2">A SUBSCRIBE_TRACKS with zero Track Namespace fields indicates the subscriber
 is requesting a Subscription for all Tracks from the publisher.<a href="#section-3.6-2" class="pilcrow">¶</a></p>
-<p id="section-3.6-3">SUBSCRIBE_TRACKS is not required for a publisher to send PUBLISH messages to
-a subscriber.  It is useful, for example, when the subscriber does not know
-the exact names of the tracks it wants, or when those tracks will be
-published.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
+<p id="section-3.6-3">SUBSCRIBE_TRACKS allows a subscriber to request PUBLISH messages.  It is
+useful, for example, when the subscriber does not know the exact names of the
+tracks it wants, or when those tracks will be published.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
 <p id="section-3.6-4">The publisher will respond with SUBSCRIBE_TRACKS_OK or SUBSCRIBE_TRACKS_ERROR
 on the response half of the stream. If the subscriber receives any message
 other than a SUBSCRIBE_TRACKS_OK or a SUBSCRIBE_TRACKS_ERROR as the first
@@ -4347,9 +4355,12 @@ messages or stream types.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
 <p id="section-6.5-2">The Application <span class="bcp14">MUST NOT</span> publish tracks or namespaces whose first
 field is <code>.session</code>. Relays <span class="bcp14">MUST NOT</span> forward requests for session-level
 tracks and namespaces to other sessions.<a href="#section-6.5-2" class="pilcrow">¶</a></p>
-<p id="section-6.5-3">An endpoint that receives a request for an unrecognized session-level track
-or namespace <span class="bcp14">MUST</span> reject it with REQUEST_ERROR using error code
-DOES_NOT_EXIST rather than passing it to the Application.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+<p id="section-6.5-3">An endpoint that receives a request other than PUBLISH or PUBLISH_NAMESPACE
+for an unrecognized session-level track or namespace <span class="bcp14">MUST</span> reject it with
+REQUEST_ERROR using error code DOES_NOT_EXIST rather than passing it to the
+Application.  A PUBLISH, PUBLISH_NAMESPACE, NAMESPACE or NAMESPACE_DONE for an
+unrecognized session-level track or namespace is passed to the Application,
+which can handle it as it sees fit.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
 <p id="section-6.5-4">The track names and namespaces available under the <code>.session</code> namespace are
 defined by extensions to this specification and registered with IANA (see
 <a href="#iana-session-level-tracks" class="auto internal xref">Section 16.10</a>).<a href="#section-6.5-4" class="pilcrow">¶</a></p>
@@ -4646,9 +4657,12 @@ Prefix Matching against published Namespaces.<a href="#section-7.7-7" class="pil
 <p id="section-7.7-8">When a Relay needs to make an upstream FETCH request, it determines the
 available publishers using the same matching rules as SUBSCRIBE. When more than
 one publisher is available, the Relay <span class="bcp14">MUST</span> send the FETCH to at least one of them.<a href="#section-7.7-8" class="pilcrow">¶</a></p>
-<p id="section-7.7-9">When a Relay receives a SUBSCRIBE with FILL_PARAMETERS, it serves the fill
-range from its cache and retrieves any missing objects upstream using
-a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).<a href="#section-7.7-9" class="pilcrow">¶</a></p>
+<p id="section-7.7-9">When a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it
+serves the fill range from its cache and retrieves any missing objects upstream
+using a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see <a href="#fill-semantics" class="auto internal xref">Section 3.4</a>).
+When a downstream fill is cancelled or superseded, the Relay handles it locally
+for that subscription and <span class="bcp14">MAY</span> cancel any upstream FETCHes it initiated for that
+fill or retain cached Objects already received.<a href="#section-7.7-9" class="pilcrow">¶</a></p>
 <p id="section-7.7-10">When a Relay receives an authorized SUBSCRIBE for a Track with one or more
 <code>Established</code> upstream subscriptions, it <span class="bcp14">MUST</span> reply with SUBSCRIBE_OK.  If the
 SUBSCRIBE is not paused and the upstream subscriptions are paused, the Relay
@@ -7295,18 +7309,15 @@ it are not considered to appear in the enclosing message for the purposes of
 inside FILL_PARAMETERS.<a href="#section-9.19.15-5" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-6">FILL_PARAMETERS is not retained as subscription state. It applies only to the
 message that carries it, so the sticky-parameter rules in
-<a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When multiple REQUEST_UPDATE
-messages are coalesced (see <a href="#message-request-update" class="auto internal xref">Section 9.5</a>), at most one fill fetch
-stream is opened, using the last FILL_PARAMETERS in the coalesced messages
-(with that message's Request ID in FETCH_HEADER), provided the subscription is
-not paused at that message and no subsequent coalesced message updates
-LOCATION_FILTER without FILL_PARAMETERS.  No fill fetch
-stream is opened for coalesced REQUEST_UPDATE messages whose FILL_PARAMETERS is
-superseded.  Because a publisher might open a fill fetch stream before
-processing a superseding REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a fill
-fetch stream for a superseded Request ID as a session error and <span class="bcp14">SHOULD</span> send
-<code>STOP_SENDING</code> for it.  A publisher can reject a REQUEST_UPDATE with
-<code>EXCESSIVE_LOAD</code> if it receives too many fill requests.<a href="#section-9.19.15-6" class="pilcrow">¶</a></p>
+<a href="#message-request-update" class="auto internal xref">Section 9.5</a> do not apply to it.  When coalescing REQUEST_UPDATE
+messages, only the last FILL_PARAMETERS applies, using the subscription's
+parameter values as of that message; earlier FILL_PARAMETERS are superseded and
+the publisher <span class="bcp14">SHOULD</span> skip opening their fill fetch streams.<a href="#section-9.19.15-6" class="pilcrow">¶</a></p>
+<p id="section-9.19.15-7">Because a publisher can open a fill fetch stream before processing a superseding
+REQUEST_UPDATE, a subscriber <span class="bcp14">MUST NOT</span> treat a stream for a superseded fill fetch
+as a session error and <span class="bcp14">SHOULD</span> send <code>STOP_SENDING</code> for it.  A publisher can
+reject a REQUEST_UPDATE with <code>EXCESSIVE_LOAD</code> if it receives too many fill
+requests.<a href="#section-9.19.15-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="expires">
@@ -7469,6 +7480,8 @@ OK message sent in response includes Track Properties or whether the resulting P
 messages include Track Properties in the case of SUBSCRIBE_TRACKS. If INCLUDE_PROPERTIES
 is 0, the Track Properties are still present in the message, but they <span class="bcp14">SHOULD</span> be empty.
 A relay <span class="bcp14">MUST NOT</span> update cached Track Properties from that message.
+A subscriber <span class="bcp14">MUST NOT</span> send INCLUDE_PROPERTIES with a value of 0 until it has
+received the Track Properties for that Track.
 The allowed values are 0 (do not send Properties) or 1 (send Properties), and the
 default is 1. If an endpoint receives a value outside this range, it <span class="bcp14">MUST</span> close the
 session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.23-1" class="pilcrow">¶</a></p>
@@ -9245,7 +9258,7 @@ publisher. Implementations use QUIC or WebTransport to fulfill
 the basic communication security requirements and these
 implementations <span class="bcp14">SHOULD</span> follow best practices for TLS 1.3 and QUIC.
 Relays <span class="bcp14">MUST</span> use authentication to prevent impersonation
-(<a href="#preventing-impersonation" class="auto internal xref">Section 15.3.3</a>).<a href="#section-15.2-1" class="pilcrow">¶</a></p>
+(<a href="#preventing-impersonation" class="auto internal xref">Section 15.3.4</a>).<a href="#section-15.2-1" class="pilcrow">¶</a></p>
 <p id="section-15.2-2">Note that the basic security protection offered by QUIC or TCP/TLS
 does not prevent traffic pattern analysis. Object sizes, sizes of
 request messages, etc can make it possible for a third party observer
@@ -9272,57 +9285,63 @@ that authenticates clients via mTLS defines how a client certificate maps to
 identity.<a href="#section-15.3.1-1" class="pilcrow">¶</a></p>
 <p id="section-15.3.1-2">Once a peer is authenticated, an application <span class="bcp14">MAY</span> use attributes in the peer's
 certificate as an input to authorization decisions; the granularity and policy
-of such authorization is out of scope for this document.
-### Authorization Payloads {#sec-payloads}<a href="#section-15.3.1-2" class="pilcrow">¶</a></p>
-<p id="section-15.3.1-3">MOQT has functionality to carry Authorization payloads as message
+of such authorization is out of scope for this document.<a href="#section-15.3.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-payloads">
+<section id="section-15.3.2">
+          <h4 id="name-authorization-payloads">
+<a href="#section-15.3.2" class="section-number selfRef">15.3.2. </a><a href="#name-authorization-payloads" class="section-name selfRef">Authorization Payloads</a>
+          </h4>
+<p id="section-15.3.2-1">MOQT has functionality to carry Authorization payloads as message
 parameters. These payloads can vary based on the application
 requirements. Two variants of authorization payloads have already
 been defined for MOQT, and more are expected in the future. The
 current payloads are Privacy Pass Authentication for Media over QUIC
 <span>[<a href="#PPA" class="cite xref">PPA</a>]</span> and Authentication scheme for MOQT using Common Access Tokens
-<span>[<a href="#CAT" class="cite xref">CAT</a>]</span>.<a href="#section-15.3.1-3" class="pilcrow">¶</a></p>
-<p id="section-15.3.1-4">Tokens are expected to contain information about which actions and
+<span>[<a href="#CAT" class="cite xref">CAT</a>]</span>.<a href="#section-15.3.2-1" class="pilcrow">¶</a></p>
+<p id="section-15.3.2-2">Tokens are expected to contain information about which actions and
 which resources the endpoint providing the token is authorized to
 perform and access. Relays will verify the
-token to ensure that the request is authorized.<a href="#section-15.3.1-4" class="pilcrow">¶</a></p>
+token to ensure that the request is authorized.<a href="#section-15.3.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="replay-attacks">
-<section id="section-15.3.2">
+<section id="section-15.3.3">
           <h4 id="name-replay-attacks">
-<a href="#section-15.3.2" class="section-number selfRef">15.3.2. </a><a href="#name-replay-attacks" class="section-name selfRef">Replay Attacks</a>
+<a href="#section-15.3.3" class="section-number selfRef">15.3.3. </a><a href="#name-replay-attacks" class="section-name selfRef">Replay Attacks</a>
           </h4>
-<p id="section-15.3.2-1">Replay protection for authorization payloads is the responsibility of
+<p id="section-15.3.3-1">Replay protection for authorization payloads is the responsibility of
 the specific token scheme used. Token schemes such as <span>[<a href="#CAT" class="cite xref">CAT</a>]</span> and
 <span>[<a href="#PPA" class="cite xref">PPA</a>]</span> include requirements for relays when processing tokens and
-requests.<a href="#section-15.3.2-1" class="pilcrow">¶</a></p>
+requests.<a href="#section-15.3.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="preventing-impersonation">
-<section id="section-15.3.3">
+<section id="section-15.3.4">
           <h4 id="name-preventing-impersonation">
-<a href="#section-15.3.3" class="section-number selfRef">15.3.3. </a><a href="#name-preventing-impersonation" class="section-name selfRef">Preventing Impersonation</a>
+<a href="#section-15.3.4" class="section-number selfRef">15.3.4. </a><a href="#name-preventing-impersonation" class="section-name selfRef">Preventing Impersonation</a>
           </h4>
-<p id="section-15.3.3-1">A relay <span class="bcp14">MUST</span> ensure that a client cannot publish to namespaces or
+<p id="section-15.3.4-1">A relay <span class="bcp14">MUST</span> ensure that a client cannot publish to namespaces or
 tracks belonging to another identity. Impersonation occurs when a
 client publishes objects that appear to originate from a different
 publisher — for example, by targeting a namespace containing another
-user's identifier.<a href="#section-15.3.3-1" class="pilcrow">¶</a></p>
-<p id="section-15.3.3-2">To prevent impersonation, a relay <span class="bcp14">MUST</span> verify that the
+user's identifier.<a href="#section-15.3.4-1" class="pilcrow">¶</a></p>
+<p id="section-15.3.4-2">To prevent impersonation, a relay <span class="bcp14">MUST</span> verify that the
 authenticated identity or token scope permits publishing to the
 specific namespace. The mapping from authenticated identity to
 permitted namespaces is determined by the authorization framework
-in use.<a href="#section-15.3.3-2" class="pilcrow">¶</a></p>
-<p id="section-15.3.3-3">When using bearer token-based authentication (e.g., <span>[<a href="#CAT" class="cite xref">CAT</a>]</span>), a token
+in use.<a href="#section-15.3.4-2" class="pilcrow">¶</a></p>
+<p id="section-15.3.4-3">When using bearer token-based authentication (e.g., <span>[<a href="#CAT" class="cite xref">CAT</a>]</span>), a token
 that is bound to a client-held key via a confirmation claim prevents
-a stolen token from being replayed by a different party.<a href="#section-15.3.3-3" class="pilcrow">¶</a></p>
-<p id="section-15.3.3-4">When unlinkable access is used (e.g., <span>[<a href="#PPA" class="cite xref">PPA</a>]</span>), the token's scope
+a stolen token from being replayed by a different party.<a href="#section-15.3.4-3" class="pilcrow">¶</a></p>
+<p id="section-15.3.4-4">When unlinkable access is used (e.g., <span>[<a href="#PPA" class="cite xref">PPA</a>]</span>), the token's scope
 extensions determine which namespaces the bearer can publish to.
 Impersonation is still prevented because the token does not grant
-access beyond its defined scope.<a href="#section-15.3.3-4" class="pilcrow">¶</a></p>
-<p id="section-15.3.3-5">A relay that does not enforce these checks allows any connected
+access beyond its defined scope.<a href="#section-15.3.4-4" class="pilcrow">¶</a></p>
+<p id="section-15.3.4-5">A relay that does not enforce these checks allows any connected
 client to inject content into arbitrary namespaces, breaking the
-integrity of content delivery.<a href="#section-15.3.3-5" class="pilcrow">¶</a></p>
+integrity of content delivery.<a href="#section-15.3.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
