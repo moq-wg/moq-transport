@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T05:08:13.346521+00:00",
+  "timestamp": "2026-12-20T04:12:35.253338+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -56720,7 +56720,7 @@
       ],
       "body": "In Fetch-Fill, it's possible that while delivering some of the Objects, others become permanently unavailable.\n\nIf those Objects are past the initial Largest Object, there's no way to indicate that they're unavailable in the same way Fetch can.\n\nFor example, if one does a Fetch-Fill to join 20 seconds behind the latest Object and has enough bandwidth to catch up, but it takes time (ie: 10s), then if the Objects the Fetch-Fill said would be delivered via Subscribe are permanently unavailable, it's unclear what to do.",
       "createdAt": "2026-10-22T01:55:37Z",
-      "updatedAt": "2026-11-17T05:24:26Z",
+      "updatedAt": "2026-12-18T17:12:55Z",
       "closedAt": null,
       "comments": [
         {
@@ -56850,7 +56850,7 @@
       "id": "I_kwDOG2Ho4M8AAAABbSI5Cg",
       "title": "Fill-Fetch can send a lot of extra Objects with no (fast) way of cancelling them",
       "url": "https://github.com/moq-wg/moq-transport/issues/2048",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ianswett",
       "authorAssociation": "COLLABORATOR",
       "assignees": [
@@ -56861,8 +56861,8 @@
       ],
       "body": "This is somewhat related to #1992 but the use case of interest is seeking within a Video.\n\nIf a user seeks a few times in short succession, I think we they want the most recent seek first and I'm not sure they want any of the Objects from the other seeks at all.  It seemed convenient to not cancel the Fill stream, but it means you can spend a few RTTs sending useless Objects.\n\nIt also creates a potential DDoS vector and it enables use cases that are completely different from Joining a Track.  The original goal of Fill-Fetch was for Joining a Track (replacing Joining Fetch), not a Fetch-stream factory.\n\nAs a corollary, I'm not sure the resolution of #1992 is the right one.  It might be better to allow coalescing them in this case for exactly this reason?\n\nI'd suggest we cancel the Fill stream when Forward=0 or upon an Update that changes the Location Filter to avoid having an unlimited number of Fetches associated with a SUBSCRIBE and fix this oversending issue.",
       "createdAt": "2026-10-30T19:46:46Z",
-      "updatedAt": "2026-12-08T20:26:42Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-19T15:52:14Z",
+      "closedAt": "2026-12-19T15:52:14Z",
       "comments": [
         {
           "author": "afrind",
@@ -57070,15 +57070,15 @@
       "id": "I_kwDOG2Ho4M8AAAABevea4A",
       "title": "If FILL_PARAMETERS does not include SUBSCRIBER_PRIORITY, is its priority tied to future REQUEST_UPDATES?",
       "url": "https://github.com/moq-wg/moq-transport/issues/2066",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "In the \"FILL_PARAMETERS\" section it says:\n\n> A parameter that is omitted from FILL_PARAMETERS takes the value it has for the subscription.\n\nThe fill fetch stream will therefore have a priority that incorporates SUBSCRIBER_PRIORITY from the subscription. If that SUBSCRIBER_PRIORITY is then updated via REQUEST_UPDATE, does that retroactively apply to fill fetch streams that did not have an explicit SUBSCRIBER_PRIORITY in FILL_PARAMETERS?\n\n\n\n",
       "createdAt": "2026-11-12T20:04:02Z",
-      "updatedAt": "2026-11-14T04:11:37Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-19T15:52:14Z",
+      "closedAt": "2026-12-19T15:52:14Z",
       "comments": [
         {
           "author": "afrind",
@@ -57197,7 +57197,7 @@
       "labels": [],
       "body": "MOQT sessions are long-lived, and a live broadcast can run for hours. Over that time, the connection between a publisher and its relay will occasionally break: a Wi-Fi drop, a mobile handover where QUIC connection migration is not possible, or a short network outage. The draft handles *planned* disconnections well. The publisher can move to a new session make-before-break, ideally without downstream subscribers noticing.\n\nThere is no equivalent for *unplanned* disconnections. When the connection fails without warning, the relay cannot tell a publisher that is about to reconnect from one that has ended its broadcast. So the broadcast is torn down for everyone downstream. This issue proposes a small mechanism that lets a publisher declare that it will try to reconnect. It also describes how the publisher and relay behave while that is happening.\n\n### Problem\n\nSuppose the connection between a publisher and a relay breaks before the publisher has sent PUBLISH\\_DONE, withdrawn its PUBLISH\\_NAMESPACE, or sent GOAWAY. Nothing in the draft tells the relay to wait for the publisher to come back. Section 7.5 lists three ways a downstream subscription ends: the subscriber unsubscribes, the upstream publisher terminates it, or it expires. Loss of the upstream session is not covered. As a result, relays clean up immediately:\n\n- subscribers to the publisher's tracks receive PUBLISH\\_DONE, and\n- subscribers to its namespaces (via SUBSCRIBE\\_NAMESPACE) receive NAMESPACE\\_DONE,\n\neven though the publisher never intended to end the broadcast. If the publisher reconnects a few seconds later, every downstream subscriber has to notice and re-subscribe. Any SUBSCRIBE that arrives during the gap fails with DOES\\_NOT\\_EXIST unless it carries a RENDEZVOUS\\_TIMEOUT.\n\n### Existing mechanisms\n\n- **GOAWAY** (Section 9.2; see also Sections 6.6.1 and 7.7.1): signals a *planned* disconnection. It can only be sent over a working session, so it does not help when the connection fails unexpectedly.\n- **RENDEZVOUS\\_TIMEOUT** (Section 9.19.6): a SUBSCRIBE parameter. It asks the relay to hold a *new* subscription for up to the given number of milliseconds until a publisher appears. The subscriber chooses it, and it does not apply to subscriptions that are already Established.\n- **Idle Connection Handling** (Section 15.6.1): ways to keep a session from hitting the transport idle timeout when no Objects are flowing. Options include QUIC PING frames, periodic REQUEST\\_UPDATE with no modified parameters, or reconnection logic.\n- **PUBLISH\\_STATE\\_NOTIFY** (Section 9.10): a one-way, informative message that a publisher sends on a subscription's stream when the subscription's state changes. It is a natural way to tell subscribers that the upstream publisher is temporarily gone, without ending the subscription.\n\nRelated: #1447 (the RENDEZVOUS\\_TIMEOUT PR, which also discussed reconnection) and #1489 (\"Should there be a Reconnect Timeout?\"). Those discussions considered a wait chosen by the *subscriber*. This proposal lets the *publisher* declare the window instead. Only the publisher knows whether it intends to come back, and for how long it will try.\n\n### Proposal\n\n#### New parameters\n\nA publisher advertises its reconnection policy with two new Message Parameters in PUBLISH and PUBLISH\\_NAMESPACE:\n\n| Parameter | Encoding | Default | Meaning |\n| --- | --- | --- | --- |\n| RECONNECT\\_ATTEMPTS (TBD) | varint, \u2265 0 | 0 | Maximum number of attempts the publisher makes to re-establish the session after an unplanned disconnection |\n| RECONNECT\\_INTERVAL (TBD) | varint, \u2265 1 | 1 | Time in milliseconds between two consecutive attempts |\n\nFrom these, the relay derives a *reconnection window* of at least RECONNECT\\_ATTEMPTS \u00d7 RECONNECT\\_INTERVAL milliseconds. With the default of RECONNECT\\_ATTEMPTS = 0 there is no window, which matches today's behavior.\n\n#### Detecting the disconnection\n\nEither side can detect the loss, for example through a transport error. The two sides usually won't detect it at the same moment. The relay may notice only when the idle timeout expires, and by then the publisher may already have reconnected. In that case the relay briefly sees two sessions publishing the same tracks. It handles them as multiple publishers (Section 7.3) until the old session times out. The relay starts the reconnection window when it detects the loss.\n\n#### Publisher behavior\n\nAfter an unplanned disconnection, a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 tries to establish a new session to the relay. It waits RECONNECT\\_INTERVAL milliseconds before each attempt.\n\n- **While reconnecting:** the publisher keeps trying until it succeeds or has made RECONNECT\\_ATTEMPTS attempts.\n- **Reconnection succeeds:** the publisher sets up publishing as it would on a fresh session (SETUP, then PUBLISH\\_NAMESPACE and/or PUBLISH with authorization), as in Section 7.7.1. PUBLISH carries LARGEST\\_OBJECT as usual.\n    - The first new Object MUST be in a Group whose ID is greater than the Group of the publisher's own Largest Object (Section 3.1.4). That means publishing resumes at or after the Next Group, {Largest Object.Group + 1, 0}.\n    - This rule ensures the publisher never reuses a Location for different content. The relay may already have cached part of the interrupted Group, and a duplicate Object with a different payload makes the track Malformed (Section 7.1).\n    - A publisher with time-based Group IDs can skip ahead and signal the skipped Groups with Prior Group ID Gap (Section 10.8).\n- **All attempts fail:** the publisher stops trying and reports the failure.\n\n#### Relay behavior\n\nSuppose the session to a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 closes unexpectedly. Instead of cleaning up, the relay keeps the publisher's tracks and namespaces alive for the reconnection window.\n\n**During the window:**\n\n- Existing subscriptions stay Established, and the relay does not send PUBLISH\\_DONE. It sends PUBLISH\\_STATE\\_NOTIFY with a new parameter (e.g., UPSTREAM\\_UNAVAILABLE = 1) so subscribers know the publisher is temporarily unreachable. No Objects flow, because none arrive.\n- Namespace subscribers do not receive NAMESPACE\\_DONE for the publisher's namespaces.\n- The relay does not evict cached Objects for the affected tracks because of the disconnection. It can still serve FETCHes from cache, subject to MAX\\_CACHE\\_DURATION (Section 10.3).\n- New SUBSCRIBEs are handled as for a track with no current publisher. This is necessary because a relay must have an Established upstream subscription before it sends SUBSCRIBE\\_OK (Section 7.5).\n    - If the SUBSCRIBE carries RENDEZVOUS\\_TIMEOUT, the relay holds it until the publisher returns or the timeout expires.\n    - Otherwise the relay responds with DOES\\_NOT\\_EXIST.\n- The relay keeps its sessions to downstream subscribers and relays from idling out (Section 15.6.1).\n\n**Publisher reconnects within the window:**\n\n- The relay attaches the new session to the existing state instead of treating it as a new broadcast.\n- For PUBLISH, an existing rule already applies: the relay MUST respond with PUBLISH\\_OK for a Track with Established downstream subscriptions (Section 7.7).\n- For PUBLISH\\_NAMESPACE, the relay sends a SUBSCRIBE to the publisher for each track that still has downstream subscriptions.\n- The relay then sends PUBLISH\\_STATE\\_NOTIFY downstream with UPSTREAM\\_UNAVAILABLE = 0 and LARGEST\\_OBJECT.\n- Downstream Track Aliases do not change, because the relay chose them.\n\n**Window expires:**\n\n- The relay sends PUBLISH\\_DONE to downstream subscribers. It uses a new status code, PUBLISHER\\_UNREACHABLE, or an existing one such as TRACK\\_ENDED.\n- It sends NAMESPACE\\_DONE to namespace subscribers and cleans up as it does today.\n\n### Open questions\n\n1. **One duration instead of two parameters?** The relay cannot see failed attempts, only elapsed time. Each attempt also takes time to fail, for example a handshake timeout, so attempts \u00d7 interval can underestimate how long the publisher actually keeps trying. A single RECONNECT\\_TIMEOUT in milliseconds might be simpler, like RENDEZVOUS\\_TIMEOUT and the GOAWAY Timeout. The publisher would then choose its own retry schedule.\n",
       "createdAt": "2026-12-10T13:02:50Z",
-      "updatedAt": "2026-12-14T07:06:46Z",
+      "updatedAt": "2026-12-17T10:13:51Z",
       "closedAt": null,
       "comments": [
         {
@@ -57206,6 +57206,13 @@
           "body": "@aakashrathee-bbm please go a easy on the AI heavy formatting.  This repo is maintained by humans.  Please see recent issues filed by myself or ianswett for examples.  Please be brief and state only the core problem in the main issue, and save solution proposals for a comment, or a draft PR.\n\nAs for the core issue, I think you are over-reading the specification here:\n\n>  So the broadcast is torn down for everyone downstream. \n\nThis is currently a relay policy choice.\n\nI do think a new error code relays can send downstream when the publisher is lost might be helpful, previously SUBSCRIPTION_ENDED could be used for this but it was removed, and something like PUBLISHER_LOST might be more direct.\n\nThere was also briefly an earlier proposal for a \"reconnect timeout\" (it was in the original #1447 PR, then removed), and forked into https://github.com/moq-wg/moq-transport/issues/1489, which was discussed last year and closed with no action.\n\nIn that proposal,  a subscriber could inform the relay of the amount of time they are willing to be attached to the relay awaiting the publisher to reconnect.",
           "createdAt": "2026-12-14T07:06:46Z",
           "updatedAt": "2026-12-14T07:06:46Z"
+        },
+        {
+          "author": "aakashrathee-bbm",
+          "authorAssociation": "NONE",
+          "body": "This is more about informing the subscribers that the stream hasn't ended, its just the relay has lost the connection to the publisher, and the publisher is trying to reconnect to the relay. It is to make sure that the relay doesn't clear its cache. \n\nI faced this problem during testing, I only had a bad 5G connection which connected the publisher to an relay on AWS, and every time I had to restart the publisher when the connection dropped. ",
+          "createdAt": "2026-12-17T10:13:51Z",
+          "updatedAt": "2026-12-17T10:13:51Z"
         }
       ]
     },
@@ -57246,6 +57253,24 @@
           "updatedAt": "2026-12-15T18:04:48Z"
         }
       ]
+    },
+    {
+      "number": 2094,
+      "id": "I_kwDOG2Ho4M8AAAABpxW2_Q",
+      "title": "Clarify how SUBGROUP_DELIVERY_TIMEOUT applies to Datagrams in \u00a75.2 and Table 1",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2094",
+      "state": "OPEN",
+      "author": "yangfurong",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [
+        "Editorial"
+      ],
+      "body": "While implementing [\u00a75.2 of draft-23](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-5.2), I initially read `SUBGROUP_DELIVERY_TIMEOUT` as applying only to Objects sent on Subgroup streams. Table 1 reinforced that reading by describing the timer in terms of a Subgroup FIN and acknowledgments, even though the same column also mentions dropping Datagrams.\n\nConsider a Datagram-only Track where the subscriber sets `SUBGROUP_DELIVERY_TIMEOUT` to 60 ms and leaves `OBJECT_DELIVERY_TIMEOUT` at zero, with no publisher timeouts. My understanding from the paragraph immediately above Table 1 is that each Datagram still has a 60 ms queueing limit, measured from the last byte of its own Object header. There is no Subgroup to identify or FIN to wait for.\n\nI found the [earlier discussion of Datagram timing in #1605](https://github.com/moq-wg/moq-transport/pull/1605#discussion_r3229772136) helpful. Could we make this distinction explicit in Table 1 or in a short note next to it? Given the parameter name, it would be particularly helpful to mention that the value applies even on a Datagram-only Track.\n\nThanks for considering this clarification!",
+      "createdAt": "2026-12-18T08:52:13Z",
+      "updatedAt": "2026-12-18T17:00:46Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
@@ -229512,7 +229537,7 @@
       ],
       "body": "",
       "createdAt": "2026-10-07T16:19:36Z",
-      "updatedAt": "2026-12-15T19:58:31Z",
+      "updatedAt": "2026-12-17T19:32:24Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
@@ -229605,6 +229630,52 @@
           "createdAt": "2026-12-15T19:58:31Z",
           "updatedAt": "2026-12-15T19:58:31Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWQEIg",
+          "commit": {
+            "abbreviatedOid": "d6795b6"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-17T19:31:36Z",
+          "updatedAt": "2026-12-17T19:31:36Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWQGrg",
+          "commit": {
+            "abbreviatedOid": "d6795b6"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Thanks for the PR. Looks fine to me",
+          "createdAt": "2026-12-17T19:31:38Z",
+          "updatedAt": "2026-12-17T19:31:38Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWQ0_w",
+          "commit": {
+            "abbreviatedOid": "d6795b6"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:32:24Z",
+          "updatedAt": "2026-12-17T19:32:24Z",
+          "comments": [
+            {
+              "originalPosition": 4,
+              "body": "Please publish a draft ietf and update this.",
+              "createdAt": "2026-12-17T19:32:24Z",
+              "updatedAt": "2026-12-17T19:32:25Z"
+            }
+          ]
         }
       ]
     },
@@ -231123,18 +231194,17 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
-        "Editorial & Minor Design",
-        "BLOCKED"
+        "Editorial & Minor Design"
       ],
       "body": "Fixes #1582\n\nOpen questions:\n* Do we want to cache permanent errors and redirects? On one hand, those are the cases where the caching is most efficient; on the other hand, permanently caching those means an incorrect redirect is stuck forever.\n* What is the cache key?  Track makes sense for 99%, but FETCH requests may theoretically vary on other parameters.\n* Does PUBLISH need a different treatment?",
       "createdAt": "2026-10-15T06:43:36Z",
-      "updatedAt": "2026-12-14T16:35:33Z",
+      "updatedAt": "2026-12-17T20:03:17Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "vasilvv/warp-draft",
       "headRefName": "redirect-caching",
-      "headRefOid": "d7f5fc42d4f5f804a7dbabf9149051ff00057434",
+      "headRefOid": "046dbd53b57a7454f008426fc0200193163841bd",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -234229,15 +234299,15 @@
         "Subscribe",
         "Design"
       ],
-      "body": "Stacked on #2076 (`main` -> #2069 -> #2076 -> #2033); this diff shows only the `FIRST_SUBSCRIBE_GROUP` changes.\n\nWhen a subscriber joins at the current Group or a past Group, allow the Publisher to deliver some or all past Groups with Subscribe-style delivery:\n\n* Subscribe-style delivery starts at `FIRST_SUBSCRIBE_GROUP` (`0x0C`) and prior Groups in the fill range are delivered on the Fill-Fetch stream.\n* Updates #2076's single-watermark partition (`<= Largest Object` on fill, `> Largest Object` on subscription) so Groups `>= FIRST_SUBSCRIBE_GROUP` are subscription-delivered instead of fill-delivered.\n* Clarifies cache-completeness criteria, Range Filter respect, Datagram guidance (`SHOULD NOT`), fill stream end location (`{FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}`), coalesced `REQUEST_UPDATE_OK` handling, and `INVALID_PARAMETER` bounds.\n\nFixes #1358",
+      "body": "Standalone on `main` (decoupled from #2076): when a subscriber joins at the current Group or a past Group without specifying a separate `LOCATION_FILTER` inside `FILL_PARAMETERS`, allow the Publisher to deliver some or all past Groups with Subscribe-style delivery:\n\n* **`FIRST_SUBSCRIBE_GROUP` (`0x0C`):** Signals the first Group ID in the fill range that will be subscription-delivered (subgroups/datagrams) rather than sent on the fill fetch stream; prior Groups in the fill range use the fill fetch stream ending at `{FIRST_SUBSCRIBE_GROUP - 1, 2^64 - 1}` (no fill fetch stream if `FIRST_SUBSCRIBE_GROUP` equals the start Group).\n* **No dependency on #2076:** `LOCATION_FILTER` remains allowed inside `FILL_PARAMETERS` with existing `main` semantics, and `FIRST_SUBSCRIBE_GROUP` is disallowed (`INVALID_PARAMETER`) whenever `FILL_PARAMETERS` includes `LOCATION_FILTER`.\n* **Exact-once fallback without `LOCATION_FILTER` in `FILL_PARAMETERS`:** When `FILL_PARAMETERS` omits `LOCATION_FILTER`, the fill fetch stream delivers matching Objects `<= Largest Object` (or `< FIRST_SUBSCRIBE_GROUP`) and subscription delivery delivers `> Largest Object` (or `>= FIRST_SUBSCRIBE_GROUP`), avoiding duplicate delivery even when a publisher/relay omits `FIRST_SUBSCRIBE_GROUP`. Updates `Joining an Ongoing Track` accordingly.\n* **Safety & edge cases:** Clarifies cache-completeness criteria, Range Filter respect, Datagram guidance (`SHOULD NOT`), coalesced `REQUEST_UPDATE_OK` handling, and `INVALID_PARAMETER` bounds (including paused subscriptions, omitted `LARGEST_OBJECT`, or fill ranges starting after `Largest Object`).\n\nFixes #1358\n",
       "createdAt": "2026-10-21T05:13:56Z",
-      "updatedAt": "2026-12-06T19:35:17Z",
+      "updatedAt": "2026-12-19T16:23:43Z",
       "baseRepository": "moq-wg/moq-transport",
-      "baseRefName": "ianswett-remove-fill-location-filter",
-      "baseRefOid": "229de9cebd7a5f70b401ee8701f69ace5d3f8638",
+      "baseRefName": "main",
+      "baseRefOid": "43a19c8372f96a5e2539edacf9077e4422f7f57d",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-subscribe-style-fill",
-      "headRefOid": "61110d632e500c5834302413e0ec9a4811a8395c",
+      "headRefOid": "5c10f449739c966c3cf1ec7fd09297b426005291",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -235552,13 +235622,13 @@
       ],
       "body": "A 0-RTT client has not yet received the server's SETUP.  It uses the Setup Options remembered from the session that issued the ticket, and the server only accepts 0-RTT if those remain compatible.  Add INCOMPATIBLE_SETUP for a server SETUP that breaks them.",
       "createdAt": "2026-10-29T15:48:48Z",
-      "updatedAt": "2026-12-03T20:05:29Z",
+      "updatedAt": "2026-12-19T16:00:10Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "4df79fa30df3821dfb5937a3733b15cb42efb6da",
+      "baseRefOid": "43a19c8372f96a5e2539edacf9077e4422f7f57d",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "setup-0rtt-remember",
-      "headRefOid": "9d11e6321aa2222f918a48a1b86af11ef50ec986",
+      "headRefOid": "76b2374b83ae92f822d3d64d06d1af08b6a35fe3",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -235661,14 +235731,27 @@
         {
           "id": "PRR_kwDOG2Ho4M8AAAABcDX4zA",
           "commit": {
-            "abbreviatedOid": "9d11e63"
+            "abbreviatedOid": "76b2374"
           },
           "author": "ianswett",
           "authorAssociation": "COLLABORATOR",
           "state": "APPROVED",
           "body": "",
           "createdAt": "2026-12-03T20:05:29Z",
-          "updatedAt": "2026-12-03T20:05:29Z",
+          "updatedAt": "2026-12-19T16:00:09Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWvK8g",
+          "commit": {
+            "abbreviatedOid": "76b2374"
+          },
+          "author": "vasilvv",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-17T20:03:00Z",
+          "updatedAt": "2026-12-19T16:00:09Z",
           "comments": []
         }
       ]
@@ -235854,10 +235937,12 @@
       "author": "sharmafb",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
-      "labels": [],
+      "labels": [
+        "Design"
+      ],
       "body": "Addresses https://github.com/englishm/moq-relay-dos/issues/4\r\n\r\n",
       "createdAt": "2026-11-02T19:10:40Z",
-      "updatedAt": "2026-12-15T23:19:45Z",
+      "updatedAt": "2026-12-18T17:12:55Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
@@ -235868,7 +235953,15 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "vasilvv",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I'm a bit skeptical about this; this sounds good in theory, but \"reasonable assurances\" often do not exist in contexts where redirects are used, and HTTP has never solved this.  We typically use rate limits on the client side.",
+          "createdAt": "2026-12-17T19:27:17Z",
+          "updatedAt": "2026-12-17T19:27:17Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOG2Ho4M8AAAABezPkRA",
@@ -236698,10 +236791,12 @@
       "author": "sharmafb",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
-      "labels": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
       "body": "Generalize authorization payload descriptions to cover tokens, proofs, challenges,\nand responses, following #2060. Rename authorization expiration errors to\n`EXPIRED_AUTH` and clarify that authorization has expired.\n\nValidation: `make`, `git diff --check`, and independent review.\n",
       "createdAt": "2026-11-12T19:56:06Z",
-      "updatedAt": "2026-12-16T16:40:20Z",
+      "updatedAt": "2026-12-19T17:01:16Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
@@ -236801,6 +236896,38 @@
               "body": "```suggestion\r\nMOQT can carry Authorization payloads as Setup Options\r\n```",
               "createdAt": "2026-12-15T23:19:50Z",
               "updatedAt": "2026-12-15T23:20:36Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABdr3luw",
+          "commit": {
+            "abbreviatedOid": "5d0e61b"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "Some of this text is/was a bit awkward, but this is mostly reasonable.",
+          "createdAt": "2026-12-10T19:50:36Z",
+          "updatedAt": "2026-12-19T17:01:15Z",
+          "comments": [
+            {
+              "originalPosition": 25,
+              "body": "```suggestion\nIf a receiver detects that an authorization payload has expired, it MUST retain\n```",
+              "createdAt": "2026-12-10T19:50:36Z",
+              "updatedAt": "2026-12-19T17:01:15Z"
+            },
+            {
+              "originalPosition": 69,
+              "body": "This sentence is awkward, though it already was awkward.  Maybe drop the last part?\n\n\n```suggestion\nparameter carries data used by the applicable authorization scheme.\nThis Parameter MUST NOT be copied from a SUBSCRIBE_TRACKS\n```",
+              "createdAt": "2026-12-19T16:58:18Z",
+              "updatedAt": "2026-12-19T17:01:15Z"
+            },
+            {
+              "originalPosition": 100,
+              "body": "I'm not sure what you're trying to say with 'required'?\n\n\n```suggestion\ntrack.  This might be retryable if the authorization payload is not yet valid.\n```",
+              "createdAt": "2026-12-19T16:59:30Z",
+              "updatedAt": "2026-12-19T17:01:15Z"
             }
           ]
         }
@@ -237242,26 +237369,28 @@
       "id": "PR_kwDOG2Ho4M8AAAABPQZ5Ew",
       "title": "Limit to one active fill fetch stream and allow coalescing",
       "url": "https://github.com/moq-wg/moq-transport/pull/2069",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "ianswett",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
         "Design"
       ],
-      "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling a subscription, or sending a `REQUEST_UPDATE` containing `LOCATION_FILTER` or `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening a new one. Leaves `PAUSED=1` fill semantics unchanged per the Nov 30 interim discussion (deferred to a separate PR). Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream inherits the subscription's parameters as updated by the message that triggers the fill (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages that contain `FILL_PARAMETERS`, opening at most one fill fetch stream for the last surviving `FILL_PARAMETERS` (unless superseded by a `LOCATION_FILTER` update without `FILL_PARAMETERS`). Explicitly notes that a subscriber MUST tolerate receiving an in-flight fill fetch stream for a superseded Request ID and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066",
+      "body": "Split per review feedback into two PRs: this PR limits a subscription to one active fill fetch stream and allows `REQUEST_UPDATE` coalescing; removing `LOCATION_FILTER` from `FILL_PARAMETERS` has been moved to #2076.\n\n### Summary of changes\n* **One active fill fetch stream per subscription:** Cancelling a subscription, or sending a `REQUEST_UPDATE` containing `FILL_PARAMETERS`, resets any open fill fetch stream for that subscription with `CANCELLED` before opening any new one (even if the parameters are identical or no new stream is opened, such as when paused or on `INVALID_RANGE`). Updates without `FILL_PARAMETERS` (including `PAUSED` or `LOCATION_FILTER`) leave an open fill fetch stream running. Also clarifies that no fill fetch stream is opened if no Objects have been published for the Track yet.\n* **Parameter snapshot semantics (#2066):** Clarifies that the fill fetch stream copies the subscription's parameter values as updated by the triggering message (overridden by `FILL_PARAMETERS`), and that subsequent `REQUEST_UPDATE` messages do not modify an open fill fetch stream's parameters.\n* **Coalescing `REQUEST_UPDATE`s with `FILL_PARAMETERS` (#2048):** Allows coalescing `REQUEST_UPDATE` messages containing `FILL_PARAMETERS` so only the last `FILL_PARAMETERS` applies (using the subscription's parameter values as of that message) and earlier ones are superseded. Explicitly notes that a subscriber MUST NOT treat an in-flight stream for a superseded fill fetch as a session error and SHOULD send `STOP_SENDING` for it.\n\nFixes #2048\nFixes #2066\n",
       "createdAt": "2026-11-15T02:44:52Z",
-      "updatedAt": "2026-12-15T23:27:37Z",
+      "updatedAt": "2026-12-19T15:52:13Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-single-fill-location",
-      "headRefOid": "71d30eeb2a19455f8024d7c8d7952749bc8e233d",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "6275ced2eaefb8f68c42290e00308ec1b906680c",
+      "closedAt": "2026-12-19T15:52:13Z",
+      "mergedAt": "2026-12-19T15:52:13Z",
+      "mergedBy": "ianswett",
+      "mergeCommit": {
+        "oid": "43a19c8372f96a5e2539edacf9077e4422f7f57d"
+      },
       "comments": [
         {
           "author": "ianswett",
@@ -237276,6 +237405,20 @@
           "body": "The YouTube transcript from Monday's virtual interim indicated that some people, including @suhasHere wanted the Fill stream to stay open if a REQUEST_UPDATE was sent with PAUSED=1, rather than be cancelled.\u00a0 Does that sound correct and if so should I update the PR with that?",
           "createdAt": "2026-12-03T20:50:38Z",
           "updatedAt": "2026-12-03T20:50:38Z"
+        },
+        {
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Proposed relay-section addition for https://github.com/moq-wg/moq-transport/blob/6c165ca0ba0a446cf6d94c1887175a6ef4005eba/draft-ietf-moq-transport.md#L2343-L2345 (posted here instead of as an inline suggestion because those lines are outside the current PR diff) to clarify relay handling of `REQUEST_UPDATE` with `FILL_PARAMETERS`, superseding, upstream `FETCH` cancellation, and retaining already-received Objects in cache after `STOP_SENDING` (addressing fluffy's review (https://github.com/moq-wg/moq-transport/pull/2069#pullrequestreview-6270144838) and https://github.com/moq-wg/moq-transport/pull/2069#discussion_r4967790593):\n\n```markdown\nWhen a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it\nserves the fill range from its cache and retrieves any missing objects upstream\nusing a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).\nRelays handle FILL_PARAMETERS per downstream subscription and do not merge fill\nranges across superseded REQUEST_UPDATE messages; a superseding update replaces\nonly that subscriber's fill fetch stream.  When a downstream fill is cancelled\nor superseded, the Relay MAY cancel upstream FETCHes started solely for it or\nlet them finish to populate its cache.  In that case, and when a Relay sends\n`STOP_SENDING` on a superseded upstream fill fetch stream, it MAY retain any\ncomplete Objects already received in its cache.\n```",
+          "createdAt": "2026-12-17T20:10:06Z",
+          "updatedAt": "2026-12-17T20:10:06Z"
+        },
+        {
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Trimmed relay-section suggestion for https://github.com/moq-wg/moq-transport/blob/8e9c2f4f441dc5066e4b85205aa4544ae9439307/draft-ietf-moq-transport.md#L2347-L2349 (supersedes the longer draft in https://github.com/moq-wg/moq-transport/pull/2069#issuecomment-7819305915; posted here because those lines are outside the PR diff so GitHub doesn't allow an inline `suggestion` block):\n\n```markdown\nWhen a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it\nserves the fill range from its cache and retrieves any missing objects upstream\nusing a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).\nWhen a downstream fill is cancelled or superseded, the Relay handles it locally\nfor that subscription and MAY cancel any upstream FETCHes it initiated for that\nfill or retain cached Objects already received.\n```",
+          "createdAt": "2026-12-19T15:48:25Z",
+          "updatedAt": "2026-12-19T15:48:25Z"
         }
       ],
       "reviews": [
@@ -237685,6 +237828,225 @@
               "updatedAt": "2026-12-15T23:27:37Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfV-TTg",
+          "commit": {
+            "abbreviatedOid": "71d30ee"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:14:59Z",
+          "updatedAt": "2026-12-17T19:14:59Z",
+          "comments": [
+            {
+              "originalPosition": 20,
+              "body": "On chat with Alan, it will be helpful if the sentence said \n- request update when a fill is active on a subscription cannot affect fill properties. If it does , it should close the fill fetch and open a new one matching the request update .. \n\nexisting sentence is heading in the right direction but it is bit ambiguous",
+              "createdAt": "2026-12-17T19:14:59Z",
+              "updatedAt": "2026-12-17T19:14:59Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWAXPw",
+          "commit": {
+            "abbreviatedOid": "71d30ee"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:16:47Z",
+          "updatedAt": "2026-12-17T19:16:48Z",
+          "comments": [
+            {
+              "originalPosition": 40,
+              "body": "works for me",
+              "createdAt": "2026-12-17T19:16:47Z",
+              "updatedAt": "2026-12-17T19:16:48Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWEmXQ",
+          "commit": {
+            "abbreviatedOid": "71d30ee"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:20:46Z",
+          "updatedAt": "2026-12-17T19:20:46Z",
+          "comments": [
+            {
+              "originalPosition": 64,
+              "body": "one note, should we say a line about what happens to fetched data when a superseeded request comes in and relay sends StopSending ?\n\nAlso even thouhg i get what it is, i want to suggest rewrite since it talks about multiple behaviors in one paragraph and can lead to ambiguity in understanding",
+              "createdAt": "2026-12-17T19:20:46Z",
+              "updatedAt": "2026-12-17T19:20:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWPhKQ",
+          "commit": {
+            "abbreviatedOid": "71d30ee"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "This look about right . I do have few editorial nits that would be good to land",
+          "createdAt": "2026-12-17T19:31:02Z",
+          "updatedAt": "2026-12-17T19:31:02Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfW13FQ",
+          "commit": {
+            "abbreviatedOid": "6c165ca"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T20:10:02Z",
+          "updatedAt": "2026-12-17T20:10:02Z",
+          "comments": [
+            {
+              "originalPosition": 21,
+              "body": "Proposed update to clarify by-value (snapshot) parameter semantics and state up front that subsequent `REQUEST_UPDATE`s never mutate an open fill fetch stream (addressing https://github.com/moq-wg/moq-transport/pull/2069#discussion_r4864402459, https://github.com/moq-wg/moq-transport/pull/2069#discussion_r4864436752, and https://github.com/moq-wg/moq-transport/pull/2069#discussion_r4967718400). Pairs with the separate suggestion removing `LOCATION_FILTER` from the reset trigger below.\n\n```suggestion\nThe fill fetch stream copies the subscription's parameter values as updated by\nthe message that triggers the fill, including subscriber priority, range filters\nand authorization; parameters inside FILL_PARAMETERS override them for the fill\nfetch stream.  A subsequent REQUEST_UPDATE never modifies an open fill fetch\nstream's parameters.  Updates without FILL_PARAMETERS (including\nLOCATION_FILTER) leave an open fill fetch stream running, so it can continue\ndelivering Objects outside the subscription's updated LOCATION_FILTER.  To start\na fill with updated parameters, the subscriber sends a REQUEST_UPDATE with\nFILL_PARAMETERS, which resets the open stream before opening a new one (see\nbelow).  FILL_TIMEOUT (see {{fill-timeout}}) applies to fill fetch streams in\nthe same way it applies to a FETCH.\n```",
+              "createdAt": "2026-12-17T20:10:02Z",
+              "updatedAt": "2026-12-17T20:10:02Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfW14tA",
+          "commit": {
+            "abbreviatedOid": "6c165ca"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T20:10:03Z",
+          "updatedAt": "2026-12-17T20:10:03Z",
+          "comments": [
+            {
+              "originalPosition": 41,
+              "body": "Proposed update to:\n1. Drop `LOCATION_FILTER` from the reset trigger so a subscriber can update the subscription's `LOCATION_FILTER` (for example, capping `End Group` for a track switch) without cancelling an in-progress fill fetch stream (aligning with `PAUSED=1`, `SUBSCRIBER_PRIORITY`, and Range Filters; `STOP_SENDING` still cancels an open stream).\n2. Clarify that `FILL_PARAMETERS` resets any open fill fetch stream even if the parameters are identical or no new stream is opened (addressing https://github.com/moq-wg/moq-transport/pull/2069#discussion_r4867098098).\n\n```suggestion\n- When the subscription is cancelled, or when a REQUEST_UPDATE contains\n  FILL_PARAMETERS, the publisher MUST reset any open fill fetch stream for the\n  subscription with `CANCELLED` before opening any new one.  This applies even\n  if the parameters are identical or no new fill fetch stream is opened, such as\n  when paused or on `INVALID_RANGE`.\n```",
+              "createdAt": "2026-12-17T20:10:03Z",
+              "updatedAt": "2026-12-17T20:10:03Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfXFgwA",
+          "commit": {
+            "abbreviatedOid": "6cd833b"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T20:24:59Z",
+          "updatedAt": "2026-12-17T20:24:59Z",
+          "comments": [
+            {
+              "originalPosition": 23,
+              "body": "```suggestion\nfetch stream.  A REQUEST_UPDATE does not modify an open fill fetch\nstream's parameters.  Updates without FILL_PARAMETERS leave the fill fetch\nstream open, so it can continue delivering Objects.  To start\n```",
+              "createdAt": "2026-12-17T20:24:59Z",
+              "updatedAt": "2026-12-17T20:24:59Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfXHKPw",
+          "commit": {
+            "abbreviatedOid": "74801cb"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T20:26:32Z",
+          "updatedAt": "2026-12-17T20:26:33Z",
+          "comments": [
+            {
+              "originalPosition": 17,
+              "body": "```suggestion\nThe fill fetch stream copies the subscription's parameter values specified by\n```",
+              "createdAt": "2026-12-17T20:26:32Z",
+              "updatedAt": "2026-12-17T20:26:33Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfXIaig",
+          "commit": {
+            "abbreviatedOid": "8859c49"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T20:27:47Z",
+          "updatedAt": "2026-12-17T20:27:47Z",
+          "comments": [
+            {
+              "originalPosition": 20,
+              "body": "```suggestion\nand authorization; parameters inside FILL_PARAMETERS override the subscription's parameters\nfor the fill fetch stream.  A REQUEST_UPDATE does not modify an open fill fetch\n```",
+              "createdAt": "2026-12-17T20:27:47Z",
+              "updatedAt": "2026-12-17T20:27:47Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfY6f4w",
+          "commit": {
+            "abbreviatedOid": "be5e2b5"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T22:31:32Z",
+          "updatedAt": "2026-12-17T22:31:32Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "```suggestion\nREQUEST_UPDATE does not modify an open fill fetch stream's parameters.\nUpdates without FILL_PARAMETERS leave the fill fetch\n```",
+              "createdAt": "2026-12-17T22:31:32Z",
+              "updatedAt": "2026-12-17T22:31:32Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfZFXCQ",
+          "commit": {
+            "abbreviatedOid": "6006ccb"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T22:45:57Z",
+          "updatedAt": "2026-12-17T22:47:04Z",
+          "comments": [
+            {
+              "originalPosition": 61,
+              "body": "```suggestion\r\nthe publisher SHOULD skip opening their fill fetch streams.\r\n```\r\n\r\nIt's already under \"When coalescing...\"",
+              "createdAt": "2026-12-17T22:45:57Z",
+              "updatedAt": "2026-12-17T22:47:04Z"
+            },
+            {
+              "originalPosition": 65,
+              "body": "```suggestion\r\nREQUEST_UPDATE, a subscriber MUST NOT treat a stream for a superseded fill fetch\r\nas a session error and SHOULD send `STOP_SENDING` for it.  A publisher can\r\n```",
+              "createdAt": "2026-12-17T22:46:17Z",
+              "updatedAt": "2026-12-17T22:47:04Z"
+            }
+          ]
         }
       ]
     },
@@ -237703,13 +238065,13 @@
       ],
       "body": "Alternative to / simplification of #1674 defining deterministic coordinated track switching via `SWITCH_FROM` (`0x24`) for Group-aligned tracks:\n\n* **Two-varint wire format:** `SWITCH_FROM` (`0x24`) carries `{ Existing Request ID (vi64), Switch Timeout (vi64) }` in milliseconds (`0` = implementation-defined publisher timeout), dropping #1674's `Mode` registry, `Publish Done` bit, `SWITCHED_AWAY`, and `INVALID_SWITCH`.\n* **Group-ID alignment (`N` and `N - 1`) & deterministic selection:** Specifies non-fill switching first, then `FILL_PARAMETERS` (supporting behind-live down-switching while ensuring `N` is greater than any Group already started on the old subscription and within the active `LOCATION_FILTER` Group range). The publisher executes the switch at Group `N` only once `{N, 0}` (or Group `N`'s first available Object) is ready to send, updating both `LOCATION_FILTER`s via `PUBLISH_STATE_NOTIFY`.\n* **Explicit pending state, timeout, and failure handling:** `Switch Timeout` bounds the pending state; at most one pending switch may target a given old subscription, using the larger message Request ID as a deterministic tiebreaker across streams. Switch failures leave the old subscription unmodified and terminate the new subscription with `PUBLISH_DONE` carrying `SWITCH_FAILED` (`0xA`).\n\nFixes #1354\nCloses #1674",
       "createdAt": "2026-11-15T05:42:48Z",
-      "updatedAt": "2026-12-16T18:01:59Z",
+      "updatedAt": "2026-12-19T16:41:41Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
+      "baseRefOid": "43a19c8372f96a5e2539edacf9077e4422f7f57d",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-minimal-switch-from",
-      "headRefOid": "d8dd38e886a1cebb42cbc5f8ca1ac651b5b2efe9",
+      "headRefOid": "afff40d5d4eb60c3aa3cb20fe9d90135aa8108ae",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -238712,15 +239074,15 @@
         "Needs Discussion",
         "Design"
       ],
-      "body": "Split out from #2069 per review feedback; stacked on #2069 (`main` -> #2069 -> this PR).\n\nRemoves `LOCATION_FILTER` (`0x21`) from `FILL_PARAMETERS` so a subscription has a single Location Filter covering both fill and live delivery:\n\n* **Single `Location` watermark (no per-object tracking):** When a message triggers a fill fetch stream, the fill fetch stream delivers matching Objects with Locations `<= Largest Object` and subscription delivery delivers matching Objects with Locations `> Largest Object` \u2014 a single `Location` comparison (matching `Next Object` on `main`), addressing the implementation complexity feedback on #2069 from @afrind and @zafergurel.\n* **Preserves non-Location range filters in `FILL_PARAMETERS`:** `SUBGROUP_FILTER`, `OBJECTID_FILTER`, `PRIORITY_FILTER`, and `OBJECT_PROPERTY_FILTER` remain inside `FILL_PARAMETERS`, preserving the enhancement-layer use case from #1642 (e.g., `SUBSCRIBE` with `Relative Start(StartGroup=1)` and `FILL_PARAMETERS` carrying `SUBGROUP_FILTER = 0` fetches only base-layer objects up to `Largest Object` while receiving all layers live afterward).\n* **Simpler track join:** Joining at the current Group only requires a single `Relative Start (0x01)` Location Filter (`StartGroup=1`) plus `FILL_PARAMETERS`, instead of coordinating two separate Location Filters (`Next Object` + `StartGroup=1`).\n* Simplifies the `PAUSED` and `INVALID_RANGE` edge cases discussed in #2035, #2063, and #2064 by eliminating the separate fill `LOCATION_FILTER`.\n",
+      "body": "Split out from #2069 per review feedback (now targeting `main` after #2069 merged).\n\nRemoves `LOCATION_FILTER` (`0x21`) from `FILL_PARAMETERS` so a subscription has a single Location Filter covering both fill and live delivery:\n\n* **Single `Location` watermark (no per-object tracking):** When a message triggers a fill fetch stream, the fill fetch stream delivers matching Objects with Locations `<= Largest Object` and subscription delivery delivers matching Objects with Locations `> Largest Object` \u2014 a single `Location` comparison (matching `Next Object` on `main`), addressing the implementation complexity feedback on #2069 from @afrind and @zafergurel.\n* **Preserves non-Location range filters in `FILL_PARAMETERS`:** `SUBGROUP_FILTER`, `OBJECTID_FILTER`, `PRIORITY_FILTER`, and `OBJECT_PROPERTY_FILTER` remain inside `FILL_PARAMETERS`, preserving the enhancement-layer use case from #1642 (e.g., `SUBSCRIBE` with `Relative Start(StartGroup=1)` and `FILL_PARAMETERS` carrying `SUBGROUP_FILTER = 0` fetches only base-layer objects up to `Largest Object` while receiving all layers live afterward).\n* **Simpler track join:** Joining at the current Group only requires a single `Relative Start (0x01)` Location Filter (`StartGroup=1`) plus `FILL_PARAMETERS`, instead of coordinating two separate Location Filters (`Next Object` + `StartGroup=1`).\n* Simplifies the `PAUSED` and `INVALID_RANGE` edge cases discussed in #2035, #2063, and #2064 by eliminating the separate fill `LOCATION_FILTER`.\n",
       "createdAt": "2026-11-21T01:16:50Z",
-      "updatedAt": "2026-12-06T19:35:17Z",
+      "updatedAt": "2026-12-19T15:56:34Z",
       "baseRepository": "moq-wg/moq-transport",
-      "baseRefName": "ianswett-single-fill-location",
-      "baseRefOid": "725fb9ecf4d7b92342712c29e51ee7955d9e4ef8",
+      "baseRefName": "main",
+      "baseRefOid": "43a19c8372f96a5e2539edacf9077e4422f7f57d",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "ianswett-remove-fill-location-filter",
-      "headRefOid": "229de9cebd7a5f70b401ee8701f69ace5d3f8638",
+      "headRefOid": "c9c5807d1abd1726b767231ed58d62e2862a6d35",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -238746,11 +239108,12 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
-        "Wire Format"
+        "Wire Format",
+        "Design"
       ],
       "body": "Split out from #2067 per @afrind's review feedback; stacked on #2067 (`main` -> #2067 -> this PR).\n\nAdds the `Gone` (`0x2`) Object Status value so publishers can signal Gone Objects in subscriptions (complementing `End of Gone Range` in `FETCH` responses):\n\n- **Object Status `Gone` (`0x2`)**:\n  - In an `OBJECT_DATAGRAM`, indicates that the specified Object is Gone.\n  - In a `SUBGROUP_HEADER` stream, indicates that the specified Object is Gone along with any skipped Objects in the Subgroup after the previous Object on the stream (or from Object ID 0 through the specified Object ID if `FIRST_OBJECT` is set).\n- **`END_OF_GROUP` (`0x02`) with `Gone` (`0x2`)**: When combined with Object Status `Gone` (`0x2`) in `OBJECT_DATAGRAM` or `SUBGROUP_HEADER` `Object Flags`, indicates that all Objects in the Group with an Object ID greater than the specified Object ID are also Gone.\n- Updates Object States, Closing Subgroup Streams, Malformed Tracks, and the IANA Object Status registry for `Gone` in subscriptions.\n\nFixes #2034",
       "createdAt": "2026-11-30T16:36:09Z",
-      "updatedAt": "2026-12-03T19:52:49Z",
+      "updatedAt": "2026-12-18T17:12:53Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "590cf0e6ab58fe7a04390cdc62f56b24e78fda38",
@@ -239214,10 +239577,12 @@
       "author": "gmarzot",
       "authorAssociation": "NONE",
       "assignees": [],
-      "labels": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
       "body": "Fixes #2082.\n\nSession-level track names are Specification Required. An Internet-Draft can serve as the specification, but each name then takes a permanent registration after expert review, and there is no lighter route for a name that is still being tried and may change or be dropped. Setup Options and Error Detail Types permit provisional registrations for this reason. This PR applies the same sentence to the Session-Level Track Names registry.\n\nThe alternative raised in #2082, an experimental-use prefix that is never registered, is not taken. This keeps one mechanism across the registries, and leaves the rules in Session-Level Tracks and Namespaces as they are.\n\nThe draft builds and lints with the i-d-template tools (kramdown-rfc, xml2rfc).\n",
       "createdAt": "2026-12-09T19:14:25Z",
-      "updatedAt": "2026-12-10T00:38:11Z",
+      "updatedAt": "2026-12-18T17:12:51Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "0ed3fe2ff4a5f32560aed486d3c911e29a40ceac",
@@ -239282,10 +239647,12 @@
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
-      "labels": [],
+      "labels": [
+        "Design"
+      ],
       "body": "Alternative to #1853, addressing @vasilvv's feedback that Private Use\n(RFC 8126) and application-specific ranges are different things.\n\n- Application-specific (0x58-0x77, 0x2800-0x37FF): not assigned by IANA;\n  meaning is defined by the application's specification, so it is\n  interoperable within that application. Applications can establish\n  their own registries.\n- Private Use (0x78-0x7F, 0x3800-0x3FFF): RFC 8126 Private Use.\n\nFixes: #1828\n",
       "createdAt": "2026-12-11T20:02:58Z",
-      "updatedAt": "2026-12-13T00:30:28Z",
+      "updatedAt": "2026-12-18T17:11:00Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "9ea1ec42d70f447a6f5c38326b085fdd0d4bdf7c",
@@ -239352,23 +239719,86 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [
+        "Wire Format",
+        "Design",
         "Filters"
       ],
-      "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Additional Filters (vi64)`, `First Filter (..)`, and zero or more `Additional Filter (..)` entries, so `0` encodes one `Range Filter` and empty `FilterSet`s cannot be encoded). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, optional `Property Type (vi64)`, `Additional Range Values (vi64)`, `First Start (vi64)`, and zero or more `Range Value (vi64)` entries (so `0` encodes one open-ended Range and empty `Range Filter`s cannot be encoded):\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075\n",
+      "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Additional Filters (vi64)` and `Range Filter (..) ...` entries, where `0` encodes 1 `Range Filter` and empty `FilterSet`s cannot be encoded). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, optional `Property Type (vi64)`, `Additional Range Values (vi64)` and `Range Value (vi64) ...` entries (where `0` encodes 1 Range Value, a single open-ended Range and empty `Range Filter`s cannot be encoded):\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075\n",
       "createdAt": "2026-12-14T19:22:31Z",
-      "updatedAt": "2026-12-17T02:10:13Z",
+      "updatedAt": "2026-12-19T16:30:12Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fold-range-filters",
-      "headRefOid": "4320a8de2d76e1f8e92ca4c8d3ebca011f89360e",
+      "headRefOid": "06de1c58ad6ec44935882a4f97d227f2fd0f93f0",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWe18w",
+          "commit": {
+            "abbreviatedOid": "4320a8d"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:46:15Z",
+          "updatedAt": "2026-12-17T19:46:15Z",
+          "comments": [
+            {
+              "originalPosition": 37,
+              "body": "```suggestion\nEach parameter contains zero or more FilterSets, evaluated independently:\n```",
+              "createdAt": "2026-12-17T19:46:15Z",
+              "updatedAt": "2026-12-17T19:46:15Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWjJjQ",
+          "commit": {
+            "abbreviatedOid": "30fb3ce"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:50:29Z",
+          "updatedAt": "2026-12-17T19:50:29Z",
+          "comments": [
+            {
+              "originalPosition": 197,
+              "body": "This isn't wrong, but it's awkward.  Let's do 2 lines in the struct and align with other spots in the document where a varint value of 0 means 1",
+              "createdAt": "2026-12-17T19:50:29Z",
+              "updatedAt": "2026-12-17T19:50:29Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfu_t2g",
+          "commit": {
+            "abbreviatedOid": "30fb3ce"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-19T15:42:01Z",
+          "updatedAt": "2026-12-19T15:42:01Z",
+          "comments": [
+            {
+              "originalPosition": 205,
+              "body": "Same as above",
+              "createdAt": "2026-12-19T15:42:01Z",
+              "updatedAt": "2026-12-19T15:42:01Z"
+            }
+          ]
+        }
+      ]
     },
     {
       "number": 2092,
@@ -239384,19 +239814,66 @@
       ],
       "body": "Add an INVALID_RANGE stream reset code that a subscriber uses with STOP_SENDING when it receives an object outside the requested range on a fetch stream.\n\nFixes: #2084",
       "createdAt": "2026-12-15T17:47:25Z",
-      "updatedAt": "2026-12-15T20:12:17Z",
+      "updatedAt": "2026-12-18T17:07:47Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fetch-error-codes",
-      "headRefOid": "833d329e7e32d0bab94f963423116e9b14e289e8",
+      "headRefOid": "360a2a9f74de2dff2054eb73a9d6d3d6752ef9bc",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWaYnQ",
+          "commit": {
+            "abbreviatedOid": "833d329"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-17T19:42:08Z",
+          "updatedAt": "2026-12-17T19:42:18Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "```suggestion\ndetects an object outside the requested range on a fetch stream MUST send\n```",
+              "createdAt": "2026-12-17T19:42:08Z",
+              "updatedAt": "2026-12-17T19:42:18Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfleagw",
+          "commit": {
+            "abbreviatedOid": "360a2a9"
+          },
+          "author": "sharmafb",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-18T17:03:34Z",
+          "updatedAt": "2026-12-18T17:03:34Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABflikzA",
+          "commit": {
+            "abbreviatedOid": "360a2a9"
+          },
+          "author": "sandarsh",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-18T17:07:47Z",
+          "updatedAt": "2026-12-18T17:07:47Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 2093,
@@ -239407,16 +239884,18 @@
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
-      "labels": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
       "body": "Fixes: #1936",
       "createdAt": "2026-12-15T19:52:11Z",
-      "updatedAt": "2026-12-16T03:38:54Z",
+      "updatedAt": "2026-12-18T17:07:34Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
+      "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "malformed-mandatory-property",
-      "headRefOid": "162befea8f946c2b9c84cc2185c01f32db8c66d5",
+      "headRefOid": "6597b3590c6c21e01c62ae8d33ebdb47a2bdd6fb",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -239426,14 +239905,60 @@
         {
           "id": "PRR_kwDOG2Ho4M8AAAABe1m4gQ",
           "commit": {
-            "abbreviatedOid": "162befe"
+            "abbreviatedOid": "879b1e1"
           },
           "author": "suhasHere",
           "authorAssociation": "COLLABORATOR",
           "state": "APPROVED",
           "body": "",
           "createdAt": "2026-12-16T03:38:54Z",
-          "updatedAt": "2026-12-16T03:38:54Z",
+          "updatedAt": "2026-12-17T19:40:35Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWYrFg",
+          "commit": {
+            "abbreviatedOid": "879b1e1"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-17T19:40:26Z",
+          "updatedAt": "2026-12-17T19:40:35Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfWZBNg",
+          "commit": {
+            "abbreviatedOid": "162befe"
+          },
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T19:40:46Z",
+          "updatedAt": "2026-12-17T19:40:47Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "```suggestion\r\n8. A supported Property is received outside its scope, such as a Track-only\r\n   Property received as an Object Property (see {{properties}}).\r\n```",
+              "createdAt": "2026-12-17T19:40:46Z",
+              "updatedAt": "2026-12-17T19:40:47Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABfliYFA",
+          "commit": {
+            "abbreviatedOid": "6597b35"
+          },
+          "author": "sandarsh",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-18T17:07:34Z",
+          "updatedAt": "2026-12-18T17:07:34Z",
           "comments": []
         }
       ]
