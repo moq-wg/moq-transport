@@ -5969,7 +5969,6 @@ space.
 TODO: fill out currently missing registries:
 
 * MOQT ALPN values
-* Message types
 
 ## URI Scheme Registrations
 
@@ -6050,6 +6049,62 @@ in the moq wg.
 | Fragment Type | Description | Specification |
 |:--------------|:------------|:--------------|
 | msf | MOQT Streaming Format | draft-ietf-moq-msf |
+
+## MOQT Message Types {#iana-message-types}
+
+This document establishes the "MOQT Message Types" registry, governing the
+Message Type of control messages ({{message}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x01 | Reserved (SETUP in version 00) | {{message}} |
+| 0x02 | REQUEST_UPDATE | {{message-request-update}} |
+| 0x03 | SUBSCRIBE | {{message-subscribe-req}} |
+| 0x04 | SUBSCRIBE_OK | {{message-subscribe-ok}} |
+| 0x05 | REQUEST_ERROR | {{message-request-error}} |
+| 0x06 | PUBLISH_NAMESPACE | {{message-pub-ns}} |
+| 0x07 | REQUEST_OK | {{message-request-ok}} |
+| 0x08 | NAMESPACE | {{message-namespace}} |
+| 0x0B | PUBLISH_DONE | {{message-publish-done}} |
+| 0x0D | TRACK_STATUS | {{message-track-status}} |
+| 0x0E | NAMESPACE_DONE | {{message-namespace-done}} |
+| 0x0F | PUBLISH_SKIPPED | {{message-publish-skipped}} |
+| 0x10 | GOAWAY | {{message-goaway}} |
+| 0x16 | FETCH | {{message-fetch}} |
+| 0x18 | Reserved (FETCH_OK in <= 22) | {{message}} |
+| 0x1D | PUBLISH | {{message-publish}} |
+| 0x1E | Reserved (PUBLISH_OK in <= 17) | {{message}} |
+| 0x20 | Reserved (CLIENT_SETUP in <= 16) | {{message}} |
+| 0x21 | Reserved (SERVER_SETUP in <= 16) | {{message}} |
+| 0x22 | PUBLISH_STATE_NOTIFY | {{ps-notify}} |
+| 0x40 | Reserved (CLIENT_SETUP in <= 10) | {{message}} |
+| 0x41 | Reserved (SERVER_SETUP in <= 10) | {{message}} |
+| 0x50 | SUBSCRIBE_NAMESPACE | {{message-subscribe-ns}} |
+| 0x51 | SUBSCRIBE_TRACKS | {{message-subscribe-tracks}} |
+| 0x2F00 | SETUP | {{message-setup}} |
+
+## MOQT Unidirectional Stream Types {#iana-stream-types}
+
+This document establishes the "MOQT Unidirectional Stream Types" registry,
+governing the type at the start of each unidirectional stream
+({{stream-types}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x05 | FETCH_HEADER | {{fetch-header}} |
+| 0x10-0x1F, 0x30-0x3F | SUBGROUP_HEADER | {{subgroup-header}} |
+| 0x2F00 | SETUP | {{message-setup}} |
+| 0x132B3E28 | PADDING | {{padding-streams}} |
+
+## MOQT Datagram Types {#iana-datagram-types}
+
+This document establishes the "MOQT Datagram Types" registry, governing the
+type at the start of each datagram ({{data-streams}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x00-0x0F, 0x20-0x2F | OBJECT_DATAGRAM | {{object-datagram}} |
+| 0x132B3E29 | PADDING | {{padding-datagrams}} |
 
 ## MOQT Setup Options {#iana-setup-options}
 
