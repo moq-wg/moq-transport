@@ -1714,8 +1714,15 @@ are non-zero, the smaller of the two is used.
 |:---------|:----------------------------|:--------------------------|
 | Timeout starts | When the FIN for the subgroup is received | When the last byte of the object header is received |
 | Timeout checked at | Via a timer until all data is acknowledged | When the object is sent to the underlying transport |
-| Action upon timeout | Reset for subgroups, drop for datagrams | Reset for subgroups, drop for datagrams |
-{: #timeout-comparison title="Comparison of the delivery timeout mechanisms" }
+| Action upon timeout | Reset the stream | Reset the stream |
+{: #timeout-comparison-subgroup title="Delivery timeouts for Subgroups" }
+
+|          | `SUBGROUP_DELIVERY_TIMEOUT` or `OBJECT_DELIVERY_TIMEOUT` |
+|:---------|:----------------------------------------------------------|
+| Timeout starts | When the last byte of the object header is received |
+| Timeout checked at | When the object is sent to the underlying transport |
+| Action upon timeout | Drop |
+{: #timeout-comparison-datagram title="Delivery timeouts for Datagrams" }
 
 Publishers can, at their discretion, discontinue forwarding Objects before
 either timeout occurs, subject to stream closure and ordering
