@@ -965,7 +965,10 @@ filter is processed, but these Objects do not pass that filter.
 
 A publisher MUST NOT send objects from outside the requested range.  Because
 updating filters is asynchronous, subscribers can receive objects outside the
-current filter.
+current filter.  Filters on a fetch stream cannot change, so a subscriber that
+detects an object outside the requested range on a fetch stream MUST send
+STOP_SENDING on that stream with `INVALID_RANGE`.  For a FETCH, the subscriber
+also cancels the request (see {{request-cancellation}}).
 
 A publisher does not end a subscription solely because the Largest Object
 advances past the end of the current Location Filter.
@@ -1044,22 +1047,22 @@ REQUEST_UPDATE_OK.
 
 Because the fill range is specified independently of the subscription's
 Location filter, a subscriber can retrieve a range of Groups prior to
-`Largest Object` while the subscription itself starts at the Next Group.  If
-the fill range is empty, or starts after Largest Object, the publisher does not
-open a fill fetch stream.
+`Largest Object` while the subscription itself starts at the Next Group.  If no
+Objects have been published for the Track, or if the fill range starts after
+`Largest Object`, the publisher does not open a fill fetch stream.
 
-The fill fetch stream inherits the subscription's parameters, including
-subscriber priority, range filters and authorization; parameters carried inside
-FILL_PARAMETERS override them for the fill fetch stream.  FILL_TIMEOUT (see
-{{fill-timeout}}) applies to fill fetch streams in the same way it applies to a
-FETCH.
+The fill fetch stream copies the subscription's parameter values as updated by
+the triggering message, overridden by FILL_PARAMETERS ({{fill-parameters}}).  A
+REQUEST_UPDATE does not modify an open fill fetch stream's parameters.  Updates
+without FILL_PARAMETERS leave the fill fetch stream open, so it can continue
+delivering Objects.  To start a fill with updated parameters, the subscriber
+sends a REQUEST_UPDATE with FILL_PARAMETERS, which resets the open stream
+before opening a new one (see below).  FILL_TIMEOUT (see {{fill-timeout}})
+applies to fill fetch streams in the same way it applies to a FETCH.
 
 The FETCH_HEADER on the fill fetch stream carries the subscription's Request
 ID for an initial fill, or the REQUEST_UPDATE Request ID for a subsequent
-fill.  As a result of REQUEST_UPDATE, a subscription can have
-multiple fill fetch streams open at once, each identified by its Request ID;
-opening a new fill fetch stream does not implicitly cancel any previously
-opened fill fetch streams.
+fill.  A subscription can have at most one open fill fetch stream at a time.
 
 An object delivered on the fill fetch stream is **fill-delivered**.  When the
 fill range overlaps the subscription's Location filter, an object can be both
@@ -1078,13 +1081,18 @@ subscription is not paused (see {{pausing-subscriptions}}).
   not open one either.
 - A REQUEST_UPDATE that does not carry FILL_PARAMETERS does not open a new fill
   fetch stream.
-- When the subscription is cancelled, the publisher MUST reset any open fill fetch streams.
+- When the subscription is cancelled, or when a REQUEST_UPDATE contains
+  FILL_PARAMETERS, the publisher MUST reset any open fill fetch stream for the
+  subscription with `CANCELLED` before opening any new one.  This applies even
+  if the parameters are identical or no new fill fetch stream is opened, such as
+  when paused or on `INVALID_RANGE`.
 
 The publisher signals that the fill is complete by closing the stream with a
 FIN once all objects in the fill range have been delivered.  Because there is
 no REQUEST_ERROR associated with a fill fetch stream, the publisher signals a
 fill failure by resetting the stream; it MUST open a fill fetch stream and reset
-it immediately after the FETCH_HEADER if necessary.  A subscriber can cancel a
+it immediately after the FETCH_HEADER if necessary, unless the error is INVALID_RANGE
+(see {{fill-semantics}}).  A subscriber can cancel a
 fill fetch stream independently using STOP_SENDING.  Resetting or
 cancelling a fill fetch stream, by either endpoint, does not affect the
 subscription, which continues to deliver objects using subscribe subgroups and
@@ -1218,8 +1226,8 @@ have special handling rules that prevent tracks with required properties from
 being forwarded to or processed by endpoints that do not understand them.
 Grease values ({{grease}}) in this range are not Mandatory Track Properties.
 
-An Object received with a Mandatory Track Property as an Object Property is
-malformed (see {{malformed-tracks}}).
+An endpoint that receives a Mandatory Track Property as an Object Property MUST
+treat the Track as malformed (see {{malformed-tracks}}).
 
 When an endpoint receives a Mandatory Track Property in PUBLISH,
 SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
@@ -2259,9 +2267,12 @@ When a Relay needs to make an upstream FETCH request, it determines the
 available publishers using the same matching rules as SUBSCRIBE. When more than
 one publisher is available, the Relay MUST send the FETCH to at least one of them.
 
-When a Relay receives a SUBSCRIBE with FILL_PARAMETERS, it serves the fill
-range from its cache and retrieves any missing objects upstream using
-a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).
+When a Relay receives a SUBSCRIBE or REQUEST_UPDATE with FILL_PARAMETERS, it
+serves the fill range from its cache and retrieves any missing objects upstream
+using a SUBSCRIBE with FILL_PARAMETERS or FETCHes (see {{fill-semantics}}).
+When a downstream fill is cancelled or superseded, the Relay handles it locally
+for that subscription and MAY cancel any upstream FETCHes it initiated for that
+fill or retain cached Objects already received.
 
 When a Relay receives an authorized SUBSCRIBE for a Track with one or more
 `Established` upstream subscriptions, it MUST reply with SUBSCRIBE_OK.  If the
@@ -4173,10 +4184,16 @@ inside FILL_PARAMETERS.
 
 FILL_PARAMETERS is not retained as subscription state. It applies only to the
 message that carries it, so the sticky-parameter rules in
-{{message-request-update}} do not apply to it.  A REQUEST_UPDATE containing
-FILL_PARAMETERS cannot be coalesced with other REQUEST_UPDATEs.  A publisher
-can reject a REQUEST_UPDATE containing FILL_PARAMETERS with `EXCESSIVE_LOAD` if
-it has too many active fill fetch streams.
+{{message-request-update}} do not apply to it.  When coalescing REQUEST_UPDATE
+messages, only the last FILL_PARAMETERS applies, using the subscription's
+parameter values as of that message; earlier FILL_PARAMETERS are superseded and
+the publisher SHOULD skip opening their fill fetch streams.
+
+Because a publisher can open a fill fetch stream before processing a superseding
+REQUEST_UPDATE, a subscriber MUST NOT treat a stream for a superseded fill fetch
+as a session error and SHOULD send `STOP_SENDING` for it.  A publisher can
+reject a REQUEST_UPDATE with `EXCESSIVE_LOAD` if it receives too many fill
+requests.
 
 ### EXPIRES Parameter {#expires}
 
@@ -4298,6 +4315,8 @@ OK message sent in response includes Track Properties or whether the resulting P
 messages include Track Properties in the case of SUBSCRIBE_TRACKS. If INCLUDE_PROPERTIES
 is 0, the Track Properties are still present in the message, but they SHOULD be empty.
 A relay MUST NOT update cached Track Properties from that message.
+A subscriber MUST NOT send INCLUDE_PROPERTIES with a value of 0 until it has
+received the Track Properties for that Track.
 The allowed values are 0 (do not send Properties) or 1 (send Properties), and the
 default is 1. If an endpoint receives a value outside this range, it MUST close the
 session with `INVALID_PARAMETER`.
@@ -5438,6 +5457,10 @@ EXPIRED_AUTH_PAYLOAD (0x7):
 EXCESSIVE_LOAD (0x9):
 : The endpoint is overloaded and is resetting this stream.
 
+INVALID_RANGE (0x11):
+: An Object was received on a fetch stream outside the requested range (see
+  {{location-filters}}).
+
 MALFORMED_TRACK (0x12):
 : A relay publisher detected that the track was malformed (see
   {{malformed-tracks}}).
@@ -6175,6 +6198,7 @@ between independent implementations.
 | TOO_FAR_BEHIND        | 0x5  | {{stream-reset-codes}}   |
 | EXPIRED_AUTH_PAYLOAD    | 0x7  | {{stream-reset-codes}}   |
 | EXCESSIVE_LOAD        | 0x9  | {{stream-reset-codes}}   |
+| INVALID_RANGE         | 0x11 | {{stream-reset-codes}}   |
 | MALFORMED_TRACK       | 0x12 | {{stream-reset-codes}}   |
 | Reserved for greasing | 0x7f * N + 0x9D | {{grease}} |
 
