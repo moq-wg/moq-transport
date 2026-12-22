@@ -1634,8 +1634,8 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    that do not understand them.  Grease values (Section 13) in this
    range are not Mandatory Track Properties.
 
-   An Object received with a Mandatory Track Property as an Object
-   Property is malformed (see Section 12.1).
+   An endpoint that receives a Mandatory Track Property as an Object
+   Property MUST treat the Track as malformed (see Section 12.1).
 
    When an endpoint receives a Mandatory Track Property in PUBLISH,
    SUBSCRIBE_OK, FETCH_OK, or TRACK_STATUS_OK that it does not
