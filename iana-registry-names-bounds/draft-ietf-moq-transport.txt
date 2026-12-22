@@ -282,23 +282,27 @@ Table of Contents
      15.8.  Implementation Identification Fingerprinting
      15.9.  Logging of Untrusted String Fields
    16. IANA Considerations
-     16.1.  URI Scheme Registrations
-       16.1.1.  "moqt" URI Scheme Registration
-     16.2.  Media Type Registration
-     16.3.  MOQT URI Fragment Types
-     16.4.  MOQT Setup Options
-     16.5.  MOQT Authorization Payload Alias Type
-     16.6.  MOQT Authorization Payload Type
-     16.7.  MOQT Message Parameters
-     16.8.  MOQT Properties
-     16.9.  MOQT Object Status
-     16.10. MOQT Session-Level Track Names
-     16.11. MOQT Error Detail Types
-     16.12. Error Codes
-       16.12.1.  MOQT Session Termination Error Codes
-       16.12.2.  MOQT REQUEST_ERROR Codes
-       16.12.3.  MOQT PUBLISH_DONE Codes
-       16.12.4.  MOQT Stream Reset Error Codes
+     16.1.  ALPN Registration
+     16.2.  URI Scheme Registrations
+       16.2.1.  "moqt" URI Scheme Registration
+     16.3.  Media Type Registration
+     16.4.  MOQT URI Fragment Types
+     16.5.  MOQT Message Types
+     16.6.  MOQT Unidirectional Stream Types
+     16.7.  MOQT Datagram Types
+     16.8.  MOQT Setup Options
+     16.9.  MOQT Authorization Payload Alias Type
+     16.10. MOQT Authorization Payload Type
+     16.11. MOQT Message Parameters
+     16.12. MOQT Properties
+     16.13. MOQT Object Status
+     16.14. MOQT Session-Level Track Names
+     16.15. MOQT Error Detail Types
+     16.16. Error Codes
+       16.16.1.  MOQT Session Termination Error Codes
+       16.16.2.  MOQT REQUEST_ERROR Codes
+       16.16.3.  MOQT PUBLISH_DONE Codes
+       16.16.4.  MOQT Stream Reset Error Codes
    Contributors
    Use of Generative AI
    References
@@ -2142,7 +2146,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 6.1.1.  Fragment Identifiers
 
    The media type for resources identified by moqt URIs is application/
-   moqt (see Section 16.2).
+   moqt (see Section 16.3).
 
    Fragment identifiers MAY be used with moqt URIs.  The fragment is not
    transmitted to the server; it is processed locally by the client
@@ -2160,7 +2164,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    fragment type.
 
    Fragment type identifiers are registered in the "MOQT URI Fragment
-   Types" registry (Section 16.3).
+   Types" registry (Section 16.4).
 
 6.1.2.  Dereferencing a MOQT URI
 
@@ -2368,7 +2372,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    where presence alone indicates support, or by an option carrying a
    list of supported extension versions from which the endpoints select
    a common version.  Setup Option types are registered with IANA; see
-   Section 16.4.
+   Section 16.8.
 
    New versions of MOQT MUST specify which existing extensions can be
    used with that version.  New extensions MUST specify the existing
@@ -2491,7 +2495,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    The track names and namespaces available under the .session namespace
    are defined by extensions to this specification and registered with
-   IANA (see Section 16.10).
+   IANA (see Section 16.14).
 
 6.6.  Termination
 
@@ -3069,7 +3073,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    (Section 11.1.2) are preceded by an explicit length field.
 
    Property types are registered in the "MOQT Properties" registry
-   (Section 16.8).
+   (Section 16.12).
 
    Certain Property type ranges are reserved for application-specific
    use and will never be allocated by IANA in future MOQT
@@ -3785,7 +3789,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
    Error Details carry structured information that helps the requester
    act on a REQUEST_ERROR.  Each Error Detail type specifies which Error
    Codes it can accompany.  Error Detail types are registered in the
-   "MOQT Error Detail Types" registry (Section 16.11).
+   "MOQT Error Detail Types" registry (Section 16.15).
 
    Receivers MUST ignore unknown Error Detail types, and MUST ignore a
    known Error Detail type that accompanies an Error Code it is not
@@ -5282,7 +5286,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    with INVALID_OBJECT_STATUS (Section 12.2).  An Object MUST have an
    empty payload unless its Object Status value is registered as
    permitting a payload in the "MOQT Object Status" registry
-   (Section 16.9).  Of the values defined in this document, only Normal
+   (Section 16.13).  Of the values defined in this document, only Normal
    (0x0) permits a payload.
 
 11.1.2.  Object Properties
@@ -5311,7 +5315,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    }
 
    Object Property types are registered in the "MOQT Properties"
-   registry (Section 16.8).
+   registry (Section 16.12).
 
 11.2.  Datagrams
 
@@ -6084,7 +6088,7 @@ EXT 1 and EXT N can be modified or removed by Relays
 12.3.  Request Error Codes
 
    The application SHOULD use a relevant error code in REQUEST_ERROR
-   (Section 9.4), as defined below and assigned in Section 16.12.2.
+   (Section 9.4), as defined below and assigned in Section 16.16.2.
    Most codepoints have identical meanings for various request types,
    but some have request-specific meanings.
 
@@ -6253,19 +6257,19 @@ EXT 1 and EXT N can be modified or removed by Relays
 
    The following registries include GREASE reservations:
 
-   *  Setup Options (Section 16.4)
+   *  Setup Options (Section 16.8)
 
-   *  Properties (Section 16.8)
+   *  Properties (Section 16.12)
 
-   *  Session Termination Error Codes (Section 16.12.1)
+   *  Session Termination Error Codes (Section 16.16.1)
 
-   *  REQUEST_ERROR Codes (Section 16.12.2)
+   *  REQUEST_ERROR Codes (Section 16.16.2)
 
-   *  Error Detail Types (Section 16.11)
+   *  Error Detail Types (Section 16.15)
 
-   *  PUBLISH_DONE Codes (Section 16.12.3)
+   *  PUBLISH_DONE Codes (Section 16.16.3)
 
-   *  Stream Reset Error Codes (Section 16.12.4)
+   *  Stream Reset Error Codes (Section 16.16.4)
 
    *  MOQT Authorization Payload Type
 
@@ -6651,19 +6655,25 @@ EXT 1 and EXT N can be modified or removed by Relays
    codes, which range from 0 to 2^32-1 to fit the WebTransport error
    code space.
 
-   TODO: fill out currently missing registries:
+16.1.  ALPN Registration
 
-   *  MOQT ALPN values
+   This document registers the following identifier in the "TLS
+   Application-Layer Protocol Negotiation (ALPN) Protocol IDs" registry
+   ([RFC7301]):
 
-   *  Message types
+   Protocol: MOQT
 
-16.1.  URI Scheme Registrations
+   Identification Sequence: 0x6D 0x6F 0x71 0x74 ("moqt")
+
+   Specification: This document
+
+16.2.  URI Scheme Registrations
 
    This document requests the registration of the following URI schemes
    in the "Uniform Resource Identifier (URI) Schemes" registry, per
    [RFC7595]:
 
-16.1.1.  "moqt" URI Scheme Registration
+16.2.1.  "moqt" URI Scheme Registration
 
    Scheme name: moqt
 
@@ -6679,7 +6689,7 @@ EXT 1 and EXT N can be modified or removed by Relays
 
    References: This document
 
-16.2.  Media Type Registration
+16.3.  Media Type Registration
 
    This document registers the following media type in the "Media Types"
    registry [RFC6838]:
@@ -6716,7 +6726,7 @@ EXT 1 and EXT N can be modified or removed by Relays
 
    Change controller: IETF
 
-16.3.  MOQT URI Fragment Types
+16.4.  MOQT URI Fragment Types
 
    This document establishes the "MOQT URI Fragment Types" registry.
    This registry governs fragment type identifiers used in moqt URI
@@ -6743,7 +6753,103 @@ EXT 1 and EXT N can be modified or removed by Relays
 
                                  Table 12
 
-16.4.  MOQT Setup Options
+16.5.  MOQT Message Types
+
+   This document establishes the "MOQT Message Types" registry,
+   governing the Message Type of control messages (Section 9).
+
+       +========+==================================+===============+
+       |   Type | Name                             | Specification |
+       +========+==================================+===============+
+       |   0x01 | Reserved (SETUP in version 00)   | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x02 | REQUEST_UPDATE                   | Section 9.5   |
+       +--------+----------------------------------+---------------+
+       |   0x03 | SUBSCRIBE                        | Section 9.6   |
+       +--------+----------------------------------+---------------+
+       |   0x04 | SUBSCRIBE_OK                     | Section 9.7   |
+       +--------+----------------------------------+---------------+
+       |   0x05 | REQUEST_ERROR                    | Section 9.4   |
+       +--------+----------------------------------+---------------+
+       |   0x06 | PUBLISH_NAMESPACE                | Section 9.13  |
+       +--------+----------------------------------+---------------+
+       |   0x07 | REQUEST_OK                       | Section 9.3   |
+       +--------+----------------------------------+---------------+
+       |   0x08 | NAMESPACE                        | Section 9.15  |
+       +--------+----------------------------------+---------------+
+       |   0x0B | PUBLISH_DONE                     | Section 9.9   |
+       +--------+----------------------------------+---------------+
+       |   0x0D | TRACK_STATUS                     | Section 9.12  |
+       +--------+----------------------------------+---------------+
+       |   0x0E | NAMESPACE_DONE                   | Section 9.16  |
+       +--------+----------------------------------+---------------+
+       |   0x0F | PUBLISH_SKIPPED                  | Section 9.18  |
+       +--------+----------------------------------+---------------+
+       |   0x10 | GOAWAY                           | Section 9.2   |
+       +--------+----------------------------------+---------------+
+       |   0x16 | FETCH                            | Section 9.11  |
+       +--------+----------------------------------+---------------+
+       |   0x18 | Reserved (FETCH_OK in <= 22)     | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x1D | PUBLISH                          | Section 9.8   |
+       +--------+----------------------------------+---------------+
+       |   0x1E | Reserved (PUBLISH_OK in <= 17)   | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x20 | Reserved (CLIENT_SETUP in <= 16) | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x21 | Reserved (SERVER_SETUP in <= 16) | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x22 | PUBLISH_STATE_NOTIFY             | Section 9.10  |
+       +--------+----------------------------------+---------------+
+       |   0x40 | Reserved (CLIENT_SETUP in <= 10) | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x41 | Reserved (SERVER_SETUP in <= 10) | Section 9     |
+       +--------+----------------------------------+---------------+
+       |   0x50 | SUBSCRIBE_NAMESPACE              | Section 9.14  |
+       +--------+----------------------------------+---------------+
+       |   0x51 | SUBSCRIBE_TRACKS                 | Section 9.17  |
+       +--------+----------------------------------+---------------+
+       | 0x2F00 | SETUP                            | Section 9.1   |
+       +--------+----------------------------------+---------------+
+
+                                  Table 13
+
+16.6.  MOQT Unidirectional Stream Types
+
+   This document establishes the "MOQT Unidirectional Stream Types"
+   registry, governing the type at the start of each unidirectional
+   stream (Section 6.4.1).
+
+        +======================+=================+================+
+        |                 Type | Name            | Specification  |
+        +======================+=================+================+
+        |                 0x05 | FETCH_HEADER    | Section 11.4.1 |
+        +----------------------+-----------------+----------------+
+        | 0x10-0x1F, 0x30-0x3F | SUBGROUP_HEADER | Section 11.3.1 |
+        +----------------------+-----------------+----------------+
+        |               0x2F00 | SETUP           | Section 9.1    |
+        +----------------------+-----------------+----------------+
+        |           0x132B3E28 | PADDING         | Section 11.5.1 |
+        +----------------------+-----------------+----------------+
+
+                                  Table 14
+
+16.7.  MOQT Datagram Types
+
+   This document establishes the "MOQT Datagram Types" registry,
+   governing the type at the start of each datagram (Section 11).
+
+        +======================+=================+================+
+        |                 Type | Name            | Specification  |
+        +======================+=================+================+
+        | 0x00-0x0F, 0x20-0x2F | OBJECT_DATAGRAM | Section 11.2.1 |
+        +----------------------+-----------------+----------------+
+        |           0x132B3E29 | PADDING         | Section 11.5.2 |
+        +----------------------+-----------------+----------------+
+
+                                  Table 15
+
+16.8.  MOQT Setup Options
 
    This document establishes the "MOQT Setup Options" registry,
    governing the Option Type of Setup Options in SETUP (Section 9.1).
@@ -6770,7 +6876,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      | 0x7f * N + 0x9D | Reserved for greasing       | Section 13    |
      +-----------------+-----------------------------+---------------+
 
-                                  Table 13
+                                  Table 16
 
    Endpoints MUST ignore unknown Setup Options as specified in
    Section 9.1.
@@ -6782,7 +6888,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    private or application-specific use; implementations that need custom
    Setup Options SHOULD request a provisional registration.
 
-16.5.  MOQT Authorization Payload Alias Type
+16.9.  MOQT Authorization Payload Alias Type
 
    This document establishes the "MOQT Authorization Payload Alias Type"
    registry, governing the Alias Type field (Section 8.9).
@@ -6799,9 +6905,9 @@ EXT 1 and EXT N can be modified or removed by Relays
                    |  0x3 | USE_VALUE | Section 8.9   |
                    +------+-----------+---------------+
 
-                                 Table 14
+                                 Table 17
 
-16.6.  MOQT Authorization Payload Type
+16.10.  MOQT Authorization Payload Type
 
    This document establishes the "MOQT Authorization Payload Type"
    registry, governing the Payload Type field (Section 8.9).
@@ -6814,7 +6920,7 @@ EXT 1 and EXT N can be modified or removed by Relays
         | 0x7f * N + 0x9D | Reserved for greasing | Section 13    |
         +-----------------+-----------------------+---------------+
 
-                                  Table 15
+                                  Table 18
 
    The following table contains provisional registrations for other
    active drafts in the moq wg.
@@ -6825,9 +6931,9 @@ EXT 1 and EXT N can be modified or removed by Relays
                    |  0x1 | CAT  | draft-ietf-moq-c4m |
                    +------+------+--------------------+
 
-                                 Table 16
+                                 Table 19
 
-16.7.  MOQT Message Parameters
+16.11.  MOQT Message Parameters
 
    This document establishes the "MOQT Message Parameters" registry,
    governing the Parameter Type of Control Message Parameters
@@ -6879,12 +6985,12 @@ EXT 1 and EXT N can be modified or removed by Relays
      | 0x36           | SUBSCRIBE_TRACKS_ID       | Section 9.19.21 |
      +----------------+---------------------------+-----------------+
 
-                                 Table 17
+                                 Table 20
 
    *  Message Parameters - List which params can be repeated in the
       table.
 
-16.8.  MOQT Properties
+16.12.  MOQT Properties
 
    This document establishes the "MOQT Properties" registry, governing
    the Property Type of Track and Object Properties (Section 8.4).
@@ -6918,7 +7024,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    |     0x9D |                               |        |               |
    +----------+-------------------------------+--------+---------------+
 
-                                  Table 18
+                                  Table 21
 
    The following table contains provisional registrations for other
    active drafts in the moq wg.  These entries share the same Property
@@ -6952,7 +7058,7 @@ EXT 1 and EXT N can be modified or removed by Relays
     |0x32| PADDING             |Object| draft-ietf-moq-secure-objects |
     +----+---------------------+------+-------------------------------+
 
-                                  Table 19
+                                  Table 22
 
    Endpoints MUST ignore unknown Property types, skipping them according
    to the Key-Value-Pair encoding; odd types use their length field,
@@ -6985,7 +7091,7 @@ EXT 1 and EXT N can be modified or removed by Relays
       from uncoordinated sources may encounter different semantics for
       the same code points, creating potential collision risks.
 
-16.9.  MOQT Object Status
+16.13.  MOQT Object Status
 
    This document establishes the "MOQT Object Status" registry (see
    Section 11.1.1).  The "Payload" column indicates whether an Object
@@ -7001,13 +7107,13 @@ EXT 1 and EXT N can be modified or removed by Relays
             |  0x4 | End of Track | No      | Section 11.1.1 |
             +------+--------------+---------+----------------+
 
-                                 Table 20
+                                 Table 23
 
    New Object Status values are registered using the Specification
    Required policy ([RFC8126], Section 4.6).  Each registration MUST
    indicate whether the status permits a payload.
 
-16.10.  MOQT Session-Level Track Names
+16.14.  MOQT Session-Level Track Names
 
    This document establishes the "MOQT Session-Level Track Names"
    registry for track names under the .session namespace (see
@@ -7035,11 +7141,11 @@ EXT 1 and EXT N can be modified or removed by Relays
           |                 | specification                    |
           +-----------------+----------------------------------+
 
-                                 Table 21
+                                 Table 24
 
    This document does not define any initial entries.
 
-16.11.  MOQT Error Detail Types
+16.15.  MOQT Error Detail Types
 
    This document establishes the "MOQT Error Detail Types" registry,
    governing the Type field of Error Details in REQUEST_ERROR
@@ -7055,16 +7161,16 @@ EXT 1 and EXT N can be modified or removed by Relays
        | 0x7f * N + 0x9D | Reserved for greasing | Section 13      |
        +-----------------+-----------------------+-----------------+
 
-                                  Table 22
+                                  Table 25
 
    New Error Detail types are registered using the Specification
    Required policy ([RFC8126], Section 4.6).  Provisional registrations
    are permitted to allow experimentation and avoid codepoint collisions
    between independent implementations.
 
-16.12.  Error Codes
+16.16.  Error Codes
 
-16.12.1.  MOQT Session Termination Error Codes
+16.16.1.  MOQT Session Termination Error Codes
 
    This document establishes the "MOQT Session Termination Error Codes"
    registry (Section 12.2).
@@ -7141,9 +7247,9 @@ EXT 1 and EXT N can be modified or removed by Relays
     | Reserved for greasing        | 0x7f * N + 0x9D | Section 13    |
     +------------------------------+-----------------+---------------+
 
-                                 Table 23
+                                 Table 26
 
-16.12.2.  MOQT REQUEST_ERROR Codes
+16.16.2.  MOQT REQUEST_ERROR Codes
 
    This document establishes the "MOQT REQUEST_ERROR Codes" registry
    (Section 12.3).
@@ -7191,9 +7297,9 @@ EXT 1 and EXT N can be modified or removed by Relays
     |                                      |  + 0x9D  |               |
     +--------------------------------------+----------+---------------+
 
-                                  Table 24
+                                  Table 27
 
-16.12.3.  MOQT PUBLISH_DONE Codes
+16.16.3.  MOQT PUBLISH_DONE Codes
 
    This document establishes the "MOQT PUBLISH_DONE Codes" registry
    (Section 12.4).
@@ -7224,9 +7330,9 @@ EXT 1 and EXT N can be modified or removed by Relays
         | Reserved for greasing | 0x7f * N + 0x9D | Section 13    |
         +-----------------------+-----------------+---------------+
 
-                                  Table 25
+                                  Table 28
 
-16.12.4.  MOQT Stream Reset Error Codes
+16.16.4.  MOQT Stream Reset Error Codes
 
    This document establishes the "MOQT Stream Reset Error Codes"
    registry (Section 12.5).
@@ -7257,7 +7363,7 @@ EXT 1 and EXT N can be modified or removed by Relays
         | Reserved for greasing | 0x7f * N + 0x9D | Section 13    |
         +-----------------------+-----------------+---------------+
 
-                                  Table 26
+                                  Table 29
 
 Contributors
 
