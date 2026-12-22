@@ -5,11 +5,11 @@
 Media Over QUIC                                            S. Nandakumar
 Internet-Draft                                                     Cisco
 Intended status: Standards Track                             V. Vasiliev
-Expires: 22 June 2027                                      I. Swett, Ed.
+Expires: 25 June 2027                                      I. Swett, Ed.
                                                                   Google
                                                         A. Frindell, Ed.
                                                                     Meta
-                                                        19 December 2026
+                                                        22 December 2026
 
 
                        Media over QUIC Transport
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 22 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -1268,7 +1268,11 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
 
    A publisher MUST NOT send objects from outside the requested range.
    Because updating filters is asynchronous, subscribers can receive
-   objects outside the current filter.
+   objects outside the current filter.  Filters on a fetch stream cannot
+   change, so a subscriber that detects an object outside the requested
+   range on a fetch stream MUST send STOP_SENDING on that stream with
+   INVALID_RANGE.  For a FETCH, the subscriber also cancels the request
+   (see Section 6.4.2.3).
 
    A publisher does not end a subscription solely because the Largest
    Object advances past the end of the current Location Filter.
@@ -6215,6 +6219,9 @@ EXT 1 and EXT N can be modified or removed by Relays
    EXCESSIVE_LOAD (0x9):  The endpoint is overloaded and is resetting
       this stream.
 
+   INVALID_RANGE (0x11):  An Object was received on a fetch stream
+      outside the requested range (see Section 3.3.1).
+
    MALFORMED_TRACK (0x12):  A relay publisher detected that the track
       was malformed (see Section 12.1).
 
@@ -7164,6 +7171,8 @@ EXT 1 and EXT N can be modified or removed by Relays
         | EXPIRED_AUTH_PAYLOAD  |       0x7       | Section 12.5  |
         +-----------------------+-----------------+---------------+
         | EXCESSIVE_LOAD        |       0x9       | Section 12.5  |
+        +-----------------------+-----------------+---------------+
+        | INVALID_RANGE         |       0x11      | Section 12.5  |
         +-----------------------+-----------------+---------------+
         | MALFORMED_TRACK       |       0x12      | Section 12.5  |
         +-----------------------+-----------------+---------------+
