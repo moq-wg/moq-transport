@@ -2752,8 +2752,6 @@ Authorization payloads are carried in the AUTHORIZATION_PAYLOAD message paramete
 (see {{authorization-payload}}) and the AUTHORIZATION_PAYLOAD Setup Option (see
 {{setup-auth-payload}}).  Both use the wire format and semantics defined in this
 section.
-Payload Types can define authorization tokens, proofs, challenges, or responses;
-their contents and processing rules are defined by the specification that defines the Payload Type.
 
 The value is an Authorization Payload structure containing an optional Session-specific
 Alias. The Alias allows the sender to reference a previously transmitted Payload
@@ -2830,7 +2828,7 @@ future or due to some other property becoming fulfilled which currently
 isn't. The size of a registered cache entry includes the length of the Payload
 Value, regardless of whether it is stored.
 
-If a receiver detects that an authorization payload has expired according to its Payload Type, it MUST retain
+If a receiver detects that an authorization payload has expired, it MUST retain
 the registered Alias until it is deleted by the sender, though it MAY discard
 other state associated with the payload that is no longer needed.  Expiration does
 not affect the size occupied by a payload in the payload cache.  Any message that
@@ -3989,8 +3987,8 @@ Message Parameters to appear in Setup messages.
 The AUTHORIZATION_PAYLOAD parameter (Parameter Type 0x03) uses Length-prefixed
 encoding. It MAY appear in a PUBLISH, SUBSCRIBE, REQUEST_UPDATE,
 SUBSCRIBE_NAMESPACE, SUBSCRIBE_TRACKS, PUBLISH_NAMESPACE, TRACK_STATUS or FETCH message. This
-parameter carries data used by the applicable authorization scheme in the message
-carrying the parameter. This Parameter MUST NOT be copied from a SUBSCRIBE_TRACKS
+parameter carries data used by the applicable authorization scheme.
+This Parameter MUST NOT be copied from a SUBSCRIBE_TRACKS
 to the resulting PUBLISH message Parameters.
 The Payload Type defines how this content is processed in the context of the message.
 
@@ -5403,7 +5401,7 @@ INTERNAL_ERROR:
 
 UNAUTHORIZED:
 : The subscriber is not authorized to perform the requested action on the given
-track.  This might be retryable if a required authorization payload is not yet valid.
+track.  This might be retryable if the authorization payload is not yet valid.
 
 TIMEOUT:
 : The subscription could not be completed before an implementation specific
