@@ -3880,11 +3880,11 @@ packet loss.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <p id="section-5.2-6">For objects whose Object Delivery Mode is Datagram, the
 SUBGROUP_DELIVERY_TIMEOUT acts the same way as OBJECT_DELIVERY_TIMEOUT; if both
 are non-zero, the smaller of the two is used.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
-<span id="name-comparison-of-the-delivery-"></span><div id="timeout-comparison">
+<span id="name-delivery-timeouts-for-subgr"></span><div id="timeout-comparison-subgroup">
 <table class="center" id="table-1">
           <caption>
 <a href="#table-1" class="selfRef">Table 1</a>:
-<a href="#name-comparison-of-the-delivery-" class="selfRef">Comparison of the delivery timeout mechanisms</a>
+<a href="#name-delivery-timeouts-for-subgr" class="selfRef">Delivery timeouts for Subgroups</a>
           </caption>
 <thead>
             <tr>
@@ -3906,20 +3906,48 @@ are non-zero, the smaller of the two is used.<a href="#section-5.2-6" class="pil
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Action upon timeout</td>
-              <td class="text-left" rowspan="1" colspan="1">Reset for subgroups, drop for datagrams</td>
-              <td class="text-left" rowspan="1" colspan="1">Reset for subgroups, drop for datagrams</td>
+              <td class="text-left" rowspan="1" colspan="1">Reset the stream</td>
+              <td class="text-left" rowspan="1" colspan="1">Reset the stream</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-5.2-8">Publishers can, at their discretion, discontinue forwarding Objects before
+<span id="name-delivery-timeouts-for-datag"></span><div id="timeout-comparison-datagram">
+<table class="center" id="table-2">
+          <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-delivery-timeouts-for-datag" class="selfRef">Delivery timeouts for Datagrams</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1"> </th>
+              <th class="text-left" rowspan="1" colspan="1">SUBGROUP_DELIVERY_TIMEOUT or OBJECT_DELIVERY_TIMEOUT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Timeout starts</td>
+              <td class="text-left" rowspan="1" colspan="1">When the last byte of the object header is received</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Timeout checked at</td>
+              <td class="text-left" rowspan="1" colspan="1">When the object is sent to the underlying transport</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Action upon timeout</td>
+              <td class="text-left" rowspan="1" colspan="1">Drop</td>
+            </tr>
+          </tbody>
+        </table>
+</div>
+<p id="section-5.2-9">Publishers can, at their discretion, discontinue forwarding Objects before
 either timeout occurs, subject to stream closure and ordering
 constraints described in <a href="#closing-subgroup-streams" class="auto internal xref">Section 11.3.2</a>.  However, if neither
 timeout is set to a non-zero value, all Objects in the track matching the
 subscription filter are delivered as indicated by their Group Order and
 Priority.  If a subscriber fails to consume Objects at a sufficient rate,
 causing the publisher to exceed its resource limits, the publisher <span class="bcp14">MAY</span>
-terminate the subscription using PUBLISH_DONE with error <code>TOO_FAR_BEHIND</code>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+terminate the subscription using PUBLISH_DONE with error <code>TOO_FAR_BEHIND</code>.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4204,8 +4232,8 @@ can be used.<a href="#section-6.3.2-5" class="pilcrow">¶</a></p>
           </h4>
 <p id="section-6.4.1-1">All unidirectional MOQT streams start with a variable-length integer indicating
 the type of the stream.<a href="#section-6.4.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-            <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-3">
+            <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
               <tr>
                 <th class="text-right" rowspan="1" colspan="1">ID</th>
@@ -4741,9 +4769,9 @@ after the first 0 and subsequent bytes, if any, represent the integer value,
 encoded in network byte order.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 <p id="section-8.1-4">Integers are encoded in 1 to 9 bytes and can encode up to 64
 bit unsigned integers. The following table summarizes the encoding properties.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
-<span id="name-summary-of-integer-encoding"></span><table class="center" id="table-3">
+<span id="name-summary-of-integer-encoding"></span><table class="center" id="table-4">
           <caption>
-<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#table-4" class="selfRef">Table 4</a>:
 <a href="#name-summary-of-integer-encoding" class="selfRef">Summary of Integer Encodings</a>
           </caption>
 <thead>
@@ -4812,9 +4840,9 @@ bit unsigned integers. The following table summarizes the encoding properties.<a
           </tbody>
         </table>
 <p id="section-8.1-6">The following table contains some example encodings:<a href="#section-8.1-6" class="pilcrow">¶</a></p>
-<span id="name-example-integer-encodings"></span><table class="center" id="table-4">
+<span id="name-example-integer-encodings"></span><table class="center" id="table-5">
           <caption>
-<a href="#table-4" class="selfRef">Table 4</a>:
+<a href="#table-5" class="selfRef">Table 5</a>:
 <a href="#name-example-integer-encodings" class="selfRef">Example Integer Encodings</a>
           </caption>
 <thead>
@@ -5366,8 +5394,8 @@ which stream type each message is sent on: Control indicates the
 control stream (<a href="#session-init" class="auto internal xref">Section 6.3</a>), and Request indicates a bidirectional
 request stream. Messages marked "First" <span class="bcp14">MUST</span> be the first message on a
 new request stream.<a href="#section-9-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-6">
+        <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
           <tr>
             <th class="text-right" rowspan="1" colspan="1">ID</th>
@@ -7006,9 +7034,9 @@ session with <code>INVALID_PARAMETER</code>.<a href="#section-9.19.9-5.7.1" clas
           </ul>
 <p id="section-9.19.9-6">The table below summarizes the encodings.<a href="#section-9.19.9-6" class="pilcrow">¶</a></p>
 <span id="name-location-filter-forms"></span><div id="location-filter-forms">
-<table class="center" id="table-6">
+<table class="center" id="table-7">
             <caption>
-<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#table-7" class="selfRef">Table 7</a>:
 <a href="#name-location-filter-forms" class="selfRef">Location Filter forms</a>
             </caption>
 <thead>
@@ -7204,8 +7232,8 @@ apply to the fill fetch stream (see <a href="#fill-semantics" class="auto intern
 Parameters for a separate message (see <a href="#message-params" class="auto internal xref">Section 9.19</a>).  A fill fetch stream
 is opened only when FILL_PARAMETERS is present.<a href="#section-9.19.15-1" class="pilcrow">¶</a></p>
 <p id="section-9.19.15-2">The following parameters <span class="bcp14">MAY</span> appear inside FILL_PARAMETERS:<a href="#section-9.19.15-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-7">
-            <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
+<table class="center" id="table-8">
+            <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Parameter Type</th>
@@ -8216,8 +8244,8 @@ a variable-length integer. When less than 128, the bits represent flags
 described in <a href="#fetch-serialization-flags" class="auto internal xref">Section 11.4.1.1</a>. When 128 or greater, the value
 signals an indicator; the defined values are:<a href="#section-11.4.1-5" class="pilcrow">¶</a></p>
 <p id="section-11.4.1-6"><strong>Reserved Serialization Flags values:</strong><a href="#section-11.4.1-6" class="pilcrow">¶</a></p>
-<table class="center" id="table-8">
-            <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
+<table class="center" id="table-9">
+            <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Value</th>
@@ -8261,8 +8289,8 @@ session with <code>MALFORMED_OBJECT</code>.<a href="#section-11.4.1-8" class="pi
 <p id="section-11.4.1.1-1"><strong>Subgroup ID encoding (bits 0-1, mask 0x03):</strong> The two least significant
 bits of the Serialization Flags form a two-bit field that defines the
 encoding of the Subgroup ID.<a href="#section-11.4.1.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-9">
-              <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-10">
+              <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
 <thead>
                 <tr>
                   <th class="text-left" rowspan="1" colspan="1">Value</th>
@@ -8290,8 +8318,8 @@ encoding of the Subgroup ID.<a href="#section-11.4.1.1-1" class="pilcrow">¶</a>
             </table>
 <p id="section-11.4.1.1-3"><strong>Independent flag bits:</strong> Each of the following is an independent boolean;
 a set bit (1) indicates the corresponding condition is true.<a href="#section-11.4.1.1-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-10">
-              <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<table class="center" id="table-11">
+              <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
 <thead>
                 <tr>
                   <th class="text-left" rowspan="1" colspan="1">Bitmask</th>
@@ -9616,8 +9644,8 @@ Required policy (<span>[<a href="#RFC8126" class="cite xref">RFC8126</a>], <a hr
         <h3 id="name-setup-options">
 <a href="#section-16.4" class="section-number selfRef">16.4. </a><a href="#name-setup-options" class="section-name selfRef">Setup Options</a>
         </h3>
-<table class="center" id="table-11">
-          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
+<table class="center" id="table-12">
+          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Type</th>
@@ -9706,8 +9734,8 @@ Setup Options <span class="bcp14">SHOULD</span> request a provisional registrati
         <h3 id="name-authorization-payload-alias">
 <a href="#section-16.5" class="section-number selfRef">16.5. </a><a href="#name-authorization-payload-alias" class="section-name selfRef">Authorization Payload Alias Type</a>
         </h3>
-<table class="center" id="table-12">
-          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
+<table class="center" id="table-13">
+          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Code</th>
@@ -9753,8 +9781,8 @@ Setup Options <span class="bcp14">SHOULD</span> request a provisional registrati
         <h3 id="name-moqt-authorization-payload-">
 <a href="#section-16.6" class="section-number selfRef">16.6. </a><a href="#name-moqt-authorization-payload-" class="section-name selfRef">MOQT Authorization Payload Type</a>
         </h3>
-<table class="center" id="table-13">
-          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
+<table class="center" id="table-14">
+          <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Code</th>
@@ -9786,8 +9814,8 @@ Setup Options <span class="bcp14">SHOULD</span> request a provisional registrati
         <h3 id="name-message-parameters">
 <a href="#section-16.7" class="section-number selfRef">16.7. </a><a href="#name-message-parameters" class="section-name selfRef">Message Parameters</a>
         </h3>
-<table class="center" id="table-14">
-          <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
+<table class="center" id="table-15">
+          <caption><a href="#table-15" class="selfRef">Table 15</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Parameter Type</th>
@@ -9957,8 +9985,8 @@ Setup Options <span class="bcp14">SHOULD</span> request a provisional registrati
         <h3 id="name-properties">
 <a href="#section-16.8" class="section-number selfRef">16.8. </a><a href="#name-properties" class="section-name selfRef">Properties</a>
         </h3>
-<table class="center" id="table-15">
-          <caption><a href="#table-15" class="selfRef">Table 15</a></caption>
+<table class="center" id="table-16">
+          <caption><a href="#table-16" class="selfRef">Table 16</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Type</th>
@@ -10052,8 +10080,8 @@ Setup Options <span class="bcp14">SHOULD</span> request a provisional registrati
         </table>
 <p id="section-16.8-2">The following table contains provisional registrations for other active drafts in the moq wg.
 These entries share the same Property Type space as the table above.<a href="#section-16.8-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-16">
-          <caption><a href="#table-16" class="selfRef">Table 16</a></caption>
+<table class="center" id="table-17">
+          <caption><a href="#table-17" class="selfRef">Table 17</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Type</th>
@@ -10162,8 +10190,8 @@ collision risks.<a href="#section-16.8-5.1.3" class="pilcrow">¶</a></p>
 <p id="section-16.9-1">This document establishes a registry for Object Status values (see
 <a href="#object-status" class="auto internal xref">Section 11.1.1</a>). The "Payload" column indicates whether an Object with that
 status is permitted to carry a non-empty payload.<a href="#section-16.9-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-17">
-          <caption><a href="#table-17" class="selfRef">Table 17</a></caption>
+<table class="center" id="table-18">
+          <caption><a href="#table-18" class="selfRef">Table 18</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Code</th>
@@ -10213,8 +10241,8 @@ status permits a payload.<a href="#section-16.9-3" class="pilcrow">¶</a></p>
 under the <code>.session</code> namespace (see <a href="#session-level-tracks" class="auto internal xref">Section 6.5</a>). The
 registration policy is Specification Required (per <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>], <a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a></span>).<a href="#section-16.10-1" class="pilcrow">¶</a></p>
 <p id="section-16.10-2">Each registration must include:<a href="#section-16.10-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-18">
-          <caption><a href="#table-18" class="selfRef">Table 18</a></caption>
+<table class="center" id="table-19">
+          <caption><a href="#table-19" class="selfRef">Table 19</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Field</th>
@@ -10254,8 +10282,8 @@ registration policy is Specification Required (per <span>[<a href="#RFC8126" cla
         </h3>
 <p id="section-16.11-1">This document establishes the "MOQT Error Detail Types" registry, governing
 the Type field of Error Details in REQUEST_ERROR (<a href="#error-details" class="auto internal xref">Section 9.4.2</a>).<a href="#section-16.11-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-19">
-          <caption><a href="#table-19" class="selfRef">Table 19</a></caption>
+<table class="center" id="table-20">
+          <caption><a href="#table-20" class="selfRef">Table 20</a></caption>
 <thead>
             <tr>
               <th class="text-right" rowspan="1" colspan="1">Type</th>
@@ -10303,8 +10331,8 @@ between independent implementations.<a href="#section-16.11-3" class="pilcrow">�
           <h4 id="name-session-termination-error-c">
 <a href="#section-16.12.1" class="section-number selfRef">16.12.1. </a><a href="#name-session-termination-error-c" class="section-name selfRef">Session Termination Error Codes</a>
           </h4>
-<table class="center" id="table-20">
-            <caption><a href="#table-20" class="selfRef">Table 20</a></caption>
+<table class="center" id="table-21">
+            <caption><a href="#table-21" class="selfRef">Table 21</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Name</th>
@@ -10560,8 +10588,8 @@ between independent implementations.<a href="#section-16.11-3" class="pilcrow">�
           <h4 id="name-request_error-codes">
 <a href="#section-16.12.2" class="section-number selfRef">16.12.2. </a><a href="#name-request_error-codes" class="section-name selfRef">REQUEST_ERROR Codes</a>
           </h4>
-<table class="center" id="table-21">
-            <caption><a href="#table-21" class="selfRef">Table 21</a></caption>
+<table class="center" id="table-22">
+            <caption><a href="#table-22" class="selfRef">Table 22</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Name</th>
@@ -10712,8 +10740,8 @@ between independent implementations.<a href="#section-16.11-3" class="pilcrow">�
           <h4 id="name-publish_done-codes">
 <a href="#section-16.12.3" class="section-number selfRef">16.12.3. </a><a href="#name-publish_done-codes" class="section-name selfRef">PUBLISH_DONE Codes</a>
           </h4>
-<table class="center" id="table-22">
-            <caption><a href="#table-22" class="selfRef">Table 22</a></caption>
+<table class="center" id="table-23">
+            <caption><a href="#table-23" class="selfRef">Table 23</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Name</th>
@@ -10808,8 +10836,8 @@ between independent implementations.<a href="#section-16.11-3" class="pilcrow">�
           <h4 id="name-stream-reset-error-codes-2">
 <a href="#section-16.12.4" class="section-number selfRef">16.12.4. </a><a href="#name-stream-reset-error-codes-2" class="section-name selfRef">Stream Reset Error Codes</a>
           </h4>
-<table class="center" id="table-23">
-            <caption><a href="#table-23" class="selfRef">Table 23</a></caption>
+<table class="center" id="table-24">
+            <caption><a href="#table-24" class="selfRef">Table 24</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Name</th>

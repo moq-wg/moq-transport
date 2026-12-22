@@ -2085,12 +2085,28 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
     | checked | data is acknowledged      | to the underlying         |
     | at      |                           | transport                 |
     +---------+---------------------------+---------------------------+
-    | Action  | Reset for subgroups, drop | Reset for subgroups, drop |
-    | upon    | for datagrams             | for datagrams             |
+    | Action  | Reset the stream          | Reset the stream          |
+    | upon    |                           |                           |
     | timeout |                           |                           |
     +---------+---------------------------+---------------------------+
 
-           Table 1: Comparison of the delivery timeout mechanisms
+                  Table 1: Delivery timeouts for Subgroups
+
+               +=============+============================+
+               |             | SUBGROUP_DELIVERY_TIMEOUT  |
+               |             | or OBJECT_DELIVERY_TIMEOUT |
+               +=============+============================+
+               | Timeout     | When the last byte of the  |
+               | starts      | object header is received  |
+               +-------------+----------------------------+
+               | Timeout     | When the object is sent to |
+               | checked at  | the underlying transport   |
+               +-------------+----------------------------+
+               | Action upon | Drop                       |
+               | timeout     |                            |
+               +-------------+----------------------------+
+
+                 Table 2: Delivery timeouts for Datagrams
 
    Publishers can, at their discretion, discontinue forwarding Objects
    before either timeout occurs, subject to stream closure and ordering
@@ -2377,7 +2393,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
              | 0x132B3E28 | PADDING (Section 11.5.1)         |
              +------------+----------------------------------+
 
-                                  Table 2
+                                  Table 3
 
    An endpoint that receives an unknown stream type MUST close the
    session with INVALID_STREAM_HEADER.
@@ -2899,7 +2915,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
     | 11111111     | 9              | 64     | 0-18446744073709551615 |
     +--------------+----------------+--------+------------------------+
 
-                   Table 3: Summary of Integer Encodings
+                   Table 4: Summary of Integer Encodings
 
    The following table contains some example encodings:
 
@@ -2923,7 +2939,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
            | 0xffffffffffffffffff | 18,446,744,073,709,551,615 |
            +----------------------+----------------------------+
 
-                     Table 4: Example Integer Encodings
+                     Table 5: Example Integer Encodings
 
    Variable-length integers do not need to be encoded using the minimum
    number of bytes; any encoding length that can represent the value is
@@ -3415,7 +3431,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
     |    0x5 | REQUEST_ERROR (Section 9.4)         | Request          |
     +--------+-------------------------------------+------------------+
 
-                                  Table 5
+                                  Table 6
 
    An endpoint that receives an unknown message type MUST close the
    session with UNEXPECTED_MESSAGE.  Control messages have a length to
@@ -4696,7 +4712,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
         | Object)        |                    |                  |
         +----------------+--------------------+------------------+
 
-                      Table 6: Location Filter forms
+                      Table 7: Location Filter forms
 
    If Location Filter Type is 0x01, the StartGroup field specifies a
    relative number of groups prior to the Next Group, hence the start
@@ -4831,7 +4847,7 @@ SUBSCRIBE_ERROR |    SUBSCRIBE_OK |    | PUBLISH_OK       | PUBLISH_ERROR
        | 0x28           | OBJECT_PROPERTY_FILTER | Section 3.3.2  |
        +----------------+------------------------+----------------+
 
-                                 Table 7
+                                 Table 8
 
    The LOCATION_FILTER inside FILL_PARAMETERS selects the fill range and
    is evaluated using the rules for a Fetch (see Section 9.19.9); it is
@@ -5695,7 +5711,7 @@ EXT 1 and EXT N can be modified or removed by Relays
                    | 0x81  | End of Track              |
                    +-------+---------------------------+
 
-                                  Table 8
+                                  Table 9
 
    If an endpoint receives any other value greater than 127, it MUST
    close the session with MALFORMED_OBJECT.
@@ -5718,7 +5734,7 @@ EXT 1 and EXT N can be modified or removed by Relays
     | 0x03  | The Subgroup ID field is present                       |
     +-------+--------------------------------------------------------+
 
-                                 Table 9
+                                 Table 10
 
    *Independent flag bits:* Each of the following is an independent
    boolean; a set bit (1) indicates the corresponding condition is true.
@@ -5744,7 +5760,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      |         |                          | least significant bits  |
      +---------+--------------------------+-------------------------+
 
-                                 Table 10
+                                 Table 11
 
    The first Object MUST include a Group ID Delta and Object ID Delta,
    and these values are the absolute Group ID and Object ID.  If the
@@ -6734,7 +6750,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      | 0x7f * N + 0x9D | Reserved for greasing       | Section 13    |
      +-----------------+-----------------------------+---------------+
 
-                                  Table 11
+                                  Table 12
 
    Endpoints MUST ignore unknown Setup Options as specified in
    Section 9.1.
@@ -6760,7 +6776,7 @@ EXT 1 and EXT N can be modified or removed by Relays
                    |  0x3 | USE_VALUE | Section 8.9   |
                    +------+-----------+---------------+
 
-                                 Table 12
+                                 Table 13
 
 16.6.  MOQT Authorization Payload Type
 
@@ -6772,7 +6788,7 @@ EXT 1 and EXT N can be modified or removed by Relays
         | 0x7f * N + 0x9D | Reserved for greasing | Section 13    |
         +-----------------+-----------------------+---------------+
 
-                                  Table 13
+                                  Table 14
 
 16.7.  Message Parameters
 
@@ -6822,7 +6838,7 @@ EXT 1 and EXT N can be modified or removed by Relays
      | 0x36           | SUBSCRIBE_TRACKS_ID       | Section 9.19.21 |
      +----------------+---------------------------+-----------------+
 
-                                 Table 14
+                                 Table 15
 
    *  Message Parameters - List which params can be repeated in the
       table.
@@ -6858,7 +6874,7 @@ EXT 1 and EXT N can be modified or removed by Relays
    |     0x9D |                               |        |               |
    +----------+-------------------------------+--------+---------------+
 
-                                  Table 15
+                                  Table 16
 
    The following table contains provisional registrations for other
    active drafts in the moq wg.  These entries share the same Property
@@ -6887,7 +6903,7 @@ EXT 1 and EXT N can be modified or removed by Relays
     |0x32| PADDING             |Object| draft-ietf-moq-secure-objects |
     +----+---------------------+------+-------------------------------+
 
-                                  Table 16
+                                  Table 17
 
    Endpoints MUST ignore unknown Property types, skipping them according
    to the Key-Value-Pair encoding; odd types use their length field,
@@ -6936,7 +6952,7 @@ EXT 1 and EXT N can be modified or removed by Relays
             |  0x4 | End of Track | No      | Section 11.1.1 |
             +------+--------------+---------+----------------+
 
-                                 Table 17
+                                 Table 18
 
    New Object Status values are registered using the Specification
    Required policy ([RFC8126], Section 4.6).  Each registration MUST
@@ -6969,7 +6985,7 @@ EXT 1 and EXT N can be modified or removed by Relays
           |                 | specification                    |
           +-----------------+----------------------------------+
 
-                                 Table 18
+                                 Table 19
 
    This document does not define any initial entries.
 
@@ -6989,7 +7005,7 @@ EXT 1 and EXT N can be modified or removed by Relays
        | 0x7f * N + 0x9D | Reserved for greasing | Section 13      |
        +-----------------+-----------------------+-----------------+
 
-                                  Table 19
+                                  Table 20
 
    New Error Detail types are registered using the Specification
    Required policy ([RFC8126], Section 4.6).  Provisional registrations
@@ -7072,7 +7088,7 @@ EXT 1 and EXT N can be modified or removed by Relays
     | Reserved for greasing        | 0x7f * N + 0x9D | Section 13    |
     +------------------------------+-----------------+---------------+
 
-                                 Table 20
+                                 Table 21
 
 16.12.2.  REQUEST_ERROR Codes
 
@@ -7119,7 +7135,7 @@ EXT 1 and EXT N can be modified or removed by Relays
     |                                      |  + 0x9D  |               |
     +--------------------------------------+----------+---------------+
 
-                                  Table 21
+                                  Table 22
 
 16.12.3.  PUBLISH_DONE Codes
 
@@ -7149,7 +7165,7 @@ EXT 1 and EXT N can be modified or removed by Relays
         | Reserved for greasing | 0x7f * N + 0x9D | Section 13    |
         +-----------------------+-----------------+---------------+
 
-                                  Table 22
+                                  Table 23
 
 16.12.4.  Stream Reset Error Codes
 
@@ -7179,7 +7195,7 @@ EXT 1 and EXT N can be modified or removed by Relays
         | Reserved for greasing | 0x7f * N + 0x9D | Section 13    |
         +-----------------------+-----------------+---------------+
 
-                                  Table 23
+                                  Table 24
 
 Contributors
 
