@@ -2434,7 +2434,7 @@ Relays prioritize forwarded Objects as described in {{priorities}}.
 This document uses the conventions detailed in ({{?RFC9000, Section 1.3}})
 when describing the binary encoding.
 
-## Variable-Length Integers
+## Variable-Length Integers {#variable-length-integers}
 
 MOQT requires a variable-length integer encoding with the following properties:
 
@@ -2609,8 +2609,8 @@ carry them; their length is the remaining bytes of the message after all
 preceding fields have been consumed. Object Properties ({{object-properties}})
 are preceded by an explicit length field.
 
-Property types are registered in the IANA table 'MOQ Properties'.
-See {{iana}}.
+Property types are registered in the "MOQT Properties" registry
+({{iana-properties}}).
 
 Certain Property type ranges are reserved for application-specific
 use and will never be allocated by IANA in future MOQT specifications:
@@ -4685,7 +4685,7 @@ Subgroup is signaled by closing its stream with a FIN
 If an endpoint receives any other value, it SHOULD close the session with
 `INVALID_OBJECT_STATUS` ({{session-termination-codes}}).
 An Object MUST have an empty payload unless its Object Status value is
-registered as permitting a payload in the Object Status registry
+registered as permitting a payload in the "MOQT Object Status" registry
 ({{iana-object-status}}). Of the values defined in this document, only Normal
 (0x0) permits a payload.
 
@@ -4714,8 +4714,8 @@ Object Properties {
 }
 ~~~
 
-Object Property types are registered in the IANA table
-'MOQ Properties'. See {{iana}}.
+Object Property types are registered in the "MOQT Properties" registry
+({{iana-properties}}).
 
 ## Datagrams
 
@@ -5958,11 +5958,25 @@ terminal escape sequence injection.
 
 # IANA Considerations {#iana}
 
-TODO: fill out currently missing registries:
+This document creates the "Media over QUIC Transport (MOQT)" registry
+group.  The registries established below belong to that group.
 
-* MOQT ALPN values
-* Message types
-* Session-Level Track Names
+Numeric values in these registries range from 0 to 2^64-1
+({{variable-length-integers}}), except Session Termination and Stream Reset
+error codes, which range from 0 to 2^32-1 to fit the WebTransport error code
+space.
+
+## ALPN Registration {#iana-alpn}
+
+This document registers the following identifier in the "TLS
+Application-Layer Protocol Negotiation (ALPN) Protocol IDs" registry
+({{!RFC7301}}):
+
+Protocol: MOQT
+
+Identification Sequence: 0x6D 0x6F 0x71 0x74 ("moqt")
+
+Specification: This document
 
 ## URI Scheme Registrations
 
@@ -6037,7 +6051,73 @@ Each entry in the registry contains the following fields:
 
 This registry is initially empty.
 
-## Setup Options {#iana-setup-options}
+The following table contains provisional registrations for other active drafts
+in the moq wg.
+
+| Fragment Type | Description | Specification |
+|:--------------|:------------|:--------------|
+| msf | MOQT Streaming Format | draft-ietf-moq-msf |
+
+## MOQT Message Types {#iana-message-types}
+
+This document establishes the "MOQT Message Types" registry, governing the
+Message Type of control messages ({{message}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x01 | Reserved (SETUP in version 00) | {{message}} |
+| 0x02 | REQUEST_UPDATE | {{message-request-update}} |
+| 0x03 | SUBSCRIBE | {{message-subscribe-req}} |
+| 0x04 | SUBSCRIBE_OK | {{message-subscribe-ok}} |
+| 0x05 | REQUEST_ERROR | {{message-request-error}} |
+| 0x06 | PUBLISH_NAMESPACE | {{message-pub-ns}} |
+| 0x07 | REQUEST_OK | {{message-request-ok}} |
+| 0x08 | NAMESPACE | {{message-namespace}} |
+| 0x0B | PUBLISH_DONE | {{message-publish-done}} |
+| 0x0D | TRACK_STATUS | {{message-track-status}} |
+| 0x0E | NAMESPACE_DONE | {{message-namespace-done}} |
+| 0x0F | PUBLISH_SKIPPED | {{message-publish-skipped}} |
+| 0x10 | GOAWAY | {{message-goaway}} |
+| 0x16 | FETCH | {{message-fetch}} |
+| 0x18 | Reserved (FETCH_OK in <= 22) | {{message}} |
+| 0x1D | PUBLISH | {{message-publish}} |
+| 0x1E | Reserved (PUBLISH_OK in <= 17) | {{message}} |
+| 0x20 | Reserved (CLIENT_SETUP in <= 16) | {{message}} |
+| 0x21 | Reserved (SERVER_SETUP in <= 16) | {{message}} |
+| 0x22 | PUBLISH_STATE_NOTIFY | {{ps-notify}} |
+| 0x40 | Reserved (CLIENT_SETUP in <= 10) | {{message}} |
+| 0x41 | Reserved (SERVER_SETUP in <= 10) | {{message}} |
+| 0x50 | SUBSCRIBE_NAMESPACE | {{message-subscribe-ns}} |
+| 0x51 | SUBSCRIBE_TRACKS | {{message-subscribe-tracks}} |
+| 0x2F00 | SETUP | {{message-setup}} |
+
+## MOQT Unidirectional Stream Types {#iana-stream-types}
+
+This document establishes the "MOQT Unidirectional Stream Types" registry,
+governing the type at the start of each unidirectional stream
+({{stream-types}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x05 | FETCH_HEADER | {{fetch-header}} |
+| 0x10-0x1F, 0x30-0x3F | SUBGROUP_HEADER | {{subgroup-header}} |
+| 0x2F00 | SETUP | {{message-setup}} |
+| 0x132B3E28 | PADDING | {{padding-streams}} |
+
+## MOQT Datagram Types {#iana-datagram-types}
+
+This document establishes the "MOQT Datagram Types" registry, governing the
+type at the start of each datagram ({{data-streams}}).
+
+| Type | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x00-0x0F, 0x20-0x2F | OBJECT_DATAGRAM | {{object-datagram}} |
+| 0x132B3E29 | PADDING | {{padding-datagrams}} |
+
+## MOQT Setup Options {#iana-setup-options}
+
+This document establishes the "MOQT Setup Options" registry, governing the
+Option Type of Setup Options in SETUP ({{message-setup}}).
 
 | Type | Name | Specification |
 |-----:|:-----|:--------------|
@@ -6061,7 +6141,10 @@ between independent implementations.  There is no reserved range for
 private or application-specific use; implementations that need custom
 Setup Options SHOULD request a provisional registration.
 
-## Authorization Payload Alias Type
+## MOQT Authorization Payload Alias Type
+
+This document establishes the "MOQT Authorization Payload Alias Type"
+registry, governing the Alias Type field ({{auth-payload-compression}}).
 
 | Code | Name       | Specification
 |-----:|:-----------|------------------------|
@@ -6072,12 +6155,25 @@ Setup Options SHOULD request a provisional registration.
 
 ## MOQT Authorization Payload Type {#iana-auth-payload-type}
 
+This document establishes the "MOQT Authorization Payload Type" registry,
+governing the Payload Type field ({{auth-payload-compression}}).
+
 | Code | Name       | Specification |
 |-----:|:-----------|:--------------|
 | 0x0  | Reserved   | {{auth-payload-compression}} |
 | 0x7f * N + 0x9D | Reserved for greasing | {{grease}} |
 
-## Message Parameters
+The following table contains provisional registrations for other active drafts
+in the moq wg.
+
+| Code | Name | Specification |
+|-----:|:-----|:--------------|
+| 0x1  | CAT  | draft-ietf-moq-c4m |
+
+## MOQT Message Parameters
+
+This document establishes the "MOQT Message Parameters" registry, governing
+the Parameter Type of Control Message Parameters ({{message-params}}).
 
 | Parameter Type | Parameter Name | Specification |
 |----------------|----------------|---------------|
@@ -6105,7 +6201,10 @@ Setup Options SHOULD request a provisional registration.
 
 * Message Parameters - List which params can be repeated in the table.
 
-## Properties {#iana-properties}
+## MOQT Properties {#iana-properties}
+
+This document establishes the "MOQT Properties" registry, governing the
+Property Type of Track and Object Properties ({{properties}}).
 
 | Type | Name | Scope | Specification |
 |-----:|:-----|:------|:--------------|
@@ -6131,6 +6230,8 @@ These entries share the same Property Type space as the table above.
 | 0x0C | AUDIO_LEVEL | Object | draft-ietf-moq-loc |
 | 0x0D | VIDEO_CONFIG | Track, Object | draft-ietf-moq-loc |
 | 0x0F | AUDIO_CONFIG | Track, Object | draft-ietf-moq-loc |
+| 0x11 | CODEC_STRING | Track, Object | draft-ietf-moq-loc |
+| TBD | KEY_ID | Object | draft-ietf-moq-secure-objects |
 | 0x0A | ENCRYPTED_LIST | Object | draft-ietf-moq-secure-objects |
 | 0x32 | PADDING | Object | draft-ietf-moq-secure-objects |
 
@@ -6157,9 +6258,9 @@ types are skipped by parsing a variable-length integer value.
   encounter different semantics for the same code points, creating potential
   collision risks.
 
-## Object Status {#iana-object-status}
+## MOQT Object Status {#iana-object-status}
 
-This document establishes a registry for Object Status values (see
+This document establishes the "MOQT Object Status" registry (see
 {{object-status}}). The "Payload" column indicates whether an Object with that
 status is permitted to carry a non-empty payload.
 
@@ -6173,12 +6274,12 @@ New Object Status values are registered using the Specification Required
 policy ({{!RFC8126, Section 4.6}}). Each registration MUST indicate whether the
 status permits a payload.
 
-## Session-Level Track Names {#iana-session-level-tracks}
+## MOQT Session-Level Track Names {#iana-session-level-tracks}
 
-This document establishes a registry for session-level track names
-under the `.session` namespace (see {{session-level-tracks}}). The
-registration policy is Specification Required (per {{!RFC8126,
-Section 4.6}}).
+This document establishes the "MOQT Session-Level Track Names" registry
+for track names under the `.session` namespace (see
+{{session-level-tracks}}). The registration policy is Specification
+Required (per {{!RFC8126, Section 4.6}}).
 
 Each registration must include:
 
@@ -6192,7 +6293,7 @@ Each registration must include:
 
 This document does not define any initial entries.
 
-## Error Detail Types {#iana-error-details}
+## MOQT Error Detail Types {#iana-error-details}
 
 This document establishes the "MOQT Error Detail Types" registry, governing
 the Type field of Error Details in REQUEST_ERROR ({{error-details}}).
@@ -6210,7 +6311,10 @@ between independent implementations.
 
 ## Error Codes {#iana-error-codes}
 
-### Session Termination Error Codes {#iana-session-termination}
+### MOQT Session Termination Error Codes {#iana-session-termination}
+
+This document establishes the "MOQT Session Termination Error Codes"
+registry ({{session-termination-codes}}).
 
 | Name                       | Code | Specification           |
 |:---------------------------|:----:|:------------------------|
@@ -6249,7 +6353,10 @@ between independent implementations.
 | FIELD_LENGTH_EXCEEDED      | 0x401 | {{session-termination-codes}} |
 | Reserved for greasing      | 0x7f * N + 0x9D | {{grease}} |
 
-### REQUEST_ERROR Codes {#iana-request-error}
+### MOQT REQUEST_ERROR Codes {#iana-request-error}
+
+This document establishes the "MOQT REQUEST_ERROR Codes" registry
+({{request-error-codes}}).
 
 | Name                       | Code | Specification              |
 |:---------------------------|:----:|:--------------------------|
@@ -6273,7 +6380,10 @@ between independent implementations.
 | INVALID_FILTER             | 0x36 | {{request-error-codes}} |
 | Reserved for greasing      | 0x7f * N + 0x9D | {{grease}} |
 
-### PUBLISH_DONE Codes {#iana-publish-done}
+### MOQT PUBLISH_DONE Codes {#iana-publish-done}
+
+This document establishes the "MOQT PUBLISH_DONE Codes" registry
+({{publish-done-codes}}).
 
 | Name               | Code | Specification            |
 |:-------------------|:----:|:-------------------------|
@@ -6289,7 +6399,10 @@ between independent implementations.
 | MALFORMED_TRACK    | 0x12 | {{publish-done-codes}} |
 | Reserved for greasing | 0x7f * N + 0x9D | {{grease}} |
 
-### Stream Reset Error Codes {#iana-reset-stream}
+### MOQT Stream Reset Error Codes {#iana-reset-stream}
+
+This document establishes the "MOQT Stream Reset Error Codes" registry
+({{stream-reset-codes}}).
 
 | Name                  | Code | Specification            |
 |:----------------------|:----:|:-------------------------|
