@@ -5966,9 +5966,17 @@ Numeric values in these registries range from 0 to 2^64-1
 error codes, which range from 0 to 2^32-1 to fit the WebTransport error code
 space.
 
-TODO: fill out currently missing registries:
+## ALPN Registration {#iana-alpn}
 
-* MOQT ALPN values
+This document registers the following identifier in the "TLS
+Application-Layer Protocol Negotiation (ALPN) Protocol IDs" registry
+({{!RFC7301}}):
+
+Protocol: MOQT
+
+Identification Sequence: 0x6D 0x6F 0x71 0x74 ("moqt")
+
+Specification: This document
 
 ## URI Scheme Registrations
 
