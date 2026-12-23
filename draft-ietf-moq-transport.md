@@ -2134,6 +2134,16 @@ it expects more OBJECTs to be delivered. The sender closes the session with a
 `GOAWAY_TIMEOUT` if the peer doesn't close the session within the
 indicated Timeout.
 
+When MOQT runs over WebTransport, the WebTransport session can be drained
+({{I-D.ietf-webtrans-overview, Section 4.1}}) by the peer or by an
+intermediary, without a MOQT GOAWAY message. An endpoint that receives a
+session draining event and has not received a GOAWAY SHOULD behave as if it
+received a GOAWAY on the control stream with no New Session URI or timeout.
+An endpoint that receives a session draining event MAY send a GOAWAY, e.g., to
+provide a New Session URI or timeout. A GOAWAY received after a session
+draining event replaces the implied GOAWAY and is not treated as a second
+GOAWAY.
+
 # Relays {#relays-moq}
 
 Relays are leveraged to enable distribution scale in the MOQT
