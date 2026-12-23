@@ -1224,6 +1224,82 @@ that starts at the Next Group and NEW_GROUP_REQUEST equal to 0.  The value of
 DYNAMIC_GROUPS in SUBSCRIBE_OK will indicate if the publisher supports dynamic
 groups. A publisher that does will begin the next group as soon as practical.
 
+## SWITCH_FROM {#track-switching}
+
+SWITCH_FROM ({{switch-from}}) requests a publisher-coordinated switch between
+two Group-aligned tracks, sent in a SUBSCRIBE or REQUEST_UPDATE for the new
+subscription with the old subscription's Request ID. Subscribers that already
+know the exact transition Location or want an immediate switch can instead
+manage both subscriptions directly.
+
+If the request fails, the publisher replies with REQUEST_ERROR and leaves the
+old subscription unmodified. If SWITCH_FROM does not identify an active,
+unpaused subscription, it is ignored and the request proceeds normally. When
+combining SWITCH_FROM with FILL_PARAMETERS, subscribers SHOULD include a
+LOCATION_FILTER with a Start Location so that if SWITCH_FROM is ignored, the
+fill does not start at `{0, 0}`.
+
+If the request succeeds, the publisher replies with SUBSCRIBE_OK or
+REQUEST_UPDATE_OK and the switch becomes **pending**. While pending, the
+publisher continues delivering the old subscription and withholds Objects and
+any fill fetch stream on the new subscription until the switch executes,
+fails, or is canceled. At most one pending switch may target an old
+subscription: a SWITCH_FROM with a larger message Request ID supersedes an
+existing pending switch, failing it with `SWITCH_FAILED`. A SWITCH_FROM with a
+smaller message Request ID than a pending or executed switch, or targeting a
+subscription that is itself **pending**, fails the new subscription with
+`SWITCH_FAILED`.
+
+### Selecting the Transition Group
+
+The publisher selects a transition Group `N` on the new track and ends the old
+subscription at `N - 1`. At selection time, `N` MUST be greater than any Group
+ID already started on the old subscription (including any fill fetch stream)
+and within the Group range of the new subscription's active LOCATION_FILTER
+(using the resolved Start Group if relative). If no such `N` exists, the
+switch fails.
+
+* **Without FILL_PARAMETERS:** If the new track already has Objects, `N` MUST
+  be greater than `Largest Object.Group` at request time. The publisher waits
+  for the first matching Group `N` to arrive on the new track.
+* **With FILL_PARAMETERS:** If the new track has Objects, `N` MAY be less
+  than or equal to `Largest Object.Group`. The publisher selects the smallest
+  matching `N` deliverable from `{N, 0}` through `Largest Object`, or waits
+  for a new Group if none is available.
+
+In either case, the publisher does not execute the switch at Group `N` until
+`{N, 0}` (or Group `N`'s first available Object) is ready to send. If
+fetching Group `N` fails before then, the publisher MAY select a later `N` or
+fail the switch.
+
+### Executing, Failing, and Canceling a Switch
+
+To execute the switch at Group `N`, the publisher:
+
+* Updates the new subscription's LOCATION_FILTER Start Location to `{N, 0}`
+  while preserving any active End Location, sends PUBLISH_STATE_NOTIFY
+  ({{ps-notify}}), and begins delivering from `{N, 0}`, opening any fill fetch
+  stream at `{N, 0}` ({{fill-semantics}}).
+* Updates the old subscription's LOCATION_FILTER End Group to `N - 1` without
+  extending an earlier End Group, or sets `PAUSED=1` if `N == 0` or `N - 1`
+  precedes the old subscription's Start Group. The publisher sends
+  PUBLISH_STATE_NOTIFY on the old subscription, stops any open fill fetch
+  stream after `N - 1`, and resets any open streams for Groups `>= N` with
+  `CANCELLED`.
+
+Delivery order between remaining old Objects and new Objects follows
+SUBSCRIBER_PRIORITY ({{priorities}}).
+
+If a switch cannot execute before the Switch Timeout expires or otherwise fails,
+the publisher leaves the old subscription unmodified, resets any open streams
+on the new subscription with `CANCELLED`, and terminates the new subscription
+with PUBLISH_DONE ({{message-publish-done}}) using `SWITCH_FAILED`.
+
+A REQUEST_UPDATE on the new subscription with `PAUSED=1`, LOCATION_FILTER, or
+SWITCH_FROM cancels a pending switch without modifying the old subscription.
+If the old subscription ends or pauses while pending, the new subscription
+proceeds normally.
+
 ## Subscribing to Tracks by Prefix {#subscribe-tracks}
 
 SUBSCRIBE_TRACKS requests subscriptions: the publisher sends PUBLISH
@@ -3406,8 +3482,8 @@ REQUEST_UPDATE Message {
 
   * Subscription: OBJECT_DELIVERY_TIMEOUT, AUTHORIZATION_PAYLOAD,
     SUBGROUP_DELIVERY_TIMEOUT, PAUSED, SUBSCRIBER_PRIORITY, LOCATION_FILTER,
-    FILL_PARAMETERS, SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER,
-    OBJECT_PROPERTY_FILTER, NEW_GROUP_REQUEST
+    FILL_PARAMETERS, SWITCH_FROM, SUBGROUP_FILTER, OBJECTID_FILTER,
+    PRIORITY_FILTER, OBJECT_PROPERTY_FILTER, NEW_GROUP_REQUEST
   * FETCH: AUTHORIZATION_PAYLOAD, SUBSCRIBER_PRIORITY
   * PUBLISH_NAMESPACE: AUTHORIZATION_PAYLOAD
   * SUBSCRIBE_NAMESPACE: AUTHORIZATION_PAYLOAD, TRACK_NAMESPACE_PREFIX
@@ -3493,8 +3569,8 @@ SUBSCRIBE Message {
   that can appear in a SUBSCRIBE are OBJECT_DELIVERY_TIMEOUT,
   AUTHORIZATION_PAYLOAD, RENDEZVOUS_TIMEOUT, SUBGROUP_DELIVERY_TIMEOUT, PAUSED,
   SUBSCRIBER_PRIORITY, LOCATION_FILTER, GROUP_ORDER, FILL_PARAMETERS,
-  SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER, OBJECT_PROPERTY_FILTER,
-  NEW_GROUP_REQUEST and INCLUDE_PROPERTIES.
+  SWITCH_FROM, SUBGROUP_FILTER, OBJECTID_FILTER, PRIORITY_FILTER,
+  OBJECT_PROPERTY_FILTER, NEW_GROUP_REQUEST and INCLUDE_PROPERTIES.
 
 On successful subscription, the publisher MUST reply with a SUBSCRIBE_OK,
 allowing the subscriber to determine the start group/object when not explicitly
@@ -4313,6 +4389,35 @@ REQUEST_UPDATE, a subscriber MUST NOT treat a stream for a superseded fill fetch
 as a session error and SHOULD send `STOP_SENDING` for it.  A publisher can
 reject a REQUEST_UPDATE with `EXCESSIVE_LOAD` if it receives too many fill
 requests.
+
+### SWITCH_FROM Parameter {#switch-from}
+
+The SWITCH_FROM parameter (Parameter Type 0x24) requests a coordinated switch
+from an existing subscription ({{track-switching}}). It MAY appear in a
+SUBSCRIBE or REQUEST_UPDATE (for a subscription). It applies only to the
+message that carries it and is not sticky across REQUEST_UPDATEs.
+
+~~~
+SWITCH_FROM Parameter {
+  Parameter Type (vi64) = 0x24,
+  Existing Request ID (vi64),
+  Switch Timeout (vi64),
+}
+~~~
+
+* Existing Request ID: Initial Request ID of the old subscription to switch
+  from.
+* Switch Timeout: Maximum time in milliseconds to wait in the pending state. A
+  value of `0` indicates an implementation-defined timeout, and the publisher
+  MAY enforce a shorter maximum.
+
+When REQUEST_UPDATEs are coalesced ({{message-request-update}}), only the last
+SWITCH_FROM applies, unless a later coalesced message cancels it with
+`PAUSED=1` or LOCATION_FILTER ({{track-switching}}). If Existing
+Request ID equals the new subscription's Request ID, SWITCH_FROM appears with
+`PAUSED=1`, or an accompanying FILL_PARAMETERS contains LOCATION_FILTER, the
+publisher MUST close the session with `INVALID_PARAMETER`.
+SWITCH_FROM sets `PAUSED=0` on the new subscription.
 
 ### EXPIRES Parameter {#expires}
 
@@ -5545,6 +5650,10 @@ UPDATE_FAILED (0x8):
 EXCESSIVE_LOAD (0x9):
 : The publisher is overloaded and is terminating the subscription.
 
+SWITCH_FAILED (0xA):
+: A pending track switch requested via SWITCH_FROM could not be completed (see
+  {{track-switching}}).
+
 ## Stream Reset Error Codes {#stream-reset-codes}
 
 The application SHOULD use a relevant error code when resetting or sending
@@ -6093,6 +6202,7 @@ Setup Options SHOULD request a provisional registration.
 | 0x21 | LOCATION_FILTER | {{location-filter}} |
 | 0x22 | GROUP_ORDER | {{group-order}} |
 | 0x23 | FILL_PARAMETERS | {{fill-parameters}} |
+| 0x24 | SWITCH_FROM | {{switch-from}} |
 | 0x25 | SUBGROUP_FILTER | {{subgroup-filter}} |
 | 0x26 | OBJECTID_FILTER | {{objectid-filter}} |
 | 0x27 | PRIORITY_FILTER | {{priority-filter}} |
@@ -6286,6 +6396,7 @@ between independent implementations.
 | EXPIRED_AUTH_PAYLOAD | 0x7  | {{publish-done-codes}} |
 | UPDATE_FAILED      | 0x8  | {{publish-done-codes}} |
 | EXCESSIVE_LOAD     | 0x9  | {{publish-done-codes}} |
+| SWITCH_FAILED      | 0xA  | {{publish-done-codes}} |
 | MALFORMED_TRACK    | 0x12 | {{publish-done-codes}} |
 | Reserved for greasing | 0x7f * N + 0x9D | {{grease}} |
 
