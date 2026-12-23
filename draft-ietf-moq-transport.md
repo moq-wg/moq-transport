@@ -3072,9 +3072,10 @@ If a server receives Alias Type DELETE (0x0) or USE_ALIAS (0x2) in a SETUP
 message, it MUST close the session with `ROLE_VIOLATION`.
 
 If an endpoint receives an AUTHORIZATION_PAYLOAD option in SETUP with Alias
-Type REGISTER that exceeds its MAX_AUTH_PAYLOAD_CACHE_SIZE, it MUST NOT fail
-the session with `AUTH_PAYLOAD_CACHE_OVERFLOW`.  Instead, it MUST treat the
-option as Alias Type USE_VALUE.  Since each endpoint's SETUP may be sent before
+Type REGISTER that would cause its MAX_AUTH_PAYLOAD_CACHE_SIZE to be exceeded,
+it MUST NOT fail the session with `AUTH_PAYLOAD_CACHE_OVERFLOW`.  Instead, it
+MUST treat that option and all subsequent REGISTER options in the SETUP as
+Alias Type USE_VALUE.  Since each endpoint's SETUP can be sent before
 the peer's SETUP is received, the sender MUST handle registration failures
 of this kind by purging any Payload Aliases that failed to register based on the
 peer's MAX_AUTH_PAYLOAD_CACHE_SIZE option in SETUP (or the default value of 0).
