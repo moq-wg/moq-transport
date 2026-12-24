@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T04:12:35.253338+00:00",
+  "timestamp": "2026-12-24T05:26:01.454834+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -20160,7 +20160,7 @@
       ],
       "body": "MoQT defines its own GOAWAY drain, thats fine. But it probably needs to refer to H3 and WT in a similar way that WT does in https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-10#section-4.6. In other words, MoQT is building a 3rd mechanism and any folks that might use the other two could be in for a surprise. So I think there needs to be some text about the expected interactions.\r\n\r\n",
       "createdAt": "2024-09-20T17:59:05Z",
-      "updatedAt": "2025-03-06T03:31:15Z",
+      "updatedAt": "2026-12-23T01:33:26Z",
       "closedAt": null,
       "comments": [
         {
@@ -30214,7 +30214,7 @@
       ],
       "body": "Individual comment:\n\nVarious IANA numbers are scattered all over the number space in a (correct) effort to avoid code churn at this point.\n\nFiling (and parking) this issue to renumber everything before delivering the document.",
       "createdAt": "2025-03-27T19:18:01Z",
-      "updatedAt": "2026-06-13T12:45:43Z",
+      "updatedAt": "2026-12-22T23:34:11Z",
       "closedAt": null,
       "comments": [
         {
@@ -30251,6 +30251,13 @@
           "body": "Discussed briefly in London, we still plan to do this when we're closer to the end.",
           "createdAt": "2026-06-13T12:45:43Z",
           "updatedAt": "2026-06-13T12:45:43Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "IANA's early review of draft-23 (#1814) asks whether 0x00 should be\nassignable or Reserved in each numeric registry. When we renumber, we should\nsettle 0- vs 1-based starts per registry with that in mind:\n\n- Reserving 0 makes a zeroed or uninitialized field detectable as an error,\n  and gives implementations a free \"none\" value. That matters most for the\n  Key-Value-Pair type registries (Setup Options, Message Parameters,\n  Properties, Error Detail Types).\n- Assigning 0 fits where it means a default or no error, such as Object\n  Status Normal and NO_ERROR, matching QUIC and HTTP/3 convention.\n- The cost of reserving is one of the 128 1-byte codes, and since everything\n  moves in a renumber anyway, there is no extra churn.\n\nWhatever we pick, each registry should state it explicitly.\n",
+          "createdAt": "2026-12-22T23:34:11Z",
+          "updatedAt": "2026-12-22T23:34:11Z"
         }
       ]
     },
@@ -53155,9 +53162,24 @@
       ],
       "body": "1) Unless these new registries belong in an existing registry group, please state that you\u2019re creating one and provide a name for it. Possibilities might be \u201cMedia over Quic Transport (MOQT)\" or \"Media over Quic (MOQ).\"\n\n2) For any Expert Review or Specification Required registries, the IANA Considerations section should provide guidance for the designated experts (see RFC 8126, Sections 4.5 and 5.3). \n\n3) To help people who might need to search for the registry, consider differentiating the registry names from similarly-named registries for other protocols by including the name of the protocol at the beginning of each registry name. Some registries already do this (e.g., MOQT Auth Token Type).\n\n4) Please be sure to state upper and lower numeric bounds for any registries that have them (e.g., 0 and 255, 0 and 65535, etc.). If there are none, please state this. Should the Properties registry indicate an upper bound?\n\n5) draft-ietf-moq-loc, draft-ietf-moq-secure-objects-01, draft-ietf-moq-msf-01 are allocating values from this document\u2019s registries, but the names and/or fields don\u2019t match the document, and if the first two mean to request values from \u201cProperties,\u201d two of the values they\u2019re requesting appear to have been allocated for another purpose (or at least by another name) by this document. draft-ietf-ianabis-early-registries (currently in WGLC) would establish an equivalent to the early allocation process for registry creation, but the process won\u2019t be available until/unless the IESG approves it for publication.",
       "createdAt": "2026-07-16T12:00:39Z",
-      "updatedAt": "2026-07-18T17:28:52Z",
+      "updatedAt": "2026-12-22T23:34:12Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "## IANA early review of draft-23 (new items)\n\nFor numeric value fields (like \"Type\"), consider whether 0x00 should be\navailable for assignment or marked \"Reserved\" (unavailable for assignment).\n",
+          "createdAt": "2026-12-22T23:16:03Z",
+          "updatedAt": "2026-12-22T23:16:03Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "The 0x00 Reserved/assignable question will be settled as part of the\nrenumbering in #881. This issue doesn't block on it.\n",
+          "createdAt": "2026-12-22T23:34:12Z",
+          "updatedAt": "2026-12-22T23:34:12Z"
+        }
+      ]
     },
     {
       "number": 1816,
@@ -54372,7 +54394,7 @@
       ],
       "body": "Since we originally discussed using Subscribe ID or Track Alias, Parameters and Track Properties were created.\n\nThere are some known problems with using Track Alias in SUBSCRIBE:\n1) It delays Object delivery if the SUBSCRIBE_OK arrives after the first Object.\n2) In cases when a Track Alias might be reused, it creates complexity, see PR #1856 \n3) It makes resource management of unknown tracks more complex, see https://github.com/englishm/moq-relay-dos/issues/29\n\nMaking Track Alias a Parameter is a fairly straightforward change.",
       "createdAt": "2026-09-01T02:13:17Z",
-      "updatedAt": "2026-12-16T08:37:28Z",
+      "updatedAt": "2026-12-22T20:20:55Z",
       "closedAt": null,
       "comments": [
         {
@@ -54416,6 +54438,13 @@
           "body": "Thanks for addressing the shared-alias case in afrind/moq-transport#25. Would it make sense to always require the subscription\u2019s Request ID in `SUBGROUP_HEADER` and `OBJECT_DATAGRAM` and make the Track Alias optional instead?\n\nOnce the receiver has the subscription state, it can use the Request ID to look up the Track and its assigned alias. This would give receivers a single way to identify the subscription, while letting senders omit the alias unless carrying it on the data plane improves efficiency.",
           "createdAt": "2026-12-16T08:37:28Z",
           "updatedAt": "2026-12-16T08:37:28Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@yangfurong there's a long history of discussion around Track Aliases and it's important to preserving existing consensus while addressing problems that later features like filters introduces.\n\n> Would it make sense to always require the subscription\u2019s Request ID in SUBGROUP_HEADER and OBJECT_DATAGRAM and make the Track Alias optional instead?\n\nOne of the core requirements brought by early participants is that in some fast-path scenarios, where the aliases are precomputed and sufficiently unique, the input data stream or datagrams can be directly sent to subscribers without decoding it and re-encoding it at the MOQ layer.  This is also a possible requirement should MOQ over multipath QUIC become a thing.  Requiring each subscriber's Request ID in the data plane breaks that requirement.\n\nI also believe in \"you shouldn't have to pay for what you don't use\" - and worked on alternate designs where the use of Aliases was negotiated via SETUP options, or possibly request parameters.  The SETUP option idea added 1-RTT of latency to WebTransport when the browser wants to PUBLISH.  Request Parameters means that whomever speaks first gets to pick, meaning that no ones code gets any simpler, since you have to support both mechanisms.",
+          "createdAt": "2026-12-22T20:20:55Z",
+          "updatedAt": "2026-12-22T20:20:55Z"
         }
       ]
     },
@@ -54865,7 +54894,7 @@
       "id": "I_kwDOG2Ho4M8AAAABQXrpxw",
       "title": "Hidden Malformed tracks",
       "url": "https://github.com/moq-wg/moq-transport/issues/1936",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -54874,8 +54903,8 @@
       ],
       "body": "Admittedly, the section 12.1 \"Malformed tracks\" claims it is not exhaustive.\n\nBut buried in Sec 3.6 \"Mandatory to Understand Track Priorities\" is another malformed track case:\n\n> An Object received with a Mandatory Track Property as an Object Property is malformed\n\nThat does not contain the useful search string \"malformed track\", and in fact grammatically defines a new concept, the \"malformed object\".\n\n10.7 \"Immutable properties\" uses the construct \"A Track is considered malformed\"\n\n7.1 \"Caching relays\" repeats the conditions of Sec 12.1 but with a little more detail, and repeats the MUST. When a requirement is in two places we're asking for trouble.\n\n10.8. \"Prior Group ID Gap\" has some conditions too.\n\nI don't think this is reader friendly. The rules for responding to Malformed tracks should be in 12.1 and 12.1 only. The conditions by which a track can be malformed should either be in 12.1 only, or only scattered about, with the keywords \"malformed track\" for easy discoverability. I would prefer the former.\n\n",
       "createdAt": "2026-09-09T00:53:18Z",
-      "updatedAt": "2026-12-15T19:52:13Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-22T19:52:11Z",
+      "closedAt": "2026-12-22T19:52:11Z",
       "comments": []
     },
     {
@@ -56256,7 +56285,7 @@
       "id": "I_kwDOG2Ho4M8AAAABXrHezA",
       "title": "Terminating downstream subscriptions on a Malformed Track is too strong with multiple publishers",
       "url": "https://github.com/moq-wg/moq-transport/issues/2003",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "gwendalsimon",
       "authorAssociation": "NONE",
       "assignees": [],
@@ -56265,8 +56294,8 @@
       ],
       "body": "The current draft says, in [Section 12.1 (Malformed Tracks)](https://www.ietf.org/archive/id/draft-ietf-moq-transport-22.html#section-12.1-4) of draft-22:\n\n> When a subscriber detects a Malformed Track, it MUST cancel any\n> corresponding subscription or fetches for that Track from that\n> publisher\n\nand\n\n> If a relay detects a Malformed Track, it MUST immediately terminate\n> downstream subscriptions with PUBLISH_DONE and reset any fetch streams\n> with Status Code MALFORMED_TRACK.\n\nI am interested in redundant publishers (two encoders publishing the same Track, see #1037). A relay MUST subscribe to both encoders. If the encoders assign the same IDs but produce one Object differently, the relay MUST treat the Track as Malformed and terminate every downstream subscription. In short, a second encoder makes the Track less available than a single encoder.\n\n#1084 raised the same problem and closed because a relay cannot tell a faulty publisher from a correct one. In my view, both encoders are legitimate. Any consistent choice between them keeps the Track running.\n\nA relay (or an end subscriber) can survive a temporary divergence between publishers. 1/ it can take each Group from the publisher whose copy arrives first and, if the two publishers diverge, ignore the other one until the next Group. Because Groups are join points, the conflict stays within one Group. 2/ cancel only the upstream subscription that delivered the conflicting Object. 3/ each publisher declares its role (for example Main or Backup) as a parameter on PUBLISH or PUBLISH_NAMESPACE, so that every receiver keeps the same copy and knows which publisher to cancel/ignore.\n\nThe subscriber rule is already scoped to \"that publisher\", so a subscriber can cancel the publisher that delivered the conflicting Object and keep the other one. The relay rule removes that option, because the relay must still terminate every downstream subscription. I propose we replace the relay MUST with a SHOULD. If the WG also wants to allow ignoring a diverging publisher until the next Group, the same MUST -> SHOULD should apply to the subscriber.",
       "createdAt": "2026-10-16T11:53:11Z",
-      "updatedAt": "2026-12-14T16:17:01Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-22T21:34:51Z",
+      "closedAt": "2026-12-22T21:34:51Z",
       "comments": [
         {
           "author": "afrind",
@@ -56428,6 +56457,13 @@
           "body": "@michalhosna - we plan to close this in favor of the extension on 12/18.  Please +1 or propose an alternate action before then.",
           "createdAt": "2026-12-14T16:16:47Z",
           "updatedAt": "2026-12-14T16:16:47Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Closing in favor of the extension",
+          "createdAt": "2026-12-22T21:34:51Z",
+          "updatedAt": "2026-12-22T21:34:51Z"
         }
       ]
     },
@@ -57164,7 +57200,7 @@
       "id": "I_kwDOG2Ho4M8AAAABmglXbg",
       "title": "What is the error for out-of-range FETCH objects",
       "url": "https://github.com/moq-wg/moq-transport/issues/2084",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "martinduke",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -57173,8 +57209,8 @@
       ],
       "body": "According to Sec 3.3.1, \n\n> A publisher MUST NOT send objects from outside the requested range. Because updating filters is asynchronous, subscribers can receive objects outside the current filter.\n\nBut since filters can't be updated on a FETCH, this is in fact an error. Is it a PROTOCOL_VIOLATION or something else?",
       "createdAt": "2026-12-08T19:26:52Z",
-      "updatedAt": "2026-12-15T17:47:27Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-22T19:51:52Z",
+      "closedAt": "2026-12-22T19:51:52Z",
       "comments": [
         {
           "author": "afrind",
@@ -57197,7 +57233,7 @@
       "labels": [],
       "body": "MOQT sessions are long-lived, and a live broadcast can run for hours. Over that time, the connection between a publisher and its relay will occasionally break: a Wi-Fi drop, a mobile handover where QUIC connection migration is not possible, or a short network outage. The draft handles *planned* disconnections well. The publisher can move to a new session make-before-break, ideally without downstream subscribers noticing.\n\nThere is no equivalent for *unplanned* disconnections. When the connection fails without warning, the relay cannot tell a publisher that is about to reconnect from one that has ended its broadcast. So the broadcast is torn down for everyone downstream. This issue proposes a small mechanism that lets a publisher declare that it will try to reconnect. It also describes how the publisher and relay behave while that is happening.\n\n### Problem\n\nSuppose the connection between a publisher and a relay breaks before the publisher has sent PUBLISH\\_DONE, withdrawn its PUBLISH\\_NAMESPACE, or sent GOAWAY. Nothing in the draft tells the relay to wait for the publisher to come back. Section 7.5 lists three ways a downstream subscription ends: the subscriber unsubscribes, the upstream publisher terminates it, or it expires. Loss of the upstream session is not covered. As a result, relays clean up immediately:\n\n- subscribers to the publisher's tracks receive PUBLISH\\_DONE, and\n- subscribers to its namespaces (via SUBSCRIBE\\_NAMESPACE) receive NAMESPACE\\_DONE,\n\neven though the publisher never intended to end the broadcast. If the publisher reconnects a few seconds later, every downstream subscriber has to notice and re-subscribe. Any SUBSCRIBE that arrives during the gap fails with DOES\\_NOT\\_EXIST unless it carries a RENDEZVOUS\\_TIMEOUT.\n\n### Existing mechanisms\n\n- **GOAWAY** (Section 9.2; see also Sections 6.6.1 and 7.7.1): signals a *planned* disconnection. It can only be sent over a working session, so it does not help when the connection fails unexpectedly.\n- **RENDEZVOUS\\_TIMEOUT** (Section 9.19.6): a SUBSCRIBE parameter. It asks the relay to hold a *new* subscription for up to the given number of milliseconds until a publisher appears. The subscriber chooses it, and it does not apply to subscriptions that are already Established.\n- **Idle Connection Handling** (Section 15.6.1): ways to keep a session from hitting the transport idle timeout when no Objects are flowing. Options include QUIC PING frames, periodic REQUEST\\_UPDATE with no modified parameters, or reconnection logic.\n- **PUBLISH\\_STATE\\_NOTIFY** (Section 9.10): a one-way, informative message that a publisher sends on a subscription's stream when the subscription's state changes. It is a natural way to tell subscribers that the upstream publisher is temporarily gone, without ending the subscription.\n\nRelated: #1447 (the RENDEZVOUS\\_TIMEOUT PR, which also discussed reconnection) and #1489 (\"Should there be a Reconnect Timeout?\"). Those discussions considered a wait chosen by the *subscriber*. This proposal lets the *publisher* declare the window instead. Only the publisher knows whether it intends to come back, and for how long it will try.\n\n### Proposal\n\n#### New parameters\n\nA publisher advertises its reconnection policy with two new Message Parameters in PUBLISH and PUBLISH\\_NAMESPACE:\n\n| Parameter | Encoding | Default | Meaning |\n| --- | --- | --- | --- |\n| RECONNECT\\_ATTEMPTS (TBD) | varint, \u2265 0 | 0 | Maximum number of attempts the publisher makes to re-establish the session after an unplanned disconnection |\n| RECONNECT\\_INTERVAL (TBD) | varint, \u2265 1 | 1 | Time in milliseconds between two consecutive attempts |\n\nFrom these, the relay derives a *reconnection window* of at least RECONNECT\\_ATTEMPTS \u00d7 RECONNECT\\_INTERVAL milliseconds. With the default of RECONNECT\\_ATTEMPTS = 0 there is no window, which matches today's behavior.\n\n#### Detecting the disconnection\n\nEither side can detect the loss, for example through a transport error. The two sides usually won't detect it at the same moment. The relay may notice only when the idle timeout expires, and by then the publisher may already have reconnected. In that case the relay briefly sees two sessions publishing the same tracks. It handles them as multiple publishers (Section 7.3) until the old session times out. The relay starts the reconnection window when it detects the loss.\n\n#### Publisher behavior\n\nAfter an unplanned disconnection, a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 tries to establish a new session to the relay. It waits RECONNECT\\_INTERVAL milliseconds before each attempt.\n\n- **While reconnecting:** the publisher keeps trying until it succeeds or has made RECONNECT\\_ATTEMPTS attempts.\n- **Reconnection succeeds:** the publisher sets up publishing as it would on a fresh session (SETUP, then PUBLISH\\_NAMESPACE and/or PUBLISH with authorization), as in Section 7.7.1. PUBLISH carries LARGEST\\_OBJECT as usual.\n    - The first new Object MUST be in a Group whose ID is greater than the Group of the publisher's own Largest Object (Section 3.1.4). That means publishing resumes at or after the Next Group, {Largest Object.Group + 1, 0}.\n    - This rule ensures the publisher never reuses a Location for different content. The relay may already have cached part of the interrupted Group, and a duplicate Object with a different payload makes the track Malformed (Section 7.1).\n    - A publisher with time-based Group IDs can skip ahead and signal the skipped Groups with Prior Group ID Gap (Section 10.8).\n- **All attempts fail:** the publisher stops trying and reports the failure.\n\n#### Relay behavior\n\nSuppose the session to a publisher that advertised RECONNECT\\_ATTEMPTS \\> 0 closes unexpectedly. Instead of cleaning up, the relay keeps the publisher's tracks and namespaces alive for the reconnection window.\n\n**During the window:**\n\n- Existing subscriptions stay Established, and the relay does not send PUBLISH\\_DONE. It sends PUBLISH\\_STATE\\_NOTIFY with a new parameter (e.g., UPSTREAM\\_UNAVAILABLE = 1) so subscribers know the publisher is temporarily unreachable. No Objects flow, because none arrive.\n- Namespace subscribers do not receive NAMESPACE\\_DONE for the publisher's namespaces.\n- The relay does not evict cached Objects for the affected tracks because of the disconnection. It can still serve FETCHes from cache, subject to MAX\\_CACHE\\_DURATION (Section 10.3).\n- New SUBSCRIBEs are handled as for a track with no current publisher. This is necessary because a relay must have an Established upstream subscription before it sends SUBSCRIBE\\_OK (Section 7.5).\n    - If the SUBSCRIBE carries RENDEZVOUS\\_TIMEOUT, the relay holds it until the publisher returns or the timeout expires.\n    - Otherwise the relay responds with DOES\\_NOT\\_EXIST.\n- The relay keeps its sessions to downstream subscribers and relays from idling out (Section 15.6.1).\n\n**Publisher reconnects within the window:**\n\n- The relay attaches the new session to the existing state instead of treating it as a new broadcast.\n- For PUBLISH, an existing rule already applies: the relay MUST respond with PUBLISH\\_OK for a Track with Established downstream subscriptions (Section 7.7).\n- For PUBLISH\\_NAMESPACE, the relay sends a SUBSCRIBE to the publisher for each track that still has downstream subscriptions.\n- The relay then sends PUBLISH\\_STATE\\_NOTIFY downstream with UPSTREAM\\_UNAVAILABLE = 0 and LARGEST\\_OBJECT.\n- Downstream Track Aliases do not change, because the relay chose them.\n\n**Window expires:**\n\n- The relay sends PUBLISH\\_DONE to downstream subscribers. It uses a new status code, PUBLISHER\\_UNREACHABLE, or an existing one such as TRACK\\_ENDED.\n- It sends NAMESPACE\\_DONE to namespace subscribers and cleans up as it does today.\n\n### Open questions\n\n1. **One duration instead of two parameters?** The relay cannot see failed attempts, only elapsed time. Each attempt also takes time to fail, for example a handshake timeout, so attempts \u00d7 interval can underestimate how long the publisher actually keeps trying. A single RECONNECT\\_TIMEOUT in milliseconds might be simpler, like RENDEZVOUS\\_TIMEOUT and the GOAWAY Timeout. The publisher would then choose its own retry schedule.\n",
       "createdAt": "2026-12-10T13:02:50Z",
-      "updatedAt": "2026-12-17T10:13:51Z",
+      "updatedAt": "2026-12-23T01:06:48Z",
       "closedAt": null,
       "comments": [
         {
@@ -57213,6 +57249,13 @@
           "body": "This is more about informing the subscribers that the stream hasn't ended, its just the relay has lost the connection to the publisher, and the publisher is trying to reconnect to the relay. It is to make sure that the relay doesn't clear its cache. \n\nI faced this problem during testing, I only had a bad 5G connection which connected the publisher to an relay on AWS, and every time I had to restart the publisher when the connection dropped. ",
           "createdAt": "2026-12-17T10:13:51Z",
           "updatedAt": "2026-12-17T10:13:51Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@aakashrathee-bbm \n\n> This is more about informing the subscribers that the stream hasn't ended, its just the relay has lost the connection to the publisher, and the publisher is trying to reconnect to the relay. \n\nWhat will subscribers do differently with this information, vs the status quo?  If the relay holds the subscriptions open for an implementation specific timeout, subscribers will observe a stall in this period either way, and can use their own timeouts to e.g. decide to try a backup relay.  When the Original Publisher ends a broadcast/stream, it uses PUBLISH_DONE with TRACK_ENDED, which is a clear signal.\n\n> It is to make sure that the relay doesn't clear its cache.\n\nCaching policy isn't covered by this document.  Certainly nothing requires a relay to clear its cache if the publisher gets disconnected.  This sounds like an implementation concern.\n\n> I faced this problem during testing, I only had a bad 5G connection which connected the publisher to an relay on AWS, and every time I had to restart the publisher when the connection dropped.\n\nI probably need more detail on what \"restart the publisher\" meant.  If the connection dropped, I would expect it to have to reconnect and issue a new PUBLISH.  If it wants to re-use the same track name, it needs to ensure the group numbers don't collide with ones it already published that the relay might have cached (there's a section in the document covering restarts).  All of this is expected.",
+          "createdAt": "2026-12-23T01:05:55Z",
+          "updatedAt": "2026-12-23T01:06:48Z"
         }
       ]
     },
@@ -57259,7 +57302,7 @@
       "id": "I_kwDOG2Ho4M8AAAABpxW2_Q",
       "title": "Clarify how SUBGROUP_DELIVERY_TIMEOUT applies to Datagrams in \u00a75.2 and Table 1",
       "url": "https://github.com/moq-wg/moq-transport/issues/2094",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "yangfurong",
       "authorAssociation": "NONE",
       "assignees": [],
@@ -57268,9 +57311,40 @@
       ],
       "body": "While implementing [\u00a75.2 of draft-23](https://www.ietf.org/archive/id/draft-ietf-moq-transport-23.html#section-5.2), I initially read `SUBGROUP_DELIVERY_TIMEOUT` as applying only to Objects sent on Subgroup streams. Table 1 reinforced that reading by describing the timer in terms of a Subgroup FIN and acknowledgments, even though the same column also mentions dropping Datagrams.\n\nConsider a Datagram-only Track where the subscriber sets `SUBGROUP_DELIVERY_TIMEOUT` to 60 ms and leaves `OBJECT_DELIVERY_TIMEOUT` at zero, with no publisher timeouts. My understanding from the paragraph immediately above Table 1 is that each Datagram still has a 60 ms queueing limit, measured from the last byte of its own Object header. There is no Subgroup to identify or FIN to wait for.\n\nI found the [earlier discussion of Datagram timing in #1605](https://github.com/moq-wg/moq-transport/pull/1605#discussion_r3229772136) helpful. Could we make this distinction explicit in Table 1 or in a short note next to it? Given the parameter name, it would be particularly helpful to mention that the value applies even on a Datagram-only Track.\n\nThanks for considering this clarification!",
       "createdAt": "2026-12-18T08:52:13Z",
-      "updatedAt": "2026-12-18T17:00:46Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-22T21:17:56Z",
+      "closedAt": "2026-12-22T21:17:56Z",
       "comments": []
+    },
+    {
+      "number": 2098,
+      "id": "I_kwDOG2Ho4M8AAAABreDKjA",
+      "title": "Which authorization aliases are registered when only some SETUP entries fit in the cache?",
+      "url": "https://github.com/moq-wg/moq-transport/issues/2098",
+      "state": "OPEN",
+      "author": "yangfurong",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Could the WG clarify how the sender determines which aliases were registered when only some SETUP entries fit?\n\nUnder [Section 9.1.4](https://moq-wg.github.io/moq-transport/draft-ietf-moq-transport.html#section-9.1.4), an over-limit REGISTER becomes USE_VALUE, and the sender must purge failed registrations based on the advertised cache size.\n\nSuppose the client sends A (100 bytes), B (150 bytes), and C (50 bytes) in that order, including the 16-byte overhead per entry. The server advertises 200 bytes.\n\nProcessing each entry in wire order would register A, skip B, and register C. A sender removing entries from the end until the total fits, as discussed in #1078, would remove C and B, leaving only A. If it later registers C again, the receiver would have to close the session for a duplicate alias.\n\nShould both endpoints infer that A and C were registered? Could the draft clarify the processing order and what happens to entries following an over-limit registration?\n\nThanks!",
+      "createdAt": "2026-12-23T09:49:36Z",
+      "updatedAt": "2026-12-24T03:53:58Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@yangfurong thanks for the issue.  I filed a PR to make it clear and simple - stop caching after the first one.  Curious if you have an implementation?  moxygen has supported this feature for a long time but I thought I was the only one.\n\nI have to say that since the move to bidi streams, I'm more in favor of moving this from core transport to an extension.  See #969.",
+          "createdAt": "2026-12-23T14:45:53Z",
+          "updatedAt": "2026-12-23T14:45:53Z"
+        },
+        {
+          "author": "yangfurong",
+          "authorAssociation": "NONE",
+          "body": "@afrind Thanks for the clarification. I was thinking of supporting this feature in xquic, and I ran into this problem when I was trying to understand what the mechanism does exactly. ",
+          "createdAt": "2026-12-24T03:53:58Z",
+          "updatedAt": "2026-12-24T03:53:58Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -229537,7 +229611,7 @@
       ],
       "body": "",
       "createdAt": "2026-10-07T16:19:36Z",
-      "updatedAt": "2026-12-17T19:32:24Z",
+      "updatedAt": "2026-12-22T23:55:32Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "c7cf7aa8cee8716921c80950959e02b254a3f861",
@@ -229569,6 +229643,13 @@
           "body": "moq-uri has been adopted, we should update this to the latest main and merge",
           "createdAt": "2026-12-14T06:41:29Z",
           "updatedAt": "2026-12-14T06:41:29Z"
+        },
+        {
+          "author": "afrind",
+          "authorAssociation": "COLLABORATOR",
+          "body": "#2096 registers the `moqt` ALPN identifier in this document's IANA\nConsiderations, so the ALPN text (the final `moqt` value and the\n`moqt-NN` draft convention) should stay in moq-transport rather than move\nto the URI draft. ALPN identifies the protocol version on the wire and\nis used for version negotiation independent of URIs, the same way `h3`\nis registered in RFC 9114 rather than with the `https` SVCB mapping.\nThe URI draft already normatively references moq-transport and can cite\nit for the ALPN identifiers.\n\n#2096 also removes the IANA TODO list, so whichever of the two lands\nsecond will need a small rebase there. The reference to\n`I-D.draft-jennings-moq-uri` will also need updating once\ndraft-ietf-moq-uri-00 is posted.\n",
+          "createdAt": "2026-12-22T23:55:32Z",
+          "updatedAt": "2026-12-22T23:55:32Z"
         }
       ],
       "reviews": [
@@ -235942,7 +236023,7 @@
       ],
       "body": "Addresses https://github.com/englishm/moq-relay-dos/issues/4\r\n\r\n",
       "createdAt": "2026-11-02T19:10:40Z",
-      "updatedAt": "2026-12-18T17:12:55Z",
+      "updatedAt": "2026-12-22T20:34:36Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
@@ -235960,6 +236041,13 @@
           "body": "I'm a bit skeptical about this; this sounds good in theory, but \"reasonable assurances\" often do not exist in contexts where redirects are used, and HTTP has never solved this.  We typically use rate limits on the client side.",
           "createdAt": "2026-12-17T19:27:17Z",
           "updatedAt": "2026-12-17T19:27:17Z"
+        },
+        {
+          "author": "sharmafb",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "> I'm a bit skeptical about this; this sounds good in theory, but \"reasonable assurances\" often do not exist in contexts where redirects are used, and HTTP has never solved this. We typically use rate limits on the client side.\r\n\r\n@vasilvv There's actually a direct precedent for this in HTTP Alternative Services, RFC 7838, which says \"Clients MUST have reasonable assurances that the alternative service is under control of and valid for the whole origin.\"",
+          "createdAt": "2026-12-22T20:34:22Z",
+          "updatedAt": "2026-12-22T20:34:36Z"
         }
       ],
       "reviews": [
@@ -236796,13 +236884,13 @@
       ],
       "body": "Generalize authorization payload descriptions to cover tokens, proofs, challenges,\nand responses, following #2060. Rename authorization expiration errors to\n`EXPIRED_AUTH` and clarify that authorization has expired.\n\nValidation: `make`, `git diff --check`, and independent review.\n",
       "createdAt": "2026-11-12T19:56:06Z",
-      "updatedAt": "2026-12-19T17:01:16Z",
+      "updatedAt": "2026-12-22T20:27:28Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "sharmafb/moq-transport",
       "headRefName": "authorization-payload-language",
-      "headRefOid": "5d0e61b5a40b6efe8e9f60ba8e42eb1093393d5d",
+      "headRefOid": "3db273d6cd1c172fa12be0f1764ec4ce87899036",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -236814,6 +236902,13 @@
           "body": "Addressed comments",
           "createdAt": "2026-11-23T19:14:59Z",
           "updatedAt": "2026-11-23T21:41:01Z"
+        },
+        {
+          "author": "sharmafb",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Addressed comments. ",
+          "createdAt": "2026-12-22T20:27:28Z",
+          "updatedAt": "2026-12-22T20:27:28Z"
         }
       ],
       "reviews": [
@@ -239725,13 +239820,13 @@
       ],
       "body": "Reflects the WG direction that Range Filter updates replace all active filters at once by folding the five separate Range Filter parameters (`0x25`-`0x29`) into two Message Parameters:\n\n* **`OBJECT_FILTERS` (`0x25`)**: Carries all Object Range FilterSets in `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `REQUEST_UPDATE` (subscription, subscriber only), and `FILL_PARAMETERS`.\n* **`TRACK_FILTERS` (`0x26`)**: Carries all Track Range FilterSets in `SUBSCRIBE_TRACKS` and `REQUEST_UPDATE` (`SUBSCRIBE_TRACKS`, subscriber only).\n\n### Summary of Changes\n\n* **Nested `FilterSet` encoding (removes `SetID`)**: Defines `Range Filter List` (`Number of FilterSets (vi64)` followed by `FilterSet`s, each carrying `Additional Filters (vi64)` and `Range Filter (..) ...` entries, where `0` encodes 1 `Range Filter` and empty `FilterSet`s cannot be encoded). `Number of FilterSets = 0` clears all filters of that parameter in `REQUEST_UPDATE` / `FILL_PARAMETERS` (and specifies no filter elsewhere).\n* **Shared `Range Filter` structure and `Range Filter Types` IANA registry**: Each `Range Filter` carries `Filter Type (vi64)`, optional `Property Type (vi64)`, `Additional Range Values (vi64)` and `Range Value (vi64) ...` entries (where `0` encodes 1 Range Value, a single open-ended Range and empty `Range Filter`s cannot be encoded):\n  * `0x00` `SUBGROUP_ID` (Object)\n  * `0x01` `OBJECT_ID` (Object)\n  * `0x02` `PUBLISHER_PRIORITY` (Object)\n  * `0x03` `OBJECT_PROPERTY` (Object)\n  * `0x04` `TRACK_PROPERTY` (Track)\n  Unknown Filter Types or Filter Types whose scope does not match the enclosing parameter are rejected with `REQUEST_ERROR` (`INVALID_FILTER`).\n* **Atomic updates and clear separation**: Keeping `TRACK_FILTERS` and `OBJECT_FILTERS` as separate parameters keeps Track and Object filtering distinct in `SUBSCRIBE_TRACKS`, while folding all filters of each scope into one parameter ensures `REQUEST_UPDATE` and `FILL_PARAMETERS` replace filters atomically and cannot accidentally leave stale filters from a removed FilterSet active.\n* **Updated sections**: `Range Filters`, `Filtering SUBSCRIBE_TRACKS`, `Parameters on SUBSCRIBE_TRACKS`, `Range Filter Structure`, `REQUEST_UPDATE`, `SUBSCRIBE`, `FETCH`, `SUBSCRIBE_TRACKS`, `OBJECT_FILTERS`, `TRACK_FILTERS`, `FILL_PARAMETERS`, and IANA `Message Parameters` / `Range Filter Types`.\n\nFixes #2075\n",
       "createdAt": "2026-12-14T19:22:31Z",
-      "updatedAt": "2026-12-19T16:30:12Z",
+      "updatedAt": "2026-12-22T20:13:54Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
-      "baseRefOid": "8082c9a0cecf288f19da0da5efda3cceefddcb27",
+      "baseRefOid": "d69861ccdeb8657a58c056359a3c7834d0954aa9",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fold-range-filters",
-      "headRefOid": "06de1c58ad6ec44935882a4f97d227f2fd0f93f0",
+      "headRefOid": "3584ac37e85d2a3b4b7fc6d703b3ea33ac329d64",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -239805,7 +239900,7 @@
       "id": "PR_kwDOG2Ho4M8AAAABXKIq6Q",
       "title": "Specify error code for out-of-range FETCH objects",
       "url": "https://github.com/moq-wg/moq-transport/pull/2092",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -239814,17 +239909,19 @@
       ],
       "body": "Add an INVALID_RANGE stream reset code that a subscriber uses with STOP_SENDING when it receives an object outside the requested range on a fetch stream.\n\nFixes: #2084",
       "createdAt": "2026-12-15T17:47:25Z",
-      "updatedAt": "2026-12-18T17:07:47Z",
+      "updatedAt": "2026-12-22T19:51:54Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "fetch-error-codes",
       "headRefOid": "360a2a9f74de2dff2054eb73a9d6d3d6752ef9bc",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-22T19:51:51Z",
+      "mergedAt": "2026-12-22T19:51:51Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "255a31abf4106d2a383b0b270f073afc9d291f8f"
+      },
       "comments": [],
       "reviews": [
         {
@@ -239880,7 +239977,7 @@
       "id": "PR_kwDOG2Ho4M8AAAABXMHzig",
       "title": "Treat Mandatory Track Property as Object Property as malformed track",
       "url": "https://github.com/moq-wg/moq-transport/pull/2093",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "afrind",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -239889,17 +239986,19 @@
       ],
       "body": "Fixes: #1936",
       "createdAt": "2026-12-15T19:52:11Z",
-      "updatedAt": "2026-12-18T17:07:34Z",
+      "updatedAt": "2026-12-22T19:52:13Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "1e79b4a746f5c689b21fd695095e648bbd0a6d90",
       "headRepository": "moq-wg/moq-transport",
       "headRefName": "malformed-mandatory-property",
       "headRefOid": "6597b3590c6c21e01c62ae8d33ebdb47a2bdd6fb",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-22T19:52:10Z",
+      "mergedAt": "2026-12-22T19:52:10Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "d69861ccdeb8657a58c056359a3c7834d0954aa9"
+      },
       "comments": [],
       "reviews": [
         {
@@ -239962,6 +240061,134 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 2095,
+      "id": "PR_kwDOG2Ho4M8AAAABZMDxaw",
+      "title": "Split delivery timeout table by Delivery Mode",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2095",
+      "state": "MERGED",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial"
+      ],
+      "body": "Splits the delivery timeout comparison table into one for Subgroups and one for Datagrams, making explicit that SUBGROUP_DELIVERY_TIMEOUT applies to Datagrams and is measured from the Object header.\n\nFixes: #2094\n",
+      "createdAt": "2026-12-22T20:03:43Z",
+      "updatedAt": "2026-12-22T21:17:58Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "d69861ccdeb8657a58c056359a3c7834d0954aa9",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "clarify-subgroup-timeout-datagrams",
+      "headRefOid": "32f1b398182aa989872447512f3219a9dad34dbd",
+      "closedAt": "2026-12-22T21:17:54Z",
+      "mergedAt": "2026-12-22T21:17:54Z",
+      "mergedBy": "afrind",
+      "mergeCommit": {
+        "oid": "727f23044bbed19717470914ed42cb10410871f7"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABgYFpsw",
+          "commit": {
+            "abbreviatedOid": "32f1b39"
+          },
+          "author": "ianswett",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-22T20:13:25Z",
+          "updatedAt": "2026-12-22T20:13:25Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 2096,
+      "id": "PR_kwDOG2Ho4M8AAAABZP07RQ",
+      "title": "Name MOQT registry group and registries, state bounds, import provisional values",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2096",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial"
+      ],
+      "body": "Addresses parts of IANA's early review (#1814):\n\n- Create the \"Media over QUIC Transport (MOQT)\" registry group.\n- Prefix registry names with \"MOQT\" and give each registry an\n  \"establishes the X registry\" sentence; update body references.\n- State numeric bounds: 0 to 2^64-1 (vi64), except Session Termination\n  and Stream Reset error codes, which are limited to 2^32-1 by\n  WebTransport.\n- Add provisional entries from non-expired WG drafts: CODEC_STRING\n  (loc), KEY_ID with value TBD (secure-objects, see\n  moq-wg/moq-secure-objects#95), the msf URI fragment type (msf), and\n  CAT auth payload type (c4m).\n- Add MOQT Message Types, Unidirectional Stream Types, and Datagram\n  Types registries listing the existing values (including reserved\n  legacy message types).\n- Register the `moqt` ALPN identifier, following RFC 9114's\n  registration of `h3`, and remove the IANA TODO list.\n\nNot addressed here: guidance for designated experts and registration\npolicies (separate PR), 0x00 Reserved/assignable (deferred to #881),\nand a Messages/Multiple column for Message Parameters (after #2090).\n\nPart of #1814\n",
+      "createdAt": "2026-12-22T23:39:56Z",
+      "updatedAt": "2026-12-22T23:55:24Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "727f23044bbed19717470914ed42cb10410871f7",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "iana-registry-names-bounds",
+      "headRefOid": "91b6f55c68c3d5d61097d679065c524d27ed7e5e",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 2097,
+      "id": "PR_kwDOG2Ho4M8AAAABZRhAHA",
+      "title": "Define MOQT handling of WebTransport session draining",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2097",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
+      "body": "A WebTransport session can be drained by the peer or by an intermediary (e.g. a WT-aware intermediary that is restarting) without a MOQT GOAWAY. This adds a paragraph to Graceful Session Migration:\r\n\r\n- An endpoint that receives a session draining event and hasn't received a GOAWAY behaves as if it got a GOAWAY with no New Session URI or timeout.\r\n- The endpoint MAY send its own GOAWAY in response, e.g. to provide a URI or timeout.\r\n- A GOAWAY that arrives later replaces the implied one rather than counting as a second GOAWAY.\r\n\r\nFixes: #535\r\n",
+      "createdAt": "2026-12-23T01:33:24Z",
+      "updatedAt": "2026-12-23T01:34:48Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "727f23044bbed19717470914ed42cb10410871f7",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "webtransport-drain",
+      "headRefOid": "a1bf4f1238bdd9c472191e760460a362d347fb08",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 2099,
+      "id": "PR_kwDOG2Ho4M8AAAABZdyKwQ",
+      "title": "Stop registering SETUP aliases after the first over-limit REGISTER",
+      "url": "https://github.com/moq-wg/moq-transport/pull/2099",
+      "state": "OPEN",
+      "author": "afrind",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "Editorial & Minor Design"
+      ],
+      "body": "When a REGISTER in SETUP would overflow the receiver's MAX_AUTH_PAYLOAD_CACHE_SIZE, the receiver treats it and all subsequent REGISTERs in that SETUP as USE_VALUE. Both endpoints then agree on the registered set: the longest run of entries, from the start, that fits. A sender can find that set by dropping its pending registrations from the end until the rest fits.\n\nAlso clarifies that the limit applies to the cumulative cache size, not to an individual payload.\n\nFixes: #2098\n",
+      "createdAt": "2026-12-23T14:04:06Z",
+      "updatedAt": "2026-12-23T14:04:11Z",
+      "baseRepository": "moq-wg/moq-transport",
+      "baseRefName": "main",
+      "baseRefOid": "727f23044bbed19717470914ed42cb10410871f7",
+      "headRepository": "moq-wg/moq-transport",
+      "headRefName": "setup-alias-prefix",
+      "headRefOid": "345b211dbf1e5bb43d0bd6fd584f62fa2653fa74",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
