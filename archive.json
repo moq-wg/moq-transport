@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T05:26:01.454834+00:00",
+  "timestamp": "2026-12-27T04:54:49.995611+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -235703,7 +235703,7 @@
       ],
       "body": "A 0-RTT client has not yet received the server's SETUP.  It uses the Setup Options remembered from the session that issued the ticket, and the server only accepts 0-RTT if those remain compatible.  Add INCOMPATIBLE_SETUP for a server SETUP that breaks them.",
       "createdAt": "2026-10-29T15:48:48Z",
-      "updatedAt": "2026-12-19T16:00:10Z",
+      "updatedAt": "2026-12-25T06:31:56Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "43a19c8372f96a5e2539edacf9077e4422f7f57d",
@@ -235834,6 +235834,50 @@
           "createdAt": "2026-12-17T20:03:00Z",
           "updatedAt": "2026-12-19T16:00:09Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABgdYuZQ",
+          "commit": {
+            "abbreviatedOid": "76b2374"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T04:34:43Z",
+          "updatedAt": "2026-12-25T06:31:55Z",
+          "comments": [
+            {
+              "originalPosition": 15,
+              "body": "Make explicit what \"use other extensions\" means, scope it to 0-RTT (so it doesn't conflict with the SHOULD NOT in the SETUP section for ordinary sessions)\n\n```suggestion\nremembered options.  A client that sends 0-RTT data MUST NOT, until it receives\nthe server's `SETUP`, send messages, parameters, or Objects that depend on any\nother extension; offering extensions in its own `SETUP` is allowed.\n```\n",
+              "createdAt": "2026-12-23T04:34:43Z",
+              "updatedAt": "2026-12-25T06:31:55Z"
+            },
+            {
+              "originalPosition": 18,
+              "body": "Same origin-binding point as above, from the server side.\n\n```suggestion\nSetup Options cannot violate its current ones for the AUTHORITY and PATH of the\nsession that issued the ticket; it can store them locally or,\n```\n",
+              "createdAt": "2026-12-23T04:34:43Z",
+              "updatedAt": "2026-12-25T06:31:55Z"
+            },
+            {
+              "originalPosition": 22,
+              "body": "Spell out what \"restrict\" means given that `0` is unlimited.\n\n```suggestion\n`MAX_CONTROL_MESSAGE_SIZE`, restrict `MAX_REQUEST_UPDATES`, or violate\ncompatibility for any remembered extension option.  For `MAX_REQUEST_UPDATES`, `0`\nmeans unlimited: if the remembered value is `0` the new value MUST be `0`,\notherwise it MUST be `0` or at least the remembered value.  A\n```\n",
+              "createdAt": "2026-12-23T04:34:43Z",
+              "updatedAt": "2026-12-25T06:31:55Z"
+            },
+            {
+              "originalPosition": 24,
+              "body": "Clarify the interaction with the Setup Option requirement for Mandatory Track Properties (#2078).\n\n```suggestion\n`INCOMPATIBLE_SETUP`.  A remembered Setup Option counts as received for\n{{mandatory-track-properties}} only if the defining extension permits it.\n```\n",
+              "createdAt": "2026-12-23T04:34:43Z",
+              "updatedAt": "2026-12-25T06:31:56Z"
+            },
+            {
+              "originalPosition": 10,
+              "body": "The server decides on 0-RTT before it can read the client's SETUP (PATH/AUTHORITY), so the remembered values need to be bound to the origin that issued the ticket. Also, if 0-RTT is rejected, the client (or its QUIC/TLS stack, see RFC 9846 \u00a74.3.10) may resend the data in 1-RTT, so \"ignoring them\" isn't quite enough; resent data must comply with the defaults.\r\n\r\n```suggestion\r\nserver's `SETUP`.  The client MUST NOT apply them to a session with a different\r\nAUTHORITY or PATH than the session that issued the ticket.  If 0-RTT is rejected,\r\nthe client uses the default values until it receives the server's `SETUP` and MUST\r\nNOT resend 0-RTT data that violates them.  Other options defined in\r\n```",
+              "createdAt": "2026-12-25T06:29:27Z",
+              "updatedAt": "2026-12-25T06:32:24Z"
+            }
+          ]
         }
       ]
     },
@@ -240120,7 +240164,7 @@
       ],
       "body": "Addresses parts of IANA's early review (#1814):\n\n- Create the \"Media over QUIC Transport (MOQT)\" registry group.\n- Prefix registry names with \"MOQT\" and give each registry an\n  \"establishes the X registry\" sentence; update body references.\n- State numeric bounds: 0 to 2^64-1 (vi64), except Session Termination\n  and Stream Reset error codes, which are limited to 2^32-1 by\n  WebTransport.\n- Add provisional entries from non-expired WG drafts: CODEC_STRING\n  (loc), KEY_ID with value TBD (secure-objects, see\n  moq-wg/moq-secure-objects#95), the msf URI fragment type (msf), and\n  CAT auth payload type (c4m).\n- Add MOQT Message Types, Unidirectional Stream Types, and Datagram\n  Types registries listing the existing values (including reserved\n  legacy message types).\n- Register the `moqt` ALPN identifier, following RFC 9114's\n  registration of `h3`, and remove the IANA TODO list.\n\nNot addressed here: guidance for designated experts and registration\npolicies (separate PR), 0x00 Reserved/assignable (deferred to #881),\nand a Messages/Multiple column for Message Parameters (after #2090).\n\nPart of #1814\n",
       "createdAt": "2026-12-22T23:39:56Z",
-      "updatedAt": "2026-12-22T23:55:24Z",
+      "updatedAt": "2026-12-27T03:26:26Z",
       "baseRepository": "moq-wg/moq-transport",
       "baseRefName": "main",
       "baseRefOid": "727f23044bbed19717470914ed42cb10410871f7",
@@ -240132,7 +240176,28 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOG2Ho4M8AAAABhI81NQ",
+          "commit": {
+            "abbreviatedOid": "91b6f55"
+          },
+          "author": "suhasHere",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-27T03:26:26Z",
+          "updatedAt": "2026-12-27T03:26:26Z",
+          "comments": [
+            {
+              "originalPosition": 64,
+              "body": "For alpn, \"moq\" seems a better choice as the final option , like we don't have quict .. moq is a transport protocol when used as alpn .. ",
+              "createdAt": "2026-12-27T03:26:26Z",
+              "updatedAt": "2026-12-27T03:26:26Z"
+            }
+          ]
+        }
+      ]
     },
     {
       "number": 2097,
