@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-29T06:27:28.230948+00:00",
+  "timestamp": "2026-12-31T05:35:29.569993+00:00",
   "repo": "moq-wg/moq-transport",
   "labels": [
     {
@@ -56153,7 +56153,7 @@
       ],
       "body": "\nThis is just too ripe for abuse ",
       "createdAt": "2026-10-15T20:40:30Z",
-      "updatedAt": "2026-12-01T22:51:58Z",
+      "updatedAt": "2026-12-30T19:24:32Z",
       "closedAt": null,
       "comments": [
         {
@@ -56211,6 +56211,13 @@
           "body": "@fluffy \n\n> I think we should rethink this feature and scope it to the simplest we can. Perhaps we should change redirect so it redirects to a hostname not a URI.\n\nChanging a hostname is still changing a component of the scope.  It carries the same considerations for changing the track name itself.  I'm amenable to scoping this feature down if it gets us out the door sooner.  I'm hoping to hear from others in the wg if that's the direction they want.",
           "createdAt": "2026-12-01T22:51:58Z",
           "updatedAt": "2026-12-01T22:51:58Z"
+        },
+        {
+          "author": "luisespinalg9-pixel",
+          "authorAssociation": "NONE",
+          "body": "Hi, can someone give me more information? ",
+          "createdAt": "2026-12-30T19:24:31Z",
+          "updatedAt": "2026-12-30T19:24:31Z"
         }
       ]
     },
